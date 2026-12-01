@@ -51,7 +51,11 @@ describe('SSE', () => {
       element: { id: 'e1', kind: 'heading', text: 'Sign in' },
     },
     { id: 3, type: 'screen.done', screenId, tree },
-    { id: 4, type: 'done' },
+    { id: 4, type: 'step.started', step: 'map' },
+    { id: 5, type: 'tool.called', name: 'getComponentDocs', input: 'Panel' },
+    { id: 6, type: 'map.partial', screenId, tree: { component: 'Panel', props: { title: 'Sign in' } } },
+    { id: 7, type: 'map.done', screenId, tree: { component: 'Panel', children: ['Hi'] }, fallback: false },
+    { id: 8, type: 'done' },
   ];
 
   it('reads back every event it writes', () => {
@@ -72,8 +76,18 @@ describe('SSE', () => {
   });
 
   it('reports a message with an unknown event type', () => {
-    const [parsed] = new SseParser().push('data: {"id":0,"type":"map.done"}\n\n');
+    const [parsed] = new SseParser().push('data: {"id":0,"type":"map.exploded"}\n\n');
     expect(parsed?.ok).toBe(false);
+  });
+
+  it('rejects a Map event with no tree, an unknown tool and an unknown step', () => {
+    const messages = [
+      `data: {"id":0,"type":"map.done","screenId":"${screenId}","fallback":false}\n\n`,
+      `data: {"id":1,"type":"tool.called","name":"deleteEverything","input":"x"}\n\n`,
+      'data: {"id":2,"type":"step.started","step":"export"}\n\n',
+    ];
+    const parsed = messages.flatMap((message) => new SseParser().push(message));
+    expect(parsed.map((item) => item.ok)).toEqual([false, false, false]);
   });
 
   it('skips comments and retry lines', () => {

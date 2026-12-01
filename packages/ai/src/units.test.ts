@@ -10,6 +10,16 @@ import { selectProvider } from './select-provider.ts';
 const script = () => ({ kind: 'object' as const, partials: [], object: {} });
 
 describe('selectProvider', () => {
+  it('uses the Analyze model for Map unless AI_MODEL_MAP is set', () => {
+    expect(selectProvider({ AI_PROVIDER: 'fake', AI_MODEL_ANALYZE: 'a' }, script).models).toEqual({
+      analyze: 'a',
+      map: 'a',
+    });
+    expect(
+      selectProvider({ AI_PROVIDER: 'fake', AI_MODEL_ANALYZE: 'a', AI_MODEL_MAP: 'b' }, script).models,
+    ).toEqual({ analyze: 'a', map: 'b' });
+  });
+
   it('reads AI_FAKE_DELAY_MS for the fake provider, with a default and a check', () => {
     expect(() => selectProvider({ AI_PROVIDER: 'fake', AI_FAKE_DELAY_MS: '400' }, script)).not.toThrow();
     expect(() => selectProvider({ AI_PROVIDER: 'fake', AI_FAKE_DELAY_MS: '-1' }, script)).toThrow(
@@ -59,6 +69,19 @@ describe('prompts', () => {
     expect(() => renderPrompt(prompt, { previous: '{}', errors: 'x', extra: 'y' })).toThrow(
       'no slot {{extra}}',
     );
+  });
+
+  it('loads the three Map prompts and fills their slots', () => {
+    const system = loadPrompt('map');
+    const request = loadPrompt('map-request');
+    const repair = loadPrompt('map-repair');
+    expect([system.name, request.name, repair.name]).toEqual(['map', 'map-request', 'map-repair']);
+    expect(renderPrompt(system, { index: '- Button (atom): Starts an action.' })).toContain(
+      '- Button (atom)',
+    );
+    expect(renderPrompt(request, { tree: '{"screen":{}}' })).toContain('{"screen":{}}');
+    expect(renderPrompt(repair, { previous: '{}', errors: 'root: bad' })).toContain('root: bad');
+    expect(system.text).toContain('Do not invent text');
   });
 
   it('refuses a prompt with no version', () => {

@@ -26,3 +26,8 @@ One term, one meaning. Use these terms in code, docs and prompts.
 | **Event**          | One typed message in the SSE stream from the API to the web app                                             |
 
 | **Slot** | A `ReactNode` prop other than `children`, for example `Panel.actions`. In a component tree it is a named list of nodes under `slots` |
+| **Map** | The second step: it turns the approved semantic tree into a component tree, with tools over the manifest |
+| **Build** | The click that starts Map. Nothing is built before it |
+| **Tool** | A function that the model can call during a step. Map has `searchComponents` and `getComponentDocs` |
+| **Fallback** | The state of a component tree that is still invalid after 2 repairs. It shows placeholders. `ai_calls.fallback` is true |
+| **Preview** | The live render of a component tree in Acme DS, in a frame, beside the screenshot |

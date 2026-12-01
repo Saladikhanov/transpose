@@ -58,6 +58,9 @@ export function applyEvent(progress: Progress, event: StreamEvent): Progress {
     case 'step.started':
     case 'screen.started':
     case 'usage':
+    case 'tool.called':
+    case 'map.partial':
+    case 'map.done':
       return progress;
   }
 }

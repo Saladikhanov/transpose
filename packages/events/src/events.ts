@@ -9,11 +9,13 @@ const base = { id: z.number().int().min(0) };
  * Contract for one screen:
  * - `region.found` and `element.found` are a preview from the first model call. Each id comes once.
  * - `screen.done` carries the final tree. It replaces the preview: after a repair, streamed items can differ from it.
+ * - Map sends `map.partial` with trees that already pass `validateTree`, and `map.done` with the final tree. `map.done` replaces the preview.
+ * - `tree` in Map events is a component tree. This package does not know the manifest, so the reader checks it with `validateTree`.
  * - A stream ends with `done` or `error`. A stream that ends without either is an error for the reader.
  * - Every `error` can be retried.
  */
 export const streamEventSchema = z.discriminatedUnion('type', [
-  z.strictObject({ ...base, type: z.literal('step.started'), step: z.enum(['analyze']) }),
+  z.strictObject({ ...base, type: z.literal('step.started'), step: z.enum(['analyze', 'map']) }),
   z.strictObject({ ...base, type: z.literal('screen.started'), screenId: z.uuid() }),
   z.strictObject({
     ...base,
@@ -43,6 +45,20 @@ export const streamEventSchema = z.discriminatedUnion('type', [
     outputTokens: z.number().nullable(),
     costUsd: z.number().nullable(),
     latencyMs: z.number(),
+  }),
+  z.strictObject({
+    ...base,
+    type: z.literal('tool.called'),
+    name: z.enum(['searchComponents', 'getComponentDocs']),
+    input: z.string(),
+  }),
+  z.strictObject({ ...base, type: z.literal('map.partial'), screenId: z.uuid(), tree: z.json() }),
+  z.strictObject({
+    ...base,
+    type: z.literal('map.done'),
+    screenId: z.uuid(),
+    tree: z.json(),
+    fallback: z.boolean(),
   }),
   z.strictObject({ ...base, type: z.literal('error'), message: z.string(), retryable: z.boolean() }),
   z.strictObject({ ...base, type: z.literal('done') }),

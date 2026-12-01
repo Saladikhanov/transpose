@@ -20,7 +20,7 @@ export const projects = pgTable('projects', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** One screenshot in a project, with the semantic tree from Analyze and the tree the person approved. */
+/** One screenshot in a project: the semantic tree from Analyze, the tree the person approved, and the component tree from Map. */
 export const screens = pgTable('screens', {
   id: uuid('id').primaryKey().defaultRandom(),
   projectId: uuid('project_id')
@@ -32,6 +32,7 @@ export const screens = pgTable('screens', {
   semanticTree: jsonb('semantic_tree'),
   approvedTree: jsonb('approved_tree'),
   approvedAt: timestamp('approved_at', { withTimezone: true }),
+  componentTree: jsonb('component_tree'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   expiresAt: timestamp('expires_at', { withTimezone: true })
     .notNull()
@@ -56,6 +57,7 @@ export const aiCalls = pgTable('ai_calls', {
   errorMessage: text('error_message'),
   repairs: integer('repairs').notNull().default(0),
   retries: integer('retries').notNull().default(0),
+  toolCalls: integer('tool_calls').notNull().default(0),
   fallback: boolean('fallback').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
