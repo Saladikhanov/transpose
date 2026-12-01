@@ -1,0 +1,25 @@
+{
+  "name": "@transpose/manifest",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./manifest.json": "./dist/manifest.json",
+    "./fixtures": "./src/fixtures/index.ts"
+  },
+  "scripts": {
+    "build": "node src/build.ts",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@transpose/ds": "workspace:*",
+    "react-docgen-typescript": "^2.4.0",
+    "typescript": "^6.0.3"
+  }
+}

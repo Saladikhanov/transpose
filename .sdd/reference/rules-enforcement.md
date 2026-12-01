@@ -18,6 +18,8 @@ What holds each rule. A rule with "review" has no check yet; add a check when a 
 | Design system: UI work                               | review                                                                                                                                                 |
 | Code organisation 6 (no new dependency without need) | review                                                                                                                                                 |
 | AI layer 10 (no invented content)                    | quality floor eval checks text against the screenshot (week 4)                                                                                         |
+| AI layer 4 (code from codegen only)                  | `treeToTsx` output is compared with committed fixtures that pass `tsc`, lint and Prettier                                                              |
+| Design system components 7 (no `className`) in trees | `validateTree` rejects unknown props and keys; tests in `packages/manifest`                                                                            |
 | AI layer 1                                           | ESLint `no-restricted-imports` (week 2)                                                                                                                |
 | AI layer 6                                           | integration test on `ai_calls` (week 2)                                                                                                                |
 | AI layer 9                                           | CI eval gate (week 4)                                                                                                                                  |
