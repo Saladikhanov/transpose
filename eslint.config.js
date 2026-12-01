@@ -32,5 +32,23 @@ export default tseslint.config(
     files: ['**/*.config.{js,ts,mjs}', '**/*.stories.tsx', '**/.storybook/*.{ts,tsx}'],
     rules: { 'no-restricted-syntax': 'off' },
   },
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['packages/ai/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [{ name: 'ai', message: 'Call models only through @transpose/ai (rule ai-layer 1).' }],
+          patterns: [
+            {
+              group: ['@ai-sdk/*', '@anthropic-ai/*'],
+              message: 'Call models only through @transpose/ai (rule ai-layer 1).',
+            },
+          ],
+        },
+      ],
+    },
+  },
   { plugins: { transpose: transposePlugin }, rules: { 'transpose/no-comments': 'error' } },
 );

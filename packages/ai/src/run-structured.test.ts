@@ -1,0 +1,148 @@
+import { z } from 'zod';
+import { describe, expect, it } from 'vitest';
+import { FakeProvider, type FakeReply } from './fake-provider.ts';
+import { AiCallError, runStructured, type RunEvent, type RunOptions } from './run-structured.ts';
+import { MemoryTraceSink } from './trace.ts';
+
+const answer: FakeReply = { kind: 'object', partials: [{ a: 1 }, { a: 1, b: 2 }], object: { a: 1, b: 2 } };
+
+function setup(replies: readonly FakeReply[], overrides: Partial<RunOptions> = {}) {
+  const sink = new MemoryTraceSink();
+  const provider = new FakeProvider(
+    (_request, call) => replies[Math.min(call, replies.length - 1)] ?? answer,
+  );
+  const options: RunOptions = {
+    provider,
+    request: { model: 'fake-analyze', system: 's', prompt: 'p', schema: z.unknown(), maxOutputTokens: 100 },
+    trace: { step: 'analyze', screenId: null, promptName: 'analyze', promptVersion: '1' },
+    sink,
+    signal: new AbortController().signal,
+    timeoutMs: 1000,
+    retryDelaysMs: [5, 10],
+    ...overrides,
+  };
+  return { sink, options };
+}
+
+async function collect(options: RunOptions): Promise<{ events: RunEvent[]; error: unknown }> {
+  const events: RunEvent[] = [];
+  try {
+    for await (const event of runStructured(options)) events.push(event);
+    return { events, error: undefined };
+  } catch (error) {
+    return { events, error };
+  }
+}
+
+describe('runStructured', () => {
+  it('streams partials, then the result, and records one ok row', async () => {
+    const { sink, options } = setup([answer]);
+    const { events, error } = await collect(options);
+    expect(error).toBeUndefined();
+    expect(events.map((event) => event.type)).toEqual(['partial', 'partial', 'result']);
+    expect(sink.rows).toHaveLength(1);
+    expect(sink.rows[0]).toMatchObject({
+      status: 'ok',
+      provider: 'fake',
+      model: 'fake-analyze',
+      promptName: 'analyze',
+      promptVersion: '1',
+      inputTokens: 100,
+      outputTokens: 50,
+      retries: 0,
+      repairs: 0,
+      fallback: false,
+      errorMessage: null,
+    });
+    expect(sink.rows[0]?.firstTokenMs).not.toBeNull();
+  });
+
+  it('retries on 503, then succeeds, and counts the retries', async () => {
+    const { sink, options } = setup([
+      { kind: 'http-error', statusCode: 503 },
+      { kind: 'http-error', statusCode: 503 },
+      answer,
+    ]);
+    const { events, error } = await collect(options);
+    expect(error).toBeUndefined();
+    const retries = events.flatMap((event) => (event.type === 'retry' ? [event.delayMs] : []));
+    expect(retries).toEqual([5, 10]);
+    expect(sink.rows[0]).toMatchObject({ status: 'ok', retries: 2 });
+  });
+
+  it('stops after 2 retries with a retryable error and no silent fallback', async () => {
+    const { sink, options } = setup([{ kind: 'http-error', statusCode: 503 }]);
+    const { error } = await collect(options);
+    expect(error).toBeInstanceOf(AiCallError);
+    expect(error).toMatchObject({ status: 'error', retryable: true });
+    expect(sink.rows).toHaveLength(1);
+    expect(sink.rows[0]).toMatchObject({ status: 'error', retries: 2, model: 'fake-analyze' });
+  });
+
+  it('does not retry a 400', async () => {
+    const { sink, options } = setup([{ kind: 'http-error', statusCode: 400 }, answer]);
+    const { error } = await collect(options);
+    expect(error).toMatchObject({ status: 'error', retryable: false });
+    expect(sink.rows[0]?.retries).toBe(0);
+  });
+
+  it('ends with status timeout when the model does not answer in time', async () => {
+    const { sink, options } = setup([{ kind: 'hang' }], { timeoutMs: 30 });
+    const { error } = await collect(options);
+    expect(error).toMatchObject({ status: 'timeout' });
+    expect(sink.rows[0]?.status).toBe('timeout');
+  });
+
+  it('ends with status cancelled when the client aborts', async () => {
+    const client = new AbortController();
+    const { sink, options } = setup([{ kind: 'hang' }], { signal: client.signal });
+    setTimeout(() => {
+      client.abort();
+    }, 20);
+    const { error } = await collect(options);
+    expect(error).toMatchObject({ status: 'cancelled' });
+    expect(sink.rows[0]?.status).toBe('cancelled');
+  });
+
+  it('records cancelled when the reader stops early, and stops the model call', async () => {
+    let modelSignal: AbortSignal | undefined;
+    const sink = new MemoryTraceSink();
+    const provider = new FakeProvider((request) => {
+      modelSignal = request.signal;
+      return answer;
+    });
+    const { options } = setup([answer]);
+    for await (const event of runStructured({ ...options, provider, sink })) {
+      if (event.type === 'partial') break;
+    }
+    expect(sink.rows[0]?.status).toBe('cancelled');
+    expect(modelSignal?.aborted).toBe(true);
+  });
+
+  it('does not retry after the first partial', async () => {
+    const sink = new MemoryTraceSink();
+    let calls = 0;
+    const provider = new FakeProvider(() => {
+      calls += 1;
+      return answer;
+    });
+    const failing = {
+      name: 'fake' as const,
+      streamStructured: (request: Parameters<typeof provider.streamStructured>[0]) => {
+        const stream = provider.streamStructured(request);
+        async function* partials(): AsyncGenerator {
+          for await (const value of stream.partials) {
+            yield value;
+            throw Object.assign(new Error('busy'), { statusCode: 503 });
+          }
+        }
+        return { partials: partials(), result: stream.result };
+      },
+    };
+    const { options } = setup([answer]);
+    const { error } = await collect({ ...options, provider: failing, sink });
+    expect(error).toMatchObject({ status: 'error' });
+    expect(calls).toBe(1);
+    expect(sink.rows[0]?.retries).toBe(0);
+  });
+});

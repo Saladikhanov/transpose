@@ -3,7 +3,8 @@
   "compilerOptions": {
     "types": ["node"],
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true
+    "emitDecoratorMetadata": true,
+    "erasableSyntaxOnly": false
   },
   "include": ["src", "*.config.ts"]
 }
