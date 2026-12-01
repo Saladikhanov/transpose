@@ -9,7 +9,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "lint": {
       "dependsOn": ["^build"]
@@ -20,11 +20,15 @@
     "test": {
       "dependsOn": ["^build", "build"]
     },
+    "e2e": {
+      "dependsOn": ["^build", "build"],
+      "cache": false
+    },
     "dev": {
       "cache": false,
       "persistent": true
     }
   },
-  "globalEnv": ["DATABASE_URL", "AI_PROVIDER", "AI_MODEL_ANALYZE", "API_PORT"],
-  "globalPassThroughEnv": ["GEMINI_API_KEY", "ANTHROPIC_API_KEY"]
+  "globalEnv": ["DATABASE_URL", "AI_PROVIDER", "AI_MODEL_ANALYZE", "API_PORT", "AI_FAKE_DELAY_MS"],
+  "globalPassThroughEnv": ["GEMINI_API_KEY", "ANTHROPIC_API_KEY", "API_URL"]
 }

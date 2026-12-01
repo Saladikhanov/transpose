@@ -4,7 +4,16 @@ import tseslint from 'typescript-eslint';
 import { transposePlugin } from './packages/eslint-plugin/src/index.ts';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', '**/.turbo/**', '**/storybook-static/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/.turbo/**',
+      '**/storybook-static/**',
+      '**/.next/**',
+      '**/next-env.d.ts',
+    ],
+  },
   { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' } },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
@@ -27,6 +36,10 @@ export default tseslint.config(
   {
     files: ['apps/api/**/*.ts'],
     rules: { '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }] },
+  },
+  {
+    files: ['apps/web/src/app/**/{page,layout}.tsx'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
   {
     files: ['**/*.config.{js,ts,mjs}', '**/*.stories.tsx', '**/.storybook/*.{ts,tsx}'],

@@ -10,6 +10,16 @@ import { selectProvider } from './select-provider.ts';
 const script = () => ({ kind: 'object' as const, partials: [], object: {} });
 
 describe('selectProvider', () => {
+  it('reads AI_FAKE_DELAY_MS for the fake provider, with a default and a check', () => {
+    expect(() => selectProvider({ AI_PROVIDER: 'fake', AI_FAKE_DELAY_MS: '400' }, script)).not.toThrow();
+    expect(() => selectProvider({ AI_PROVIDER: 'fake', AI_FAKE_DELAY_MS: '-1' }, script)).toThrow(
+      /Invalid AI settings/,
+    );
+    expect(() => selectProvider({ AI_PROVIDER: 'fake', AI_FAKE_DELAY_MS: 'soon' }, script)).toThrow(
+      /Invalid AI settings/,
+    );
+  });
+
   it('uses the fake provider only when AI_PROVIDER says so', () => {
     const setup = selectProvider({ AI_PROVIDER: 'fake' }, script);
     expect(setup.provider).toBeInstanceOf(FakeProvider);

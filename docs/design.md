@@ -63,6 +63,10 @@ Newest last.
 - 2026-12-01: in `Split`, a tall reference scrolls inside its column (up to the screen height minus 4 rem), so the person can compare the bottom of a long screenshot with the plan.
 - 2026-12-01: a highlighted `SelectOption` shows the focus ring inside its edge, because the list clips an outside ring.
 - 2026-12-01: `Split` puts the reference on the left (5 of 12 columns) from 1024 px, and keeps it in view while the work scrolls. Below 1024 px the reference comes first.
+- 2026-12-01: the web app (`apps/web`) uses only Acme DS components and no `className`. The planned highlight of a new row is dropped, because the DS has no motion prop. New rows appear in reading order, and the status line says how many elements were found.
+- 2026-12-01: the web app has no manual light or dark switch. It follows the device setting. The DS has no sun or moon icon yet, and the quality floor asks for a manual choice only as an option.
+- 2026-12-01: Delete is a button inside the edit dialog, so it takes two steps. There is no extra confirmation and no undo yet.
+- 2026-12-01: the page asks the browser to warn before the person leaves while a plan is in progress (`beforeunload`).
 
 ## Open items
 
