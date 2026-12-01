@@ -18,7 +18,7 @@ When this work is done:
 
 ## Semantic tree
 
-DS-agnostic: it says _what_ is on the screen, not which component. Zod schema in `packages/ai`.
+DS-agnostic: it says _what_ is on the screen, not which component. Zod schema in `packages/events`, not `packages/ai`: rule code-organisation lets `apps/web` import `events` but not `ai`, and the web app needs the schema for plan review. `packages/ai` stays generic and takes a schema as a parameter.
 
 ```json
 {
@@ -46,12 +46,12 @@ DS-agnostic: it says _what_ is on the screen, not which component. Zod schema in
 
 Four PRs, each one deployable on its own:
 
-| PR                                                    | Content                                                                                                                                                                                                                                                                                           |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A · API base (done 2026-12-01, PR `feat/api-db-base`) | `docker-compose.yml` (pgvector/pgvector:pg17), `packages/db` (Drizzle schema: `projects`, `screens`, `ai_calls`; migrations), `apps/api` NestJS skeleton with health check, config validated by zod, Vitest with SWC                                                                              |
-| B · AI layer                                          | `packages/ai`: `AiProvider` interface; `fake`, `google`, `anthropic` providers on the Vercel AI SDK; prompts in `prompts/*.md` with version; `traceCall` that writes `ai_calls`; timeout, abort, retry with backoff on 429 and 503; price table. `packages/events`: zod schemas of the SSE events |
-| C · Analyze                                           | `POST /projects` (upload), `POST /projects/:id/screens/:screenId/analyze` → SSE. `streamObject` partial output → `region.found` and `element.found` events; final tree validated by zod; up to 2 repairs; `PUT …/plan` saves the reviewed tree                                                    |
-| D · Web                                               | `apps/web` (Next.js, Acme DS): upload page, analyze view with the hand-written SSE reader, Cancel and Retry, plan review editor, Approve. `/api/*` is proxied to the API, so the browser sees one origin                                                                                          |
+| PR                                                    | Content                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A · API base (done 2026-12-01, PR `feat/api-db-base`) | `docker-compose.yml` (pgvector/pgvector:pg17), `packages/db` (Drizzle schema: `projects`, `screens`, `ai_calls`; migrations), `apps/api` NestJS skeleton with health check, config validated by zod, Vitest with SWC                                                                                             |
+| B · AI layer (done 2026-12-01, PR `feat/ai-layer`)    | `packages/ai`: our own `AiProvider` interface; `fake` and `google` providers (Claude in week 4, questions 5 and 6); prompts in `prompts/*.md` with version; `traceCall` that writes `ai_calls`; timeout, abort, retry with backoff on 429 and 503; price table. `packages/events`: zod schemas of the SSE events |
+| C · Analyze                                           | `POST /projects` (upload), `POST /projects/:id/screens/:screenId/analyze` → SSE. `streamObject` partial output → `region.found` and `element.found` events; final tree validated by zod; up to 2 repairs; `PUT …/plan` saves the reviewed tree                                                                   |
+| D · Web                                               | `apps/web` (Next.js, Acme DS): upload page, analyze view with the hand-written SSE reader, Cancel and Retry, plan review editor, Approve. `/api/*` is proxied to the API, so the browser sees one origin                                                                                                         |
 
 | Need                     | Choice                                                                               | Why                                                                                 |
 | ------------------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
@@ -63,6 +63,11 @@ Four PRs, each one deployable on its own:
 | Web                      | Next.js 16 App Router                                                                | Spec, section 10                                                                    |
 
 The SSE event list changes: `region.found` joins, and `element.found` carries the region id. The spec list is updated in the same PR.
+
+### Notes for PR C (from the review of PR B)
+
+- Model partials are not checked against the schema. The API emits `region.found` and `element.found` only for complete elements that pass `semanticElementSchema`, and only once per id.
+- `ai_calls.cost_usd` is a Drizzle `numeric`, so the Postgres trace sink converts the number to a string.
 
 ## Proof
 
@@ -103,5 +108,7 @@ The SSE event list changes: `region.found` joins, and `element.found` carries th
 | 3   | Screenshot storage before deploy                        | `.data/uploads/`, git-ignored, deleted after 24 h (owner, 2026-12-01)                                                            |
 
 | 4 | PR A runs the API in development with `@swc-node/register`, not the `@nestjs/cli` SWC builder in the Approach table. It also adds `supertest` (HTTP tests) and `drizzle-kit` (migrations), which the table does not list. There is no `build` or `start` script yet. Accept this, and add the production build with the deploy in week 6? Or add `@nestjs/cli` with `nest build` and `nest start` now? | Deferred: `@swc-node/register` for development now; the production build and start come with the deploy in week 6, when a server needs them (owner, 2026-12-01) |
+| 5 | Which SDK for Claude, and what is the provider interface? | Our own small `AiProvider` interface. Claude through the official `@anthropic-ai/sdk`; Gemini through `@ai-sdk/google`; `fake` with no SDK (owner, 2026-12-01) |
+| 6 | Does the Claude provider ship in PR B? | No. It comes in week 4 with evals, when a real call can test it. PR B ships `fake` and `google` (owner, 2026-12-01) |
 
 No open questions.

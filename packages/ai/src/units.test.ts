@@ -1,0 +1,90 @@
+import { z } from 'zod';
+import { describe, expect, it } from 'vitest';
+import { FakeProvider } from './fake-provider.ts';
+import { GoogleProvider } from './google-provider.ts';
+import { costOf } from './prices.ts';
+import { loadPrompt, parsePrompt } from './prompts.ts';
+import { validateWithRepair } from './repair.ts';
+import { selectProvider } from './select-provider.ts';
+
+const script = () => ({ kind: 'object' as const, partials: [], object: {} });
+
+describe('selectProvider', () => {
+  it('uses the fake provider only when AI_PROVIDER says so', () => {
+    const setup = selectProvider({ AI_PROVIDER: 'fake' }, script);
+    expect(setup.provider).toBeInstanceOf(FakeProvider);
+    expect(setup.models.analyze).toBe('fake-analyze');
+  });
+
+  it('refuses to start without AI_PROVIDER', () => {
+    expect(() => selectProvider({}, script)).toThrow('Invalid AI settings');
+  });
+
+  it('uses Gemini with the key and the default model', () => {
+    const setup = selectProvider({ AI_PROVIDER: 'google', GEMINI_API_KEY: 'test-key' }, script);
+    expect(setup.provider).toBeInstanceOf(GoogleProvider);
+    expect(setup.models.analyze).toBe('gemini-3.8-flash');
+  });
+
+  it('refuses Gemini without a key', () => {
+    expect(() => selectProvider({ AI_PROVIDER: 'google' }, script)).toThrow('GEMINI_API_KEY');
+  });
+
+  it('refuses a provider that is not built yet', () => {
+    expect(() => selectProvider({ AI_PROVIDER: 'anthropic' }, script)).toThrow('Invalid AI settings');
+  });
+});
+
+describe('prompts', () => {
+  it('loads analyze with a name and a version', () => {
+    const prompt = loadPrompt('analyze');
+    expect(prompt).toMatchObject({ name: 'analyze', version: '1' });
+    expect(prompt.text).toContain('Do not guess text');
+  });
+
+  it('refuses a prompt with no version', () => {
+    expect(() => parsePrompt('---\nname: x\n---\ntext')).toThrow('version');
+  });
+});
+
+describe('costOf', () => {
+  it('computes the cost of a priced model', () => {
+    expect(costOf('anthropic', 'claude-opus-5-5', { inputTokens: 1_000_000, outputTokens: 100_000 })).toBe(6);
+  });
+
+  it('returns null for a model with no known price, instead of guessing', () => {
+    expect(costOf('google', 'gemini-3.8-flash', { inputTokens: 10, outputTokens: 10 })).toBeNull();
+  });
+});
+
+describe('validateWithRepair', () => {
+  const schema = z.strictObject({ title: z.string() });
+
+  it('returns valid output with 0 repairs', async () => {
+    expect(await validateWithRepair({ title: 'A' }, schema, () => Promise.resolve({}))).toEqual({
+      ok: true,
+      value: { title: 'A' },
+      repairs: 0,
+    });
+  });
+
+  it('sends the errors back and accepts a repaired output', async () => {
+    const seen: string[][] = [];
+    const result = await validateWithRepair({ title: 1 }, schema, (errors) => {
+      seen.push([...errors]);
+      return Promise.resolve({ title: 'Fixed' });
+    });
+    expect(result).toEqual({ ok: true, value: { title: 'Fixed' }, repairs: 1 });
+    expect(seen[0]?.[0]).toMatch(/^title: /);
+  });
+
+  it('stops after 2 repairs and reports a fallback', async () => {
+    let calls = 0;
+    const result = await validateWithRepair({}, schema, () => {
+      calls += 1;
+      return Promise.resolve({});
+    });
+    expect(calls).toBe(2);
+    expect(result).toMatchObject({ ok: false, repairs: 2, fallback: true });
+  });
+});

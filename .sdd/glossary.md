@@ -21,6 +21,8 @@ One term, one meaning. Use these terms in code, docs and prompts.
 | **Level**          | The atomic level of a component: atom, molecule, organism, template                                         |
 | **Citation**       | A link to a doc file and heading that supports a model statement                                            |
 | **AI call**        | One request to a model. Each AI call has a row in `ai_calls`                                                |
+| **Provider**       | The service behind a model call: `fake`, `google` or `anthropic`. Set by `AI_PROVIDER`                      |
+| **Retry**          | A new attempt of the same model call after a 429 or 503, before any output arrived. Different from a repair |
 | **Event**          | One typed message in the SSE stream from the API to the web app                                             |
 
 | **Slot** | A `ReactNode` prop other than `children`, for example `Panel.actions`. In a component tree it is a named list of nodes under `slots` |

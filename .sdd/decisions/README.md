@@ -37,3 +37,5 @@ The choice reaches beyond one package, and it is hard to reverse, has non-obviou
 | [model-per-stage](model-per-stage.md)                           | Delivery      |
 
 | [component-tree-format](component-tree-format.md) | AI pipeline |
+| [semantic-tree-format](semantic-tree-format.md) | AI pipeline |
+| [ai-provider-per-environment](ai-provider-per-environment.md) | AI pipeline |

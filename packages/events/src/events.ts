@@ -1,0 +1,46 @@
+import { z } from 'zod';
+import { semanticElementSchema, semanticRegionSchema, semanticTreeSchema } from './semantic-tree.ts';
+
+const base = { id: z.number().int().min(0) };
+
+/** Every event the API streams to the web app. The web app validates each one. */
+export const streamEventSchema = z.discriminatedUnion('type', [
+  z.strictObject({ ...base, type: z.literal('step.started'), step: z.enum(['analyze']) }),
+  z.strictObject({ ...base, type: z.literal('screen.started'), screenId: z.uuid() }),
+  z.strictObject({
+    ...base,
+    type: z.literal('region.found'),
+    screenId: z.uuid(),
+    region: semanticRegionSchema.omit({ elements: true }),
+  }),
+  z.strictObject({
+    ...base,
+    type: z.literal('element.found'),
+    screenId: z.uuid(),
+    regionId: z.string(),
+    element: semanticElementSchema,
+  }),
+  z.strictObject({
+    ...base,
+    type: z.literal('retry'),
+    attempt: z.number().int().min(1),
+    delayMs: z.number(),
+  }),
+  z.strictObject({ ...base, type: z.literal('repair.attempt'), attempt: z.number().int().min(1) }),
+  z.strictObject({ ...base, type: z.literal('screen.done'), screenId: z.uuid(), tree: semanticTreeSchema }),
+  z.strictObject({
+    ...base,
+    type: z.literal('usage'),
+    inputTokens: z.number().nullable(),
+    outputTokens: z.number().nullable(),
+    costUsd: z.number().nullable(),
+    latencyMs: z.number(),
+  }),
+  z.strictObject({ ...base, type: z.literal('error'), message: z.string(), retryable: z.boolean() }),
+  z.strictObject({ ...base, type: z.literal('done') }),
+]);
+
+/** One event in the stream. */
+export type StreamEvent = z.infer<typeof streamEventSchema>;
+/** The name of an event type. */
+export type StreamEventType = StreamEvent['type'];
