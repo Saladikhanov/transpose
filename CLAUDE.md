@@ -25,4 +25,4 @@ Read [.sdd/README.md](.sdd/README.md) first. The rules in [.sdd/rules/](.sdd/rul
 | `pnpm check:affected`     | The same gates, but only for packages changed since `main` (CI runs this on pull requests) |
 | `docker compose up -d db` | Starts Postgres with pgvector (needed by `packages/db` and `apps/api` tests)               |
 | `pnpm db:migrate`         | Applies database migrations                                                                |
-| `pnpm dev`                | Runs the API (`localhost:4000/api`) and, from PR D, the web app                            |
+| `pnpm dev`                | Runs the API (`localhost:4000/api`) and every app that has a `dev` script                  |
