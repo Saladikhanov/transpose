@@ -16,7 +16,7 @@ Implement the plan: $ARGUMENTS
 8. Run `pnpm check`. Fix every finding. Do not disable a check.
 9. If the change touches prompts or models, run the evals and put the numbers in the PR.
 10. Open a draft PR. The title follows `.sdd/rules/commit-convention.md`.
-11. Run the `reviewer-agent` subagent on the PR. Fix or answer each finding.
+11. Run the `reviewer-agent` subagent on the PR. It posts its findings as a PR comment. Fix or answer each finding, then reply on the PR with a table: finding, how it was handled (commit, or the reason it was not fixed).
 12. Write the PR report: what changed, how it is proven, what is not done.
 
 A deviation from the plan is allowed only with the owner's yes. Record it in the plan.
