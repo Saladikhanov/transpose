@@ -9,3 +9,4 @@ coverage
 *.log
 storybook-static
 *storybook.log
+.data

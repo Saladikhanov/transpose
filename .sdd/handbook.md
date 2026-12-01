@@ -9,12 +9,12 @@
 
 ## The flow
 
-| Stage        | Purpose                                       | Gate to the next stage                                              |
-| ------------ | --------------------------------------------- | ------------------------------------------------------------------- |
-| `/spec`      | A need or a defect becomes a spec in `specs/` | The spec has a problem, an expected outcome, scope and out of scope |
-| `/plan`      | Behaviour, approach and proof are agreed      | The plan has no open question in its question ledger                |
-| `/implement` | The change is built, tested and documented    | `pnpm check` passes. Docs are updated. The PR report is written     |
-| Merge        | The change is reviewed                        | AI review and human review are done. Findings are fixed or accepted |
+| Stage        | Purpose                                       | Gate to the next stage                                                                                                        |
+| ------------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `/spec`      | A need or a defect becomes a spec in `specs/` | The spec has a problem, an expected outcome, scope and out of scope                                                           |
+| `/plan`      | Behaviour, approach and proof are agreed      | The plan has no open question in its question ledger                                                                          |
+| `/implement` | The change is built, tested and documented    | `pnpm check` passes. Docs are updated. The PR report is written                                                               |
+| Merge        | The change is reviewed                        | The AI review is on the PR. Every review thread is resolved, or left open with a reason for the owner. The owner has reviewed |
 
 Technical work (a Task) starts at `/plan`.
 

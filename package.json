@@ -17,7 +17,9 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "check:affected": "pnpm run check:format && pnpm run check:size && pnpm run lint:root && turbo run build lint typecheck test --affected"
+    "check:affected": "pnpm run check:format && pnpm run check:size && pnpm run lint:root && turbo run build lint typecheck test --affected",
+    "dev": "turbo run dev",
+    "db:migrate": "pnpm --filter @transpose/db migrate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

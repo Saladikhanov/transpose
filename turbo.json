@@ -19,6 +19,12 @@
     },
     "test": {
       "dependsOn": ["^build", "build"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
     }
-  }
+  },
+  "globalEnv": ["DATABASE_URL", "AI_PROVIDER", "AI_MODEL_ANALYZE", "API_PORT"],
+  "globalPassThroughEnv": ["GEMINI_API_KEY", "ANTHROPIC_API_KEY"]
 }

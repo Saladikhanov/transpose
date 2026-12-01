@@ -12,6 +12,21 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: transpose
+          POSTGRES_PASSWORD: transpose
+          POSTGRES_DB: transpose
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U transpose -d transpose"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://transpose:transpose@localhost:5432/transpose
+      AI_PROVIDER: fake
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,6 +48,8 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Chromium for component tests
         run: pnpm --filter @transpose/ds exec playwright install --with-deps chromium
+      - name: Apply database migrations
+        run: pnpm db:migrate
       - name: Check changed packages (pull request)
         if: github.event_name == 'pull_request'
         run: pnpm check:affected

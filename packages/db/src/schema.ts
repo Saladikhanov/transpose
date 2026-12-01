@@ -1,0 +1,61 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+/** How an AI call ended. */
+export const aiCallStatus = pgEnum('ai_call_status', ['ok', 'error', 'timeout', 'cancelled']);
+
+/** One upload session: a flow of 1–5 screenshots. */
+export const projects = pgTable('projects', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One screenshot in a project, with the semantic tree from Analyze and the tree the person approved. */
+export const screens = pgTable('screens', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  projectId: uuid('project_id')
+    .notNull()
+    .references(() => projects.id, { onDelete: 'cascade' }),
+  position: integer('position').notNull(),
+  filePath: text('file_path').notNull(),
+  mimeType: text('mime_type').notNull(),
+  semanticTree: jsonb('semantic_tree'),
+  approvedTree: jsonb('approved_tree'),
+  approvedAt: timestamp('approved_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true })
+    .notNull()
+    .default(sql`now() + interval '24 hours'`),
+});
+
+/** One row per model call (rule ai-layer 6). */
+export const aiCalls = pgTable('ai_calls', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  step: text('step').notNull(),
+  screenId: uuid('screen_id').references(() => screens.id, { onDelete: 'set null' }),
+  provider: text('provider').notNull(),
+  model: text('model').notNull(),
+  promptName: text('prompt_name').notNull(),
+  promptVersion: text('prompt_version').notNull(),
+  inputTokens: integer('input_tokens'),
+  outputTokens: integer('output_tokens'),
+  costUsd: numeric('cost_usd', { precision: 12, scale: 6 }),
+  latencyMs: integer('latency_ms').notNull(),
+  firstTokenMs: integer('first_token_ms'),
+  status: aiCallStatus('status').notNull(),
+  errorMessage: text('error_message'),
+  repairs: integer('repairs').notNull().default(0),
+  retries: integer('retries').notNull().default(0),
+  fallback: boolean('fallback').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
