@@ -6,3 +6,6 @@ coverage
 storybook-static
 CHANGELOG.md
 .release-please-manifest.json
+.next
+playwright-report
+test-results

@@ -4,7 +4,11 @@ import { GoogleProvider } from './google-provider.ts';
 import type { AiProvider } from './provider.ts';
 
 const envSchema = z.discriminatedUnion('AI_PROVIDER', [
-  z.object({ AI_PROVIDER: z.literal('fake'), AI_MODEL_ANALYZE: z.string().min(1).default('fake-analyze') }),
+  z.object({
+    AI_PROVIDER: z.literal('fake'),
+    AI_MODEL_ANALYZE: z.string().min(1).default('fake-analyze'),
+    AI_FAKE_DELAY_MS: z.coerce.number().int().min(0).default(150),
+  }),
   z.object({
     AI_PROVIDER: z.literal('google'),
     AI_MODEL_ANALYZE: z.string().min(1).default('gemini-3.8-flash'),
@@ -39,6 +43,6 @@ export function selectProvider(
   const provider =
     config.AI_PROVIDER === 'google'
       ? new GoogleProvider(config.GEMINI_API_KEY)
-      : new FakeProvider(fakeScript, 150);
+      : new FakeProvider(fakeScript, config.AI_FAKE_DELAY_MS);
   return { provider, models: { analyze: config.AI_MODEL_ANALYZE } };
 }
