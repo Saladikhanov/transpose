@@ -115,7 +115,7 @@ describe('POST /api/projects/:id/screens/:id/analyze', () => {
     expect((await api.rowsFor(ids.screenId)).map((row) => row.repairs)).toEqual([0, 1]);
   });
 
-  it('gives up after 2 repairs, marks the fallback, and sends a retryable error', async () => {
+  it('gives up after 2 repairs with a retryable error and no fallback (plan 004, question 7)', async () => {
     await api.start({ ai: fakeAi([{ kind: 'object', partials: [], object: { screen: {} } }]) });
     const ids = await api.upload();
     const events = eventsOf(await api.analyze(ids).expect(200));
@@ -125,7 +125,7 @@ describe('POST /api/projects/:id/screens/:id/analyze', () => {
     expect(rows.map((row) => [row.repairs, row.fallback])).toEqual([
       [0, false],
       [1, false],
-      [2, true],
+      [2, false],
     ]);
   });
 

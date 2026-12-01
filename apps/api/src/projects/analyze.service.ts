@@ -173,7 +173,6 @@ export class AnalyzeService {
           break;
         }
         if (repairs === MAX_REPAIRS) {
-          await this.sink.markFallback(result.callId);
           yield {
             type: 'error',
             message: 'The model answer did not match the expected format after 2 repairs. Try again.',
