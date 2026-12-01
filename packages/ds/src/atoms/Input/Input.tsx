@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from 'react';
+import { useField } from '../../shared/field-context.ts';
 import { focusRing } from '../../shared/focus.ts';
 
 const inputClass = [
@@ -18,13 +19,17 @@ export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'className' | 'sty
 
 /** A one-line text field. Give it a label: use `FormField`, or `aria-label` when no visible label fits. */
 export function Input({ type = 'text', invalid = false, spellCheck, ...props }: InputProps) {
+  const field = useField();
   const noSpellCheck = type === 'email' || type === 'url' || type === 'tel' || type === 'password';
   return (
     <input
       type={type}
       spellCheck={spellCheck ?? (noSpellCheck ? false : undefined)}
+      id={field?.id}
+      required={field?.required}
+      aria-describedby={field?.describedBy}
       {...props}
-      aria-invalid={invalid || undefined}
+      aria-invalid={invalid || field?.invalid || undefined}
       className={inputClass}
     />
   );

@@ -13,21 +13,22 @@ Acme DS is the demo design system of Transpose. This file holds its direction, i
 
 Palette source: Color Hunt `222831 · 393E46 · FFD369 · EEEEEE`. Fonts: Space Grotesk for headings, Inter for body text. Radius: 4 px.
 
-| Semantic token              | Dark      | Light     |
-| --------------------------- | --------- | --------- |
-| `color.surface.page`        | `#222831` | `#EEEEEE` |
-| `color.surface.raised`      | `#393E46` | `#FFFFFF` |
-| `color.border.default`      | `#4A505A` | `#D6D6D6` |
-| `color.border.control`      | `#A8ADB4` | `#4F5560` |
-| `color.text.primary`        | `#EEEEEE` | `#222831` |
-| `color.text.muted`          | `#A8ADB4` | `#4F5560` |
-| `color.text.accent`         | `#FFD369` | `#8A5F00` |
-| `color.action.primary`      | `#FFD369` | `#FFD369` |
-| `color.action.on-primary`   | `#222831` | `#222831` |
-| `color.action.primary-edge` | `#FFD369` | `#8A5F00` |
-| `color.indicator.active`    | `#FFD369` | `#222831` |
-| `color.focus.ring`          | `#FFD369` | `#222831` |
-| `color.feedback.danger`     | `#FF8A80` | `#B3261E` |
+| Semantic token              | Dark        | Light       |
+| --------------------------- | ----------- | ----------- |
+| `color.surface.page`        | `#222831`   | `#EEEEEE`   |
+| `color.surface.raised`      | `#393E46`   | `#FFFFFF`   |
+| `color.border.default`      | `#4A505A`   | `#D6D6D6`   |
+| `color.border.control`      | `#A8ADB4`   | `#4F5560`   |
+| `color.text.primary`        | `#EEEEEE`   | `#222831`   |
+| `color.text.muted`          | `#A8ADB4`   | `#4F5560`   |
+| `color.text.accent`         | `#FFD369`   | `#8A5F00`   |
+| `color.action.primary`      | `#FFD369`   | `#FFD369`   |
+| `color.action.on-primary`   | `#222831`   | `#222831`   |
+| `color.action.primary-edge` | `#FFD369`   | `#8A5F00`   |
+| `color.indicator.active`    | `#FFD369`   | `#222831`   |
+| `color.focus.ring`          | `#FFD369`   | `#222831`   |
+| `color.overlay.scrim`       | `#11141AB3` | `#11141AB3` |
+| `color.feedback.danger`     | `#FF8A80`   | `#B3261E`   |
 
 These values are a first draft. The contrast check on declared pairs decides.
 
@@ -53,6 +54,9 @@ Newest last.
 - 2026-11-27: `color-scheme` follows the mode, so native scrollbars and inputs match dark mode.
 - 2026-11-27: a disabled checkbox dims the box only. Its label turns `color.text.muted` instead of 60% opacity, which gave 3.86:1 and failed axe.
 - 2026-11-27: the allowed icon set is 43 Lucide icons, listed in `packages/ds/src/atoms/Icon/icons.ts`. The manifest will list the same names.
+- 2026-12-01: dialogs dim the page with `color.overlay.scrim` (`#11141A` at 70%) in both modes.
+- 2026-12-01: dialogs and other layers render inside the nearest `AcmeProvider`, not at the end of `body`, so a dialog opened in a dark area stays dark.
+- 2026-12-01: `FormField` marks required fields with the word "(required)", not only an asterisk, so screen readers say it.
 
 ## Open items
 

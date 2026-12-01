@@ -1,0 +1,34 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './Dialog.stories.tsx';
+
+<Meta of={Stories} />
+
+# Dialog
+
+Use `Dialog` for a decision or a short task that must finish before the person goes back to the screen.
+
+- **Level:** organism
+
+<Canvas of={Stories.OpenAndClose} />
+
+## When to use
+
+- Use `Dialog` to confirm a destructive action, for example delete.
+- Use `Dialog` for a short form with 1 to 3 fields.
+
+## When not to use
+
+- Do not use `Dialog` for long forms or flows. Use a page.
+- Do not open a dialog from a dialog.
+
+## Rules
+
+1. `title` is required. It is the accessible name of the dialog.
+2. Focus moves into the dialog when it opens and stays inside. It returns to the trigger when the dialog closes.
+3. `Esc`, the close button and a click outside close the dialog.
+4. Put the main action last in `actions`. Use at most one `primary` button.
+5. The dialog renders inside the nearest `AcmeProvider`, so it keeps the theme and mode around it.
+
+## Props
+
+<ArgTypes of={Stories} />

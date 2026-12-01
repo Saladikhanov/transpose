@@ -20,6 +20,7 @@
       "primary-edge": { "$value": "{primitive.yellow.400}" }
     },
     "indicator": { "active": { "$value": "{primitive.yellow.400}" } },
+    "overlay": { "scrim": { "$value": "{primitive.scrim.70}" } },
     "focus": { "ring": { "$value": "{primitive.yellow.400}" } },
     "feedback": { "danger": { "$value": "{primitive.red.300}" } }
   }

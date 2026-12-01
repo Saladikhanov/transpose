@@ -16,6 +16,10 @@
       "400": { "$value": "#FFD369" },
       "800": { "$value": "#8A5F00" }
     },
+    "scrim": {
+      "$type": "color",
+      "70": { "$value": "#11141AB3" }
+    },
     "red": {
       "$type": "color",
       "300": { "$value": "#FF8A80" },
