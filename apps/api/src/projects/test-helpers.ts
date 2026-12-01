@@ -17,7 +17,7 @@ export function fakeAi(replies: readonly FakeReply[], delayMs = 0): AiSetup {
       if (reply === undefined) throw new Error('fakeAi needs at least one reply.');
       return reply;
     }, delayMs),
-    models: { analyze: 'fake-analyze' },
+    models: { analyze: 'fake-analyze', map: 'fake-map' },
   };
 }
 
