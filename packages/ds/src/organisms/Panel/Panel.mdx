@@ -1,0 +1,31 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './Panel.stories.tsx';
+
+<Meta of={Stories} />
+
+# Panel
+
+Use `Panel` for a self-contained section of a screen: a title, an optional description and actions, and its content.
+
+- **Level:** organism
+
+<Canvas of={Stories.Default} />
+
+## When to use
+
+- Use one `Panel` per topic on a settings or detail screen.
+- Put the actions for the whole section in `actions`.
+
+## When not to use
+
+- Do not put a `Panel` inside a `Panel`.
+- Do not use `Panel` only to add a border. Use `Stack` and spacing.
+
+## Rules
+
+1. The title is a heading. Set `headingLevel` so the heading order on the screen stays correct. The default is 2.
+2. Long titles and actions wrap on narrow screens.
+
+## Props
+
+<ArgTypes of={Stories} />

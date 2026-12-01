@@ -2,7 +2,7 @@
 
 - **Spec:** 000-mvp, F1 (Acme DS), section 6
 - **Size:** Normal
-- **Status:** Agreed 2026-11-27
+- **Status:** Done 2026-12-01
 
 ## Behaviour
 
@@ -43,7 +43,7 @@ Build in 3 PRs, so each one stays reviewable:
 
 1. **Foundation** (done 2026-11-27, PR `feat/ds-foundation`): package, Tailwind, fonts, provider, Storybook, test setup, and **Button** end to end (component, docs, stories, tests).
 2. **Atoms** (done 2026-11-27, PR `feat/ds-atoms`): the other 10 atoms, Stack and Inline first.
-3. **Composites:** FormField, Panel, Dialog, Centered.
+3. **Composites** (done 2026-12-01, PR `feat/ds-composites`): FormField, Panel, Dialog, Centered.
 
 ## Proof
 

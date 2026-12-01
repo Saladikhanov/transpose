@@ -1,0 +1,34 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './FormField.stories.tsx';
+
+<Meta of={Stories} />
+
+# FormField
+
+Use `FormField` to connect a label, a hint and an error to one control.
+
+- **Level:** molecule
+
+<Canvas of={Stories.Default} />
+
+## When to use
+
+- Use `FormField` around every `Input` that has a visible label.
+- Use `hint` for a format or a reason, before the person types.
+- Use `error` after a submit attempt, to say what is wrong and how to fix it.
+
+## When not to use
+
+- Do not put more than one control in a `FormField`.
+- Do not use the placeholder instead of `label`.
+
+## Rules
+
+1. Clicking the label focuses the control.
+2. The control gets `aria-describedby` for the hint and the error, and `aria-invalid` when there is an error.
+3. Write the error as a fix: "Enter a full email address, for example name@company.com."
+4. `required` adds "(required)" to the label and sets `required` on the control.
+
+## Props
+
+<ArgTypes of={Stories} />

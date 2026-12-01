@@ -1,0 +1,30 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './Centered.stories.tsx';
+
+<Meta of={Stories} />
+
+# Centered
+
+Use `Centered` for a page with one column in the middle of the screen.
+
+- **Level:** template
+
+<Canvas of={Stories.SignIn} />
+
+## When to use
+
+- Use `Centered` for sign-in, sign-up, onboarding steps and short forms.
+- Use `width="sm"` for a form and `width="lg"` for longer text.
+
+## When not to use
+
+- Do not use `Centered` for pages with navigation or several sections.
+
+## Rules
+
+1. `Centered` renders the `main` landmark. Use one per page.
+2. Children have a gap of `space.6`. Group items inside with `Stack` when they need less space.
+
+## Props
+
+<ArgTypes of={Stories} />

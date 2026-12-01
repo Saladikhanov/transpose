@@ -10,6 +10,12 @@
     "min-height": { "$type": "dimension", "$value": "{size.touch-target}" },
     "border": { "$type": "color", "$value": "{color.border.control}" }
   },
+  "dialog": {
+    "radius": { "$type": "dimension", "$value": "{radius.lg}" },
+    "padding": { "$type": "dimension", "$value": "{space.6}" },
+    "border": { "$type": "color", "$value": "{color.border.default}" },
+    "scrim": { "$type": "color", "$value": "{color.overlay.scrim}" }
+  },
   "panel": {
     "radius": { "$type": "dimension", "$value": "{radius.md}" },
     "padding": { "$type": "dimension", "$value": "{space.6}" },
