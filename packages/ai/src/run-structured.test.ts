@@ -90,7 +90,14 @@ describe('runStructured', () => {
     const { sink, options } = setup([{ kind: 'hang' }], { timeoutMs: 30 });
     const { error } = await collect(options);
     expect(error).toMatchObject({ status: 'timeout' });
-    expect(sink.rows[0]?.status).toBe('timeout');
+    expect(sink.rows).toHaveLength(1);
+    expect(sink.rows[0]).toMatchObject({
+      status: 'timeout',
+      firstTokenMs: null,
+      inputTokens: null,
+      retries: 0,
+    });
+    expect(sink.rows[0]?.errorMessage).toContain('30 ms');
   });
 
   it('ends with status cancelled when the client aborts', async () => {
@@ -101,7 +108,8 @@ describe('runStructured', () => {
     }, 20);
     const { error } = await collect(options);
     expect(error).toMatchObject({ status: 'cancelled' });
-    expect(sink.rows[0]?.status).toBe('cancelled');
+    expect(sink.rows).toHaveLength(1);
+    expect(sink.rows[0]).toMatchObject({ status: 'cancelled', errorMessage: null, firstTokenMs: null });
   });
 
   it('records cancelled when the reader stops early, and stops the model call', async () => {
@@ -115,7 +123,9 @@ describe('runStructured', () => {
     for await (const event of runStructured({ ...options, provider, sink })) {
       if (event.type === 'partial') break;
     }
-    expect(sink.rows[0]?.status).toBe('cancelled');
+    expect(sink.rows).toHaveLength(1);
+    expect(sink.rows[0]).toMatchObject({ status: 'cancelled', errorMessage: null });
+    expect(sink.rows[0]?.firstTokenMs).not.toBeNull();
     expect(modelSignal?.aborted).toBe(true);
   });
 
@@ -144,5 +154,28 @@ describe('runStructured', () => {
     expect(error).toMatchObject({ status: 'error' });
     expect(calls).toBe(1);
     expect(sink.rows[0]?.retries).toBe(0);
+  });
+
+  it('writes the ok row before the result event, so the caller can mark a fallback at once', async () => {
+    const { sink, options } = setup([answer]);
+    for await (const event of runStructured(options)) {
+      if (event.type === 'result') {
+        expect(sink.rows.map((row) => row.id)).toEqual([event.callId]);
+        await sink.markFallback(event.callId);
+      }
+    }
+    expect(sink.rows).toHaveLength(1);
+    expect(sink.rows[0]).toMatchObject({ status: 'ok', fallback: true });
+  });
+
+  it('stops the model call after a non-retryable error', async () => {
+    let modelSignal: AbortSignal | undefined;
+    const provider = new FakeProvider((request) => {
+      modelSignal = request.signal;
+      return { kind: 'http-error', statusCode: 400 };
+    });
+    const { sink, options } = setup([answer]);
+    await collect({ ...options, provider, sink });
+    expect(modelSignal?.aborted).toBe(true);
   });
 });

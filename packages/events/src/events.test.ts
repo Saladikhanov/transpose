@@ -75,4 +75,49 @@ describe('SSE', () => {
     const [parsed] = new SseParser().push('data: {"id":0,"type":"map.done"}\n\n');
     expect(parsed?.ok).toBe(false);
   });
+
+  it('skips comments and retry lines', () => {
+    const parser = new SseParser();
+    expect(parser.push(': ping\n\nretry: 3000\n\n')).toEqual([]);
+    expect(parser.push(toSse({ id: 9, type: 'done' }))).toEqual([
+      { ok: true, event: { id: 9, type: 'done' } },
+    ]);
+  });
+
+  it('handles CRLF split across chunks and a lone CR', () => {
+    const parser = new SseParser();
+    const parsed = [
+      ...parser.push('data: {"id":0,"type":"done"}\r'),
+      ...parser.push('\n\r\n'),
+      ...parser.push('data: {"id":1,"type":"done"}\r\r'),
+      ...parser.flush(),
+    ];
+    expect(parsed.map((item) => item.ok && item.event.id)).toEqual([0, 1]);
+  });
+
+  it('returns the last message on flush', () => {
+    const parser = new SseParser();
+    expect(parser.push('data: {"id":3,"type":"done"}')).toEqual([]);
+    expect(parser.flush()).toEqual([{ ok: true, event: { id: 3, type: 'done' } }]);
+  });
+});
+
+describe('semantic tree checks', () => {
+  it('rejects a repeated id', () => {
+    const repeated = structuredClone(tree);
+    const region = repeated.regions[0];
+    if (region !== undefined)
+      region.elements = [...region.elements, { id: 'e1', kind: 'text', text: 'again' }];
+    const result = semanticTreeSchema.safeParse(repeated);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toContain('"e1" is used more than once');
+  });
+
+  it('rejects two primary actions', () => {
+    const two = structuredClone(tree);
+    const region = two.regions[0];
+    if (region !== undefined)
+      region.elements = [...region.elements, { id: 'e4', kind: 'button', text: 'Also', emphasis: 'primary' }];
+    expect(semanticTreeSchema.safeParse(two).success).toBe(false);
+  });
 });

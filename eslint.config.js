@@ -33,7 +33,7 @@ export default tseslint.config(
     rules: { 'no-restricted-syntax': 'off' },
   },
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ['**/*.{ts,tsx,js,mjs}'],
     ignores: ['packages/ai/**'],
     rules: {
       'no-restricted-imports': [

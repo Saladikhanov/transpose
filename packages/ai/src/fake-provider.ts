@@ -1,3 +1,4 @@
+import { wait } from './wait.ts';
 import {
   ProviderHttpError,
   type AiProvider,
@@ -19,23 +20,6 @@ export type FakeReply =
 
 /** Chooses the reply for each call. `call` counts from 0 across the provider's life. */
 export type FakeScript = (request: StructuredRequest, call: number) => FakeReply;
-
-const sleep = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve, reject) => {
-    if (signal.aborted) {
-      reject(signal.reason as Error);
-      return;
-    }
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        reject(signal.reason as Error);
-      },
-      { once: true },
-    );
-  });
 
 /** A model with no network. Tests and CI use it; it needs no key (decision `ai-provider-per-environment`). */
 export class FakeProvider implements AiProvider {
@@ -66,11 +50,11 @@ export class FakeProvider implements AiProvider {
         if (reply.kind === 'http-error')
           throw new ProviderHttpError(reply.statusCode, `Fake HTTP ${String(reply.statusCode)}`);
         if (reply.kind === 'hang') {
-          await sleep(60 * 60 * 1000, request.signal);
+          await wait(60 * 60 * 1000, request.signal);
           return;
         }
         for (const partial of reply.partials) {
-          await sleep(delayMs, request.signal);
+          await wait(delayMs, request.signal);
           yield partial;
         }
         finish({ object: reply.object, usage: reply.usage ?? { inputTokens: 100, outputTokens: 50 } });

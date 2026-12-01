@@ -10,10 +10,14 @@ import { selectProvider } from './select-provider.ts';
 const script = () => ({ kind: 'object' as const, partials: [], object: {} });
 
 describe('selectProvider', () => {
-  it('uses the fake provider when AI_PROVIDER is not set', () => {
-    const setup = selectProvider({}, script);
+  it('uses the fake provider only when AI_PROVIDER says so', () => {
+    const setup = selectProvider({ AI_PROVIDER: 'fake' }, script);
     expect(setup.provider).toBeInstanceOf(FakeProvider);
     expect(setup.models.analyze).toBe('fake-analyze');
+  });
+
+  it('refuses to start without AI_PROVIDER', () => {
+    expect(() => selectProvider({}, script)).toThrow('Invalid AI settings');
   });
 
   it('uses Gemini with the key and the default model', () => {

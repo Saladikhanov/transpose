@@ -22,13 +22,14 @@ export interface AiSetup {
 
 /**
  * Builds the provider from the environment (decision `ai-provider-per-environment`).
+ * `AI_PROVIDER` is required, so the canned fake screen is never mistaken for a model result.
  * `fakeScript` is what the fake model answers; the API passes a canned screen.
  */
 export function selectProvider(
   env: Readonly<Record<string, string | undefined>>,
   fakeScript: FakeScript,
 ): AiSetup {
-  const parsed = envSchema.safeParse({ AI_PROVIDER: 'fake', ...env });
+  const parsed = envSchema.safeParse(env);
   if (!parsed.success) {
     throw new Error(
       `Invalid AI settings:\n${parsed.error.issues.map((issue) => `- ${issue.message}`).join('\n')}`,

@@ -64,6 +64,11 @@ Four PRs, each one deployable on its own:
 
 The SSE event list changes: `region.found` joins, and `element.found` carries the region id. The spec list is updated in the same PR.
 
+### Notes for PR C (from the review of PR B)
+
+- Model partials are not checked against the schema. The API emits `region.found` and `element.found` only for complete elements that pass `semanticElementSchema`, and only once per id.
+- `ai_calls.cost_usd` is a Drizzle `numeric`, so the Postgres trace sink converts the number to a string.
+
 ## Proof
 
 - **Unit (fake provider):** provider selection by env; retry on 503 then success; timeout ends with status `timeout`; abort ends with status `cancelled`; each case writes one `ai_calls` row with the right fields; semantic tree schema accepts the example and rejects invented kinds; repair sends the zod errors back and stops after 2.

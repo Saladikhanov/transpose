@@ -1,8 +1,22 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { Output, streamText } from 'ai';
-import type { AiProvider, StructuredRequest, StructuredStream } from './provider.ts';
+import { NoObjectGeneratedError, Output, streamText, type LanguageModelUsage } from 'ai';
+import type { AiProvider, StructuredRequest, StructuredStream, Usage } from './provider.ts';
 
 const toError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
+
+const toUsage = (usage: LanguageModelUsage | undefined): Usage => ({
+  inputTokens: usage?.inputTokens ?? null,
+  outputTokens: usage?.outputTokens ?? null,
+});
+
+function parseJson(text: string | undefined): { ok: true; value: unknown } | { ok: false } {
+  if (text === undefined) return { ok: false };
+  try {
+    return { ok: true, value: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false };
+  }
+}
 
 /** Gemini through the Vercel AI SDK. Used in local development (decision `ai-provider-per-environment`). */
 export class GoogleProvider implements AiProvider {
@@ -40,12 +54,17 @@ export class GoogleProvider implements AiProvider {
     }
 
     const final = (async () => {
-      if (streamError !== undefined) throw toError(streamError);
-      const [object, usage] = await Promise.all([result.output, result.usage]);
-      return {
-        object,
-        usage: { inputTokens: usage.inputTokens ?? null, outputTokens: usage.outputTokens ?? null },
-      };
+      try {
+        const [object, usage] = await Promise.all([result.output, result.usage]);
+        return { object, usage: toUsage(usage) };
+      } catch (error) {
+        // Why: the SDK checks the schema itself; a valid JSON that fails the schema goes back to the caller for repair (rule ai-layer 3).
+        if (NoObjectGeneratedError.isInstance(error)) {
+          const parsed = parseJson(error.text);
+          if (parsed.ok) return { object: parsed.value, usage: toUsage(error.usage) };
+        }
+        throw toError(error);
+      }
     })();
     final.catch(() => undefined);
 

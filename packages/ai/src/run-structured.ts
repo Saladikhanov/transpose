@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { costOf } from './prices.ts';
 import { statusCodeOf, type AiProvider, type StructuredRequest, type Usage } from './provider.ts';
 import type { CallStatus, TraceSink } from './trace.ts';
+import { wait } from './wait.ts';
 
 /** What the trace row says about the call, besides what the run measures. */
 export interface TraceInfo {
@@ -60,20 +61,6 @@ const RETRYABLE = new Set([429, 503]);
 /** The default waits before retry 1 and retry 2 (plan 004, question 1). */
 export const DEFAULT_RETRY_DELAYS_MS: readonly number[] = [1000, 4000];
 
-function wait(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        reject(signal.reason as Error);
-      },
-      { once: true },
-    );
-  });
-}
-
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -82,6 +69,7 @@ function messageOf(error: unknown): string {
  * Runs one structured model call with a timeout, cancellation and retries, and writes one trace row.
  * A retry happens only on 429 or 503 and only before the first partial, so the person never sees output twice.
  * Stopping the iteration (for example when the client disconnects) cancels the model call.
+ * The trace row is written before the `result` event, so a caller can mark a fallback on `callId` at once.
  */
 export async function* runStructured(options: RunOptions): AsyncGenerator<RunEvent> {
   const { provider, request, trace, sink, timeoutMs } = options;
@@ -98,6 +86,33 @@ export async function* runStructured(options: RunOptions): AsyncGenerator<RunEve
   let usage: Usage = { inputTokens: null, outputTokens: null };
   let status: CallStatus = 'cancelled';
   let errorMessage: string | null = null;
+  let recorded = false;
+
+  const record = async (latencyMs: number): Promise<void> => {
+    try {
+      await sink.record({
+        id,
+        step: trace.step,
+        screenId: trace.screenId,
+        provider: provider.name,
+        model: request.model,
+        promptName: trace.promptName,
+        promptVersion: trace.promptVersion,
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        costUsd: costOf(provider.name, request.model, usage),
+        latencyMs,
+        firstTokenMs,
+        status,
+        errorMessage,
+        repairs: trace.repairs ?? 0,
+        retries,
+        fallback: false,
+      });
+    } catch (error) {
+      console.error(`Could not record AI call ${id}.`, error);
+    }
+  };
 
   try {
     for (let attempt = 0; ; attempt += 1) {
@@ -112,13 +127,16 @@ export async function* runStructured(options: RunOptions): AsyncGenerator<RunEve
         const result = await stream.result;
         usage = result.usage;
         status = 'ok';
+        const latencyMs = elapsed();
+        recorded = true;
+        await record(latencyMs);
         yield {
           type: 'result',
           callId: id,
           object: result.object,
           usage,
           costUsd: costOf(provider.name, request.model, usage),
-          latencyMs: elapsed(),
+          latencyMs,
         };
         return;
       } catch (error) {
@@ -151,29 +169,7 @@ export async function* runStructured(options: RunOptions): AsyncGenerator<RunEve
     const statusCode = statusCodeOf(error);
     throw new AiCallError('error', statusCode !== undefined && RETRYABLE.has(statusCode), errorMessage);
   } finally {
-    if (status === 'cancelled') stop.abort();
-    try {
-      await sink.record({
-        id,
-        step: trace.step,
-        screenId: trace.screenId,
-        provider: provider.name,
-        model: request.model,
-        promptName: trace.promptName,
-        promptVersion: trace.promptVersion,
-        inputTokens: usage.inputTokens,
-        outputTokens: usage.outputTokens,
-        costUsd: costOf(provider.name, request.model, usage),
-        latencyMs: elapsed(),
-        firstTokenMs,
-        status,
-        errorMessage,
-        repairs: trace.repairs ?? 0,
-        retries,
-        fallback: false,
-      });
-    } catch (error) {
-      console.error(`Could not record AI call ${id}.`, error);
-    }
+    stop.abort();
+    if (!recorded) await record(elapsed());
   }
 }
