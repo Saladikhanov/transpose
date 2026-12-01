@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { integer, jsonb, numeric, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 /** How an AI call ended. */
 export const aiCallStatus = pgEnum('ai_call_status', ['ok', 'error', 'timeout', 'cancelled']);
@@ -46,5 +56,6 @@ export const aiCalls = pgTable('ai_calls', {
   errorMessage: text('error_message'),
   repairs: integer('repairs').notNull().default(0),
   retries: integer('retries').notNull().default(0),
+  fallback: boolean('fallback').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });

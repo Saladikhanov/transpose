@@ -46,7 +46,10 @@ describe('database schema', () => {
         status: 'cancelled',
       })
       .returning();
-    expect(row).toMatchObject({ status: 'cancelled', repairs: 0, retries: 0 });
-    if (row !== undefined) await db.delete(aiCalls).where(eq(aiCalls.id, row.id));
+    try {
+      expect(row).toMatchObject({ status: 'cancelled', repairs: 0, retries: 0, fallback: false });
+    } finally {
+      if (row !== undefined) await db.delete(aiCalls).where(eq(aiCalls.id, row.id));
+    }
   });
 });

@@ -25,5 +25,6 @@
       "persistent": true
     }
   },
-  "globalEnv": ["DATABASE_URL", "AI_PROVIDER", "AI_MODEL_ANALYZE"]
+  "globalEnv": ["DATABASE_URL", "AI_PROVIDER", "AI_MODEL_ANALYZE", "API_PORT"],
+  "globalPassThroughEnv": ["GEMINI_API_KEY", "ANTHROPIC_API_KEY"]
 }
