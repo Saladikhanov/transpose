@@ -6,7 +6,11 @@ export { Heading, type HeadingProps } from './atoms/Heading/Heading.tsx';
 export { Icon, type IconProps } from './atoms/Icon/Icon.tsx';
 export { icons, type IconName } from './atoms/Icon/icons.ts';
 export { Inline, type InlineProps } from './atoms/Inline/Inline.tsx';
+export { FileInput, type FileInputProps } from './atoms/FileInput/FileInput.tsx';
+export { Image, type ImageProps } from './atoms/Image/Image.tsx';
 export { Input, type InputProps } from './atoms/Input/Input.tsx';
+export { Select, type SelectProps } from './atoms/Select/Select.tsx';
+export { SelectOption, type SelectOptionProps } from './atoms/SelectOption/SelectOption.tsx';
 export { Spinner, type SpinnerProps } from './atoms/Spinner/Spinner.tsx';
 export { Stack, type StackProps } from './atoms/Stack/Stack.tsx';
 export { Text, type TextProps } from './atoms/Text/Text.tsx';
@@ -18,4 +22,5 @@ export { FormField, type FormFieldProps } from './molecules/FormField/FormField.
 export { Dialog, type DialogProps } from './organisms/Dialog/Dialog.tsx';
 export { Panel, type PanelProps } from './organisms/Panel/Panel.tsx';
 export { Centered, type CenteredProps } from './templates/Centered/Centered.tsx';
+export { Split, type SplitProps } from './templates/Split/Split.tsx';
 export { usePortalContainer } from './provider/AcmeProvider.tsx';

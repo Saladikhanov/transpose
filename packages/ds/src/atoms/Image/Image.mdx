@@ -1,0 +1,31 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './Image.stories.tsx';
+
+<Meta of={Stories} />
+
+# Image
+
+Use `Image` to show a picture, for example a screenshot or a product photo.
+
+- **Level:** atom
+
+<Canvas of={Stories.Default} />
+
+## When to use
+
+- Use `framed` when the picture has a light or a dark edge that can melt into the page, for example a screenshot.
+
+## When not to use
+
+- Do not use an image for an icon. Use `Icon`.
+- Do not use an image of text. Write the text.
+
+## Rules
+
+1. `alt` says what the picture shows. Use `alt=""` only when the text near it says the same.
+2. Give the real `width` and `height` in pixels. The browser keeps the space, so the page does not jump.
+3. The image scales down to its column. It never scales up.
+
+## Props
+
+<ArgTypes of={Stories} />

@@ -77,6 +77,29 @@ The SSE event list changes: `region.found` joins, and `element.found` carries th
 - Model partials are not checked against the schema. The API emits `region.found` and `element.found` only for complete elements that pass `semanticElementSchema`, and only once per id.
 - `ai_calls.cost_usd` is a Drizzle `numeric`, so the Postgres trace sink converts the number to a string.
 
+### UI plan for PR D (frontend-design, 2026-12-01)
+
+The web app is the tool, not the product being rebuilt. It uses Acme DS and its default theme, so color and type are fixed: Space Grotesk headings, Inter body, `#FFD369` as a fill only. The choices below are layout, copy and one memorable moment.
+
+- **Memorable moment:** the plan writes itself beside the screenshot. Each region and element appears in reading order as the model finds it, with its kind as a `Badge`. A new row gets a short highlight; with `prefers-reduced-motion` it appears without motion. Nothing else on the page moves.
+- **Upload page:** one task, one control. Heading "Rebuild a screen in your design system", one line of help, a file picker with "PNG, JPEG or WebP, up to 5 MB". No marketing, no feature list.
+- **Analyze and review page:** two columns from 1024 px; one column below, screenshot first.
+
+```
+┌ screenshot (stays in view) ┐  ┌ Sign in · 2 regions, 5 elements ─┐
+│                            │  │ Header                           │
+│                            │  │  [heading]  Sign in      ↑ ↓ Edit │
+│                            │  │ Form                             │
+│                            │  │  [text-input] Email      ↑ ↓ Edit │
+│                            │  │  + Add element                   │
+└────────────────────────────┘  │ [Cancel]  /  [Approve plan]      │
+                                └──────────────────────────────────┘
+```
+
+- **Edits:** Edit opens a `Dialog` with the label (`FormField` + `Input`), the kind (select) and Delete. Move up and down are icon buttons with labels for screen readers. One primary action per state: Cancel while streaming, Approve plan after `screen.done`.
+- **Copy:** actions keep one name. "Approve plan" gives "Plan approved". Errors say what happened and show Retry ("The model is busy. Try again in a minute.").
+- **Review against the brief:** the first draft had a hero with a sample before-and-after. Removed: the person came to do one job, and the live stream is the demo.
+
 ## Proof
 
 - **Unit (fake provider):** provider selection by env; retry on 503 then success; timeout ends with status `timeout`; abort ends with status `cancelled`; each case writes one `ai_calls` row with the right fields; semantic tree schema accepts the example and rejects invented kinds; repair sends the zod errors back and stops after 2.
@@ -119,5 +142,6 @@ The SSE event list changes: `region.found` joins, and `element.found` carries th
 | 5 | Which SDK for Claude, and what is the provider interface? | Our own small `AiProvider` interface. Claude through the official `@anthropic-ai/sdk`; Gemini through `@ai-sdk/google`; `fake` with no SDK (owner, 2026-12-01) |
 | 6 | Does the Claude provider ship in PR B? | No. It comes in week 4 with evals, when a real call can test it. PR B ships `fake` and `google` (owner, 2026-12-01) |
 | 7 | Rule ai-layer 3 says "show placeholders" after 2 failed repairs, and `fallback` means "fell back to placeholders". What does Analyze show after 2 failed repairs? | (a): an error with Retry; `fallback` stays false. Plan review already checks every Analyze result, and an error is more honest than a half-empty plan. Placeholders stay for component trees (Map). Rule ai-layer 3 updated (owner, 2026-12-01) |
+| 8 | PR D needs a select, a file picker, an image and a two-column template. Acme DS has none, and DS rule 7 forbids `className` in `apps/web`. Where do they go? | Into Acme DS first, in a separate PR before D: `Select` (Radix), `FileInput`, `Image`, `Split` template, each with stories, axe and manifest entries. Map (week 3) can use `Select` too (owner, 2026-12-01) |
 
 No open questions.

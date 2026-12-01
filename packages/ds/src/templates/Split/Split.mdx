@@ -1,0 +1,32 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './Split.stories.tsx';
+
+<Meta of={Stories} />
+
+# Split
+
+Use `Split` for a page that shows a reference beside the work on it.
+
+- **Level:** template
+
+<Canvas of={Stories.Default} />
+
+## When to use
+
+- Use `Split` to review or edit something against a picture, for example a screenshot and its plan.
+
+## When not to use
+
+- Do not use `Split` for two items of equal weight. Use `Inline` or `Stack`.
+- Do not use `Split` for a short form. Use `Centered`.
+
+## Rules
+
+1. `Split` renders the `main` landmark. Use one per page.
+2. From 1024 px wide, `media` is on the left and stays in view. Below 1024 px, `media` comes first.
+3. A tall `media` scrolls inside its column. The column takes keyboard focus, so the arrow keys scroll it. `mediaLabel` names it for screen readers.
+4. Children have a gap of `space.6`.
+
+## Props
+
+<ArgTypes of={Stories} />

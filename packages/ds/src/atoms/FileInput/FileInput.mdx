@@ -1,0 +1,31 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './FileInput.stories.tsx';
+
+<Meta of={Stories} />
+
+# FileInput
+
+Use `FileInput` to let a person choose a file from the device.
+
+- **Level:** atom
+
+<Canvas of={Stories.Default} />
+
+## When to use
+
+- Use it in a `FormField`. Say the allowed types and the size limit in the hint.
+- Set `accept` to the allowed types, so the file picker shows them first.
+
+## When not to use
+
+- Do not use it to show a file that is already uploaded. Show the file name as text.
+
+## Rules
+
+1. The browser shows the button text and the file name in the language of the device.
+2. `accept` helps the person, but it is not a check. Check the type and the size again after the choice and on the server.
+3. The button is at least 44 px high.
+
+## Props
+
+<ArgTypes of={Stories} />

@@ -6,7 +6,7 @@ const manifest = loadManifest();
 const spec = (name: string) => manifest.components.find((item) => item.name === name);
 
 describe('the built manifest', () => {
-  it('has every wave 1 component with its level', () => {
+  it('has every DS component with its level', () => {
     expect(manifest.components.map((item) => `${item.level}:${item.name}`)).toEqual([
       'atom:Avatar',
       'atom:Badge',
@@ -14,16 +14,36 @@ describe('the built manifest', () => {
       'template:Centered',
       'atom:Checkbox',
       'organism:Dialog',
+      'atom:FileInput',
       'molecule:FormField',
       'atom:Heading',
       'atom:Icon',
+      'atom:Image',
       'atom:Inline',
       'atom:Input',
       'organism:Panel',
+      'atom:Select',
+      'atom:SelectOption',
       'atom:Spinner',
+      'template:Split',
       'atom:Stack',
       'atom:Text',
     ]);
+  });
+
+  it('keeps the props of the web app components', () => {
+    expect(spec('FileInput')?.props.map((prop) => prop.name)).toEqual(
+      expect.arrayContaining(['accept', 'invalid']),
+    );
+    expect(spec('FileInput')?.props.map((prop) => prop.name)).not.toContain('defaultValue');
+    expect(spec('Split')?.slots).toEqual(['media']);
+    expect(spec('SelectOption')).toMatchObject({ acceptsChildren: false });
+    expect(spec('Select')?.props.map((prop) => prop.name)).not.toContain('id');
+    expect(
+      spec('Image')
+        ?.props.filter((prop) => prop.required)
+        .map((prop) => prop.name),
+    ).toEqual(['alt', 'height', 'src', 'width']);
   });
 
   it('reads cva variants as enums with their values', () => {
