@@ -57,6 +57,10 @@ Newest last.
 - 2026-12-01: dialogs dim the page with `color.overlay.scrim` (`#11141A` at 70%) in both modes.
 - 2026-12-01: dialogs and other layers render inside the nearest `AcmeProvider`, not at the end of `body`, so a dialog opened in a dark area stays dark.
 - 2026-12-01: `FormField` marks required fields with the word "(required)", not only an asterisk, so screen readers say it.
+- 2026-12-01: new components for the web app: `Select` and `SelectOption` (Radix), `FileInput`, `Image`, template `Split`. `Select` takes `SelectOption` children, not an `options` array, because a component tree holds only string, number and boolean props.
+- 2026-12-01: `Select` and `FileInput` reuse the input tokens (height, padding, radius, border), so all form controls have one shape.
+- 2026-12-01: a highlighted `SelectOption` shows the focus ring inside its edge, because the list clips an outside ring.
+- 2026-12-01: `Split` puts the reference on the left (5 of 12 columns) from 1024 px, and keeps it in view while the work scrolls. Below 1024 px the reference comes first.
 
 ## Open items
 

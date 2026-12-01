@@ -1,0 +1,29 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './SelectOption.stories.tsx';
+
+<Meta of={Stories} />
+
+# SelectOption
+
+Use `SelectOption` for one value in a `Select`.
+
+- **Level:** atom
+
+<Canvas of={Stories.Default} />
+
+## When to use
+
+- Put one `SelectOption` in a `Select` for each value that the person can choose.
+
+## When not to use
+
+- Do not use it outside a `Select`.
+
+## Rules
+
+1. `label` is the text that the person sees. `value` is what the form or the code gets.
+2. A disabled option stays in the list with muted text, and the person cannot choose it.
+
+## Props
+
+<ArgTypes of={Stories} />

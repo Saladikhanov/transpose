@@ -1,0 +1,33 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './Select.stories.tsx';
+
+<Meta of={Stories} />
+
+# Select
+
+Use `Select` to choose one value from a list. Put one `SelectOption` in it for each value.
+
+- **Level:** atom
+
+<Canvas of={Stories.Placeholder} />
+
+## When to use
+
+- Use a select for a choice of one value from 5 or more values.
+- Use it in a `FormField`, so it gets a visible label and a hint.
+
+## When not to use
+
+- Do not use a select for 2 to 4 values that the person must compare. Show them all.
+- Do not use a select for an action. Use a `Button`.
+
+## Rules
+
+1. Each `SelectOption` has a `value` and a `label`. The label is the text that the person sees.
+2. `Enter`, `Space` and the arrow keys open the list. The arrow keys move between options. `Esc` closes the list.
+3. The list opens inside the nearest `AcmeProvider`, so it keeps the mode of its area.
+4. The trigger and each option are at least 44 px high.
+
+## Props
+
+<ArgTypes of={Stories} />
