@@ -25,6 +25,10 @@ export default tseslint.config(
   { files: ['**/*.js', '**/*.mjs'], ...tseslint.configs.disableTypeChecked },
   { files: ['scripts/**'], languageOptions: { globals: globals.node } },
   {
+    files: ['apps/api/**/*.ts'],
+    rules: { '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }] },
+  },
+  {
     files: ['**/*.config.{js,ts,mjs}', '**/*.stories.tsx', '**/.storybook/*.{ts,tsx}'],
     rules: { 'no-restricted-syntax': 'off' },
   },
