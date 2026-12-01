@@ -22,6 +22,8 @@ What holds each rule. A rule with "review" has no check yet; add a check when a 
 | Design system components 7 (no `className`) in trees | `validateTree` rejects unknown props and keys; tests in `packages/manifest`                                                                            |
 | AI layer 1                                           | ESLint `no-restricted-imports` for `ai`, `@ai-sdk/*`, `@anthropic-ai/*` outside `packages/ai`                                                          |
 | AI layer 6                                           | `runStructured` writes one row per call in a `finally` block; tests in `packages/ai` cover ok, error, timeout, cancelled and early stop                |
+| AI layer 7 (timeout, stop on disconnect)             | tests in `packages/ai` (timeout, cancel) and `apps/api` (client disconnect writes `cancelled`)                                                         |
+| AI layer 3 (repair at most 2 times)                  | `apps/api` tests: one repair, and fallback after 2 repairs with `ai_calls.fallback`                                                                    |
 | AI layer 9                                           | CI eval gate (week 4)                                                                                                                                  |
 | Documentation: comments in code                      | `transpose/no-comments` ESLint rule (`packages/eslint-plugin`), with tests                                                                             |
 | Documentation 2, 9                                   | doc lint, warnings only (week 2)                                                                                                                       |

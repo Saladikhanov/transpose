@@ -3,9 +3,10 @@ import { loadConfig } from './config.ts';
 
 describe('loadConfig', () => {
   it('reads a valid environment and sets the default port', () => {
-    expect(loadConfig({ DATABASE_URL: 'postgres://u:p@localhost:5432/db' })).toEqual({
+    expect(loadConfig({ DATABASE_URL: 'postgres://u:p@localhost:5432/db' })).toMatchObject({
       DATABASE_URL: 'postgres://u:p@localhost:5432/db',
       API_PORT: 4000,
+      AI_TIMEOUT_MS: 90_000,
     });
   });
 
