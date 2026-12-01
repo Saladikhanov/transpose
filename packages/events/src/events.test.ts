@@ -80,14 +80,15 @@ describe('SSE', () => {
     expect(parsed?.ok).toBe(false);
   });
 
-  it('rejects a Map event with no tree, an unknown tool and an unknown step', () => {
+  it('rejects a Map event with no tree, an unknown tool, an unknown step and a long tool input', () => {
     const messages = [
       `data: {"id":0,"type":"map.done","screenId":"${screenId}","fallback":false}\n\n`,
       `data: {"id":1,"type":"tool.called","name":"deleteEverything","input":"x"}\n\n`,
       'data: {"id":2,"type":"step.started","step":"export"}\n\n',
+      `data: ${JSON.stringify({ id: 3, type: 'tool.called', name: 'searchComponents', input: 'x'.repeat(201) })}\n\n`,
     ];
     const parsed = messages.flatMap((message) => new SseParser().push(message));
-    expect(parsed.map((item) => item.ok)).toEqual([false, false, false]);
+    expect(parsed.map((item) => item.ok)).toEqual([false, false, false, false]);
   });
 
   it('skips comments and retry lines', () => {

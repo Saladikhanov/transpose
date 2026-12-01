@@ -11,6 +11,10 @@ describe('searchComponents', () => {
     expect(names('FormField')[0]).toBe('FormField');
   });
 
+  it('finds Button for the word submit, with FormField and Checkbox after it', () => {
+    expect(names('submit')[0]).toBe('Button');
+  });
+
   it('finds a component by what its description says', () => {
     expect(names('choose one value from a list')[0]).toBe('Select');
     expect(names('page with one column')[0]).toBe('Centered');

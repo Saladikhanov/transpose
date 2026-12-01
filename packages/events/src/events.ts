@@ -50,7 +50,7 @@ export const streamEventSchema = z.discriminatedUnion('type', [
     ...base,
     type: z.literal('tool.called'),
     name: z.enum(['searchComponents', 'getComponentDocs']),
-    input: z.string(),
+    input: z.string().max(200),
   }),
   z.strictObject({ ...base, type: z.literal('map.partial'), screenId: z.uuid(), tree: z.json() }),
   z.strictObject({

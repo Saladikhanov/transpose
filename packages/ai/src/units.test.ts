@@ -80,7 +80,7 @@ describe('prompts', () => {
       '- Button (atom)',
     );
     expect(renderPrompt(request, { tree: '{"screen":{}}' })).toContain('{"screen":{}}');
-    expect(renderPrompt(repair, { previous: '{}', errors: 'root: bad' })).toContain('root: bad');
+    expect(renderPrompt(repair, { plan: '{}', previous: '{}', errors: 'root: bad' })).toContain('root: bad');
     expect(system.text).toContain('Do not invent text');
   });
 
