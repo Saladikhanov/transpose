@@ -27,4 +27,5 @@ What holds each rule. A rule with "review" has no check yet; add a check when a 
 | Documentation 2, 9                                   | doc lint, warnings only (week 2)                                                                                                                       |
 | Commit convention: grammar                           | PR title check in CI (`ci.yml`, `pr-title`)                                                                                                            |
 | Commit convention: squash merge                      | GitHub repo setting "Allow squash merging" only                                                                                                        |
+| Handbook merge gate: AI review threads               | review: `/implement` step 11 replies in and resolves each thread                                                                                       |
 | Commit convention: version                           | release-please (`release.yml`)                                                                                                                         |

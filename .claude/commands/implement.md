@@ -16,7 +16,13 @@ Implement the plan: $ARGUMENTS
 8. Run `pnpm check`. Fix every finding. Do not disable a check.
 9. If the change touches prompts or models, run the evals and put the numbers in the PR.
 10. Open a draft PR. The title follows `.sdd/rules/commit-convention.md`.
-11. Run the `reviewer-agent` subagent on the PR. It posts its findings as a PR comment. Fix or answer each finding, then reply on the PR with a table: finding, how it was handled (commit, or the reason it was not fixed).
+11. Run the `reviewer-agent` subagent on the PR. It posts a GitHub review with one inline comment per finding. For each comment:
+    - fix it in a commit, then reply in its thread with the commit, and resolve the thread;
+    - or reply in its thread with the reason you do not fix it, and leave the thread for the owner;
+    - if it needs an owner decision, reply that it is waiting for the owner, add the question to the plan, and stop.
+
+    Reply: `gh api repos/<owner>/<repo>/pulls/<number>/comments/<comment id>/replies -f body='Fixed in <sha>.'`. Resolve: the GraphQL mutation `resolveReviewThread` with the thread id from `pullRequest.reviewThreads`.
+
 12. Write the PR report: what changed, how it is proven, what is not done.
 
 A deviation from the plan is allowed only with the owner's yes. Record it in the plan.
