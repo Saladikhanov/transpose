@@ -6,7 +6,7 @@
 
 ## Context
 
-Map must choose DS components for a plan. The manifest is about 35 000 characters (about 9 000 tokens), which fits in a prompt. The spec names two tools: `searchComponents` and `getComponentDocs`. A large DS (150 or more components) does not fit, and the manifest-vs-RAG eval in week 5 must compare both ways.
+Map must choose DS components for a plan. The manifest is about 35 000 characters (about 9 000 tokens), which fits in a prompt. The spec names two tools: `searchComponents` and `getComponentDocs`. A large DS (150 or more components, about 65 000 tokens) still fits a context window, but it costs more and answers slower on every call, and accuracy can drop. The manifest-vs-RAG eval in week 5 must compare both ways.
 
 ## Decision
 

@@ -9,11 +9,32 @@ export interface ImageInput {
   readonly mimeType: string;
 }
 
-/** A function that the model can call during a request. `execute` runs in our process. */
+/**
+ * A function that the model can call during a request. `execute` runs in our process.
+ * Make one with {@link defineTool}, so `execute` gets a checked input.
+ *
+ * What providers do, the same for all of them:
+ * - A call to an unknown tool, or with input that does not match `inputSchema`, does not run. The model gets an error text and the call is not counted or shown.
+ * - A tool that throws does not stop the request. The model gets `{ error: <message> }`, and the call is counted.
+ * - `signal` ends when the request is cancelled or times out. A long tool must stop then.
+ */
 export interface ToolDefinition {
   readonly description: string;
   readonly inputSchema: z.ZodType;
-  readonly execute: (input: unknown) => unknown;
+  readonly execute: (input: unknown, signal: AbortSignal) => unknown;
+}
+
+/** Makes a tool whose `execute` gets its input already checked against `inputSchema`, with the right type. */
+export function defineTool<Input>(definition: {
+  readonly description: string;
+  readonly inputSchema: z.ZodType<Input>;
+  readonly execute: (input: Input, signal: AbortSignal) => unknown;
+}): ToolDefinition {
+  return {
+    description: definition.description,
+    inputSchema: definition.inputSchema,
+    execute: (input, signal) => definition.execute(definition.inputSchema.parse(input), signal),
+  };
 }
 
 /**
@@ -41,7 +62,11 @@ export interface Usage {
   readonly outputTokens: number | null;
 }
 
-/** One thing that happens during a request: the answer grows, or the model calls a tool. */
+/**
+ * One thing that happens during a request: the answer grows, or the model calls a tool.
+ * With a schema, a partial value is an object that may be incomplete. In JSON text mode it is a plain object
+ * (never a string, array or null), made from the text so far; its last values may be cut.
+ */
 export type StreamItem =
   | { readonly type: 'partial'; readonly value: unknown }
   | { readonly type: 'tool-call'; readonly name: string; readonly input: unknown };

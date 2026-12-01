@@ -4,6 +4,7 @@ export { costOf, PRICES_CHECKED_ON } from './prices.ts';
 export { loadPrompt, parsePrompt, renderPrompt, type Prompt } from './prompts.ts';
 export {
   ProviderHttpError,
+  defineTool,
   statusCodeOf,
   type AiProvider,
   type ImageInput,

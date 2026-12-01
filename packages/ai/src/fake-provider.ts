@@ -36,6 +36,9 @@ export class FakeProvider implements AiProvider {
   }
 
   streamStructured(request: StructuredRequest): StructuredStream {
+    if (request.schema !== undefined && request.tools !== undefined) {
+      throw new Error('A request cannot have both a schema and tools. Use tools with JSON text.');
+    }
     const reply = this.script(request, this.calls);
     this.calls += 1;
     const { delayMs } = this;
@@ -57,10 +60,14 @@ export class FakeProvider implements AiProvider {
         }
         for (const call of reply.toolCalls ?? []) {
           const tool = request.tools?.[call.name];
-          if (tool === undefined) throw new Error(`The fake model called the unknown tool "${call.name}".`);
+          if (tool === undefined || !tool.inputSchema.safeParse(call.input).success) continue;
           await wait(delayMs, request.signal);
           yield { type: 'tool-call', name: call.name, input: call.input };
-          await Promise.resolve(tool.execute(call.input));
+          try {
+            await Promise.resolve(tool.execute(call.input, request.signal));
+          } catch {
+            continue;
+          }
         }
         for (const partial of reply.partials) {
           await wait(delayMs, request.signal);

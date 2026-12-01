@@ -44,6 +44,9 @@ function withoutFence(text: string): string {
     .trim();
 }
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
 function toToolSet(tools: Readonly<Record<string, ToolDefinition>>): ToolSet {
   return Object.fromEntries(
     Object.entries(tools).map(([name, definition]) => [
@@ -51,7 +54,15 @@ function toToolSet(tools: Readonly<Record<string, ToolDefinition>>): ToolSet {
       tool({
         description: definition.description,
         inputSchema: definition.inputSchema,
-        execute: (input: unknown) => definition.execute(input),
+        execute: async (input: unknown, options: { abortSignal?: AbortSignal }) => {
+          try {
+            return await definition.execute(input, options.abortSignal ?? new AbortController().signal);
+          } catch (error) {
+            if (options.abortSignal?.aborted === true) throw error;
+            console.error(`The tool ${name} failed.`, error);
+            return { error: toError(error).message };
+          }
+        },
       }),
     ]),
   );
@@ -132,13 +143,19 @@ export class GoogleProvider implements AiProvider {
       let text = '';
       let lastSent = '';
       for await (const part of result.stream) {
-        if (part.type === 'tool-call') yield { type: 'tool-call', name: part.toolName, input: part.input };
+        if (part.type === 'start-step') {
+          text = '';
+          lastSent = '';
+        }
+        if (part.type === 'tool-call' && part.invalid !== true) {
+          yield { type: 'tool-call', name: part.toolName, input: part.input };
+        }
         if (part.type === 'error') throw toError(part.error);
         if (part.type !== 'text-delta') continue;
         text += part.text;
         const { value } = await parsePartialJson(withoutFence(text));
         const sent = JSON.stringify(value);
-        if (value !== undefined && sent !== lastSent) {
+        if (isPlainObject(value) && sent !== lastSent) {
           lastSent = sent;
           yield { type: 'partial', value };
         }
@@ -147,7 +164,12 @@ export class GoogleProvider implements AiProvider {
     }
 
     const final = (async () => {
-      const [text, usage] = await Promise.all([result.text, result.usage]);
+      const [text, usage, finishReason] = await Promise.all([result.text, result.usage, result.finishReason]);
+      if (finishReason === 'tool-calls') {
+        throw new Error(
+          `The model did not answer within ${String(request.maxSteps ?? DEFAULT_MAX_STEPS)} steps.`,
+        );
+      }
       const cleaned = withoutFence(text);
       const parsed = parseJson(cleaned);
       return { object: parsed.ok ? parsed.value : cleaned, usage: toUsage(usage) };

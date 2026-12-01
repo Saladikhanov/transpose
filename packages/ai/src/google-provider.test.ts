@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GoogleProvider } from './google-provider.ts';
+import { defineTool } from './provider.ts';
 import { runStructured, type RunEvent } from './run-structured.ts';
 import { MemoryTraceSink } from './trace.ts';
 
@@ -90,14 +91,17 @@ describe('GoogleProvider (with a stubbed fetch, no network)', () => {
 
   describe('with tools and JSON text', () => {
     const executed: unknown[] = [];
-    const lookup = {
+    let toolSignal: AbortSignal | undefined;
+    const lookup = defineTool({
       description: 'Looks up one component.',
       inputSchema: z.object({ name: z.string() }),
-      execute: (input: unknown) => {
+      execute: (input, signal) => {
         executed.push(input);
+        toolSignal = signal;
+        if (input.name === 'Boom') throw new Error('db down');
         return { found: true };
       },
-    };
+    });
 
     function callStream(name: string, args: unknown): Response {
       const chunk = {
@@ -112,7 +116,7 @@ describe('GoogleProvider (with a stubbed fetch, no network)', () => {
       });
     }
 
-    async function runWithTools(sink: MemoryTraceSink) {
+    async function runWithTools(sink: MemoryTraceSink, maxSteps?: number) {
       const events: RunEvent[] = [];
       for await (const event of runStructured({
         provider: new GoogleProvider('test-key'),
@@ -121,6 +125,7 @@ describe('GoogleProvider (with a stubbed fetch, no network)', () => {
           system: 's',
           prompt: 'p',
           tools: { lookup },
+          ...(maxSteps === undefined ? {} : { maxSteps }),
           maxOutputTokens: 100,
         },
         trace: { step: 'map', screenId: null, promptName: 'map', promptVersion: '1' },
@@ -155,6 +160,67 @@ describe('GoogleProvider (with a stubbed fetch, no network)', () => {
         inputTokens: 2000,
         outputTokens: 220,
       });
+    });
+
+    function textAndCall(text: string, name: string, args: unknown): Response {
+      const chunk = {
+        candidates: [
+          {
+            content: { role: 'model', parts: [{ text }, { functionCall: { name, args } }] },
+            finishReason: 'STOP',
+          },
+        ],
+        usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, totalTokenCount: 15 },
+      };
+      return new Response(`data: ${JSON.stringify(chunk)}\r\n\r\n`, {
+        status: 200,
+        headers: { 'content-type': 'text/event-stream' },
+      });
+    }
+
+    it('still streams partial values after text that came before a tool call', async () => {
+      fetchMock
+        .mockResolvedValueOnce(textAndCall('I will look up Panel first.', 'lookup', { name: 'Panel' }))
+        .mockResolvedValueOnce(geminiStream('{"component":"Panel"}'));
+      const events = await runWithTools(new MemoryTraceSink());
+      expect(events.map((event) => event.type)).toEqual(['tool-call', 'partial', 'result']);
+    });
+
+    it('gives the model the error of a tool that throws, and goes on', async () => {
+      fetchMock
+        .mockResolvedValueOnce(callStream('lookup', { name: 'Boom' }))
+        .mockResolvedValueOnce(geminiStream('{"component":"Panel"}'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const sink = new MemoryTraceSink();
+      const events = await runWithTools(sink);
+      expect(events.at(-1)).toMatchObject({ type: 'result', object: { component: 'Panel' } });
+      expect(sink.rows[0]).toMatchObject({ status: 'ok', toolCalls: 1 });
+      expect(JSON.stringify(fetchMock.mock.calls[1]?.[1]?.body)).toContain('db down');
+    });
+
+    it('does not count a call to an unknown tool', async () => {
+      fetchMock
+        .mockResolvedValueOnce(callStream('nope', {}))
+        .mockResolvedValueOnce(geminiStream('{"component":"Panel"}'));
+      const sink = new MemoryTraceSink();
+      await runWithTools(sink);
+      expect(sink.rows[0]).toMatchObject({ status: 'ok', toolCalls: 0 });
+    });
+
+    it('fails with a clear error when the model still calls tools at the step limit', async () => {
+      fetchMock.mockImplementation(() => Promise.resolve(callStream('lookup', { name: 'Panel' })));
+      const sink = new MemoryTraceSink();
+      await expect(runWithTools(sink, 2)).rejects.toMatchObject({ status: 'error' });
+      expect(sink.rows[0]?.errorMessage).toContain('within 2 steps');
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives a tool the signal of the request', async () => {
+      fetchMock
+        .mockResolvedValueOnce(callStream('lookup', { name: 'Panel' }))
+        .mockResolvedValueOnce(geminiStream('{"component":"Panel"}'));
+      await runWithTools(new MemoryTraceSink());
+      expect(toolSignal).toBeInstanceOf(AbortSignal);
     });
 
     it('removes a Markdown fence around the JSON answer', async () => {
