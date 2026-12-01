@@ -59,6 +59,8 @@ Newest last.
 - 2026-12-01: `FormField` marks required fields with the word "(required)", not only an asterisk, so screen readers say it.
 - 2026-12-01: new components for the web app: `Select` and `SelectOption` (Radix), `FileInput`, `Image`, template `Split`. `Select` takes `SelectOption` children, not an `options` array, because a component tree holds only string, number and boolean props.
 - 2026-12-01: `Select` and `FileInput` reuse the input tokens (height, padding, radius, border), so all form controls have one shape.
+- 2026-12-01: `Image` loads only `data:`, `blob:` and same-site paths, and limits its size to 4000 px. Model output cannot make the preview call another host.
+- 2026-12-01: in `Split`, a tall reference scrolls inside its column (up to the screen height minus 4 rem), so the person can compare the bottom of a long screenshot with the plan.
 - 2026-12-01: a highlighted `SelectOption` shows the focus ring inside its edge, because the list clips an outside ring.
 - 2026-12-01: `Split` puts the reference on the left (5 of 12 columns) from 1024 px, and keeps it in view while the work scrolls. Below 1024 px the reference comes first.
 

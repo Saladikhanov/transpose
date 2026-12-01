@@ -42,3 +42,13 @@ export const Default: Story = {
     await expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   },
 };
+
+const tallPicture = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="3000"><rect width="480" height="3000" fill="#EEEEEE"/><rect x="40" y="2800" width="400" height="56" fill="#FFD369"/></svg>',
+)}`;
+
+export const TallMedia: Story = {
+  args: {
+    media: <Image src={tallPicture} alt="A long full-page screenshot" width={480} height={3000} framed />,
+  },
+};

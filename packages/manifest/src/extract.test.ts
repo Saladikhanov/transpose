@@ -31,6 +31,21 @@ describe('the built manifest', () => {
     ]);
   });
 
+  it('keeps the props of the web app components', () => {
+    expect(spec('FileInput')?.props.map((prop) => prop.name)).toEqual(
+      expect.arrayContaining(['accept', 'invalid']),
+    );
+    expect(spec('FileInput')?.props.map((prop) => prop.name)).not.toContain('defaultValue');
+    expect(spec('Split')?.slots).toEqual(['media']);
+    expect(spec('SelectOption')).toMatchObject({ acceptsChildren: false });
+    expect(spec('Select')?.props.map((prop) => prop.name)).not.toContain('id');
+    expect(
+      spec('Image')
+        ?.props.filter((prop) => prop.required)
+        .map((prop) => prop.name),
+    ).toEqual(['alt', 'height', 'src', 'width']);
+  });
+
   it('reads cva variants as enums with their values', () => {
     expect(spec('Button')?.props.find((prop) => prop.name === 'variant')).toMatchObject({
       kind: 'enum',

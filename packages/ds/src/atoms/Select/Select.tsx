@@ -16,7 +16,6 @@ const triggerClass = [
 
 /** Props of {@link Select}. Put `SelectOption` items inside. Give it a label: use `FormField`, or `aria-label`. */
 export interface SelectProps {
-  readonly value?: string;
   readonly defaultValue?: string;
   readonly onValueChange?: (value: string) => void;
   readonly placeholder?: string;
@@ -24,7 +23,6 @@ export interface SelectProps {
   readonly required?: boolean;
   readonly invalid?: boolean;
   readonly name?: string;
-  readonly id?: string;
   readonly 'aria-label'?: string;
   readonly children: ReactNode;
 }
@@ -33,7 +31,6 @@ export interface SelectProps {
 export function Select({
   placeholder,
   invalid = false,
-  id,
   required,
   'aria-label': ariaLabel,
   children,
@@ -44,7 +41,7 @@ export function Select({
   return (
     <RadixSelect.Root {...state} required={required ?? field?.required}>
       <RadixSelect.Trigger
-        id={id ?? field?.id}
+        id={field?.id}
         aria-label={ariaLabel}
         aria-describedby={field?.describedBy}
         aria-invalid={invalid || field?.invalid || undefined}
