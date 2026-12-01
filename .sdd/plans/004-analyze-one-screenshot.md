@@ -2,7 +2,7 @@
 
 - **Spec:** 000-mvp, F4 (Analyze), F5 (plan review), F11 (tracing, table only); week 2 of section 12
 - **Size:** Normal
-- **Status:** Agreed 2026-12-01
+- **Status:** Done 2026-12-01 (PRs A to D: #13, #14, #15, #16 and #17)
 
 ## Behaviour
 
