@@ -79,12 +79,13 @@ describe('GoogleProvider (with a stubbed fetch, no network)', () => {
     expect(sink.rows[0]).toMatchObject({ status: 'ok', inputTokens: 1000, outputTokens: 200 });
   });
 
-  it('fails when the answer is not JSON', async () => {
-    fetchMock.mockResolvedValue(geminiStream('not json'));
+  it('returns text that is not JSON as a string, so the caller can repair it', async () => {
+    fetchMock.mockResolvedValue(geminiStream('{"kind":"butt'));
     const sink = new MemoryTraceSink();
-    const { error } = await run(sink);
-    expect(error).toMatchObject({ status: 'error', retryable: false });
-    expect(sink.rows[0]?.status).toBe('error');
+    const { events, error } = await run(sink);
+    expect(error).toBeUndefined();
+    expect(events.at(-1)).toMatchObject({ type: 'result', object: '{"kind":"butt' });
+    expect(sink.rows[0]?.status).toBe('ok');
   });
 
   it('retries a 503 twice, then fails with a retryable error', async () => {

@@ -4,7 +4,7 @@ The reasoning is in [two-step-pipeline](../decisions/two-step-pipeline.md) and [
 
 1. Call a model only through `packages/ai`. Do not import a provider SDK anywhere else.
 2. Keep every prompt in `packages/ai/prompts/<name>.md` with a version in its front matter. Change the version when you change the prompt.
-3. Validate every model output with zod. On failure, repair at most 2 times, then show placeholders.
+3. Validate every model output with zod. On failure, repair at most 2 times. After that, a component tree (Map) shows placeholders and sets `fallback`; a semantic tree (Analyze) ends with an error that can be retried, and `fallback` stays false.
 4. The model returns data (JSON). Code comes from `packages/codegen` only.
 5. Nothing the model proposes is applied without a user click: plan, patch, new state.
 6. Record every AI call in `ai_calls`: model, prompt version, tokens, cost, latency, repairs, fallback.

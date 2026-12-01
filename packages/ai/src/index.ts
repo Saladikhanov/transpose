@@ -1,7 +1,7 @@
 export { FakeProvider, type FakeReply, type FakeScript } from './fake-provider.ts';
 export { GoogleProvider } from './google-provider.ts';
 export { costOf, PRICES_CHECKED_ON } from './prices.ts';
-export { loadPrompt, parsePrompt, type Prompt } from './prompts.ts';
+export { loadPrompt, parsePrompt, renderPrompt, type Prompt } from './prompts.ts';
 export {
   ProviderHttpError,
   statusCodeOf,

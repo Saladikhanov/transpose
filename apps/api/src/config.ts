@@ -1,11 +1,17 @@
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 const schema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  UPLOAD_DIR: z
+    .string()
+    .min(1)
+    .default(fileURLToPath(new URL('../../../.data/uploads', import.meta.url))),
+  AI_TIMEOUT_MS: z.coerce.number().int().min(1000).default(90_000),
 });
 
-/** The API settings, read from the environment once at start. */
+/** The API settings, read from the environment once at start. AI settings are read by `selectProvider`. */
 export type Config = z.infer<typeof schema>;
 
 /** Validates the environment. Throws one message that lists every missing or wrong variable. */

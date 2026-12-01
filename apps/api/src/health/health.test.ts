@@ -20,7 +20,9 @@ describe('GET /api/health', () => {
   });
 
   it('answers 503 when the database does not answer', async () => {
-    app = await createTestApp({ DATABASE_URL: 'postgres://transpose:transpose@localhost:1/transpose' });
+    app = await createTestApp({
+      env: { DATABASE_URL: 'postgres://transpose:transpose@localhost:1/transpose' },
+    });
     const response = await request(app.getHttpServer() as App)
       .get('/api/health')
       .expect(503);
