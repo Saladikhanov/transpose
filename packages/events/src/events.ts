@@ -3,7 +3,15 @@ import { semanticElementSchema, semanticRegionSchema, semanticTreeSchema } from 
 
 const base = { id: z.number().int().min(0) };
 
-/** Every event the API streams to the web app. The web app validates each one. */
+/**
+ * Every event the API streams to the web app. The web app validates each one.
+ *
+ * Contract for one screen:
+ * - `region.found` and `element.found` are a preview from the first model call. Each id comes once.
+ * - `screen.done` carries the final tree. It replaces the preview: after a repair, streamed items can differ from it.
+ * - A stream ends with `done` or `error`. A stream that ends without either is an error for the reader.
+ * - Every `error` can be retried.
+ */
 export const streamEventSchema = z.discriminatedUnion('type', [
   z.strictObject({ ...base, type: z.literal('step.started'), step: z.enum(['analyze']) }),
   z.strictObject({ ...base, type: z.literal('screen.started'), screenId: z.uuid() }),

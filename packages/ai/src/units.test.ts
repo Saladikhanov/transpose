@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FakeProvider } from './fake-provider.ts';
 import { GoogleProvider } from './google-provider.ts';
 import { costOf } from './prices.ts';
-import { loadPrompt, parsePrompt } from './prompts.ts';
+import { loadPrompt, parsePrompt, renderPrompt } from './prompts.ts';
 import { validateWithRepair } from './repair.ts';
 import { selectProvider } from './select-provider.ts';
 
@@ -40,6 +40,15 @@ describe('prompts', () => {
     const prompt = loadPrompt('analyze');
     expect(prompt).toMatchObject({ name: 'analyze', version: '1' });
     expect(prompt.text).toContain('Do not guess text');
+  });
+
+  it('fills the repair prompt and refuses a missing or unknown slot', () => {
+    const prompt = loadPrompt('analyze-repair');
+    expect(renderPrompt(prompt, { previous: '{}', errors: 'root: bad' })).toContain('root: bad');
+    expect(() => renderPrompt(prompt, { previous: '{}' })).toThrow('{{errors}}');
+    expect(() => renderPrompt(prompt, { previous: '{}', errors: 'x', extra: 'y' })).toThrow(
+      'no slot {{extra}}',
+    );
   });
 
   it('refuses a prompt with no version', () => {

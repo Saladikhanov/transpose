@@ -3,7 +3,7 @@ import { ProjectsService } from './projects.service.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 
-/** Deletes expired screenshots at start and every hour. */
+/** Deletes expired screenshots, and old files with no row, at start and every hour. */
 @Injectable()
 export class ExpiryService implements OnModuleInit, OnModuleDestroy {
   private timer: NodeJS.Timeout | undefined;
@@ -12,9 +12,13 @@ export class ExpiryService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit(): void {
     const run = () => {
-      this.projects.deleteExpired(new Date()).catch((error: unknown) => {
-        console.error('Could not delete expired screenshots.', error);
-      });
+      const now = new Date();
+      this.projects
+        .deleteExpired(now)
+        .then(() => this.projects.sweepOldFiles(now))
+        .catch((error: unknown) => {
+          console.error('Could not delete expired screenshots.', error);
+        });
     };
     run();
     this.timer = setInterval(run, HOUR_MS);

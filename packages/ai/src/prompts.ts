@@ -28,6 +28,19 @@ export function parsePrompt(source: string): Prompt {
   return { name, version, text: text.trim() };
 }
 
+/**
+ * Fills `{{name}}` slots in a prompt. Throws when a slot has no value or a value has no slot,
+ * so a prompt file and its caller cannot drift apart.
+ */
+export function renderPrompt(prompt: Prompt, values: Readonly<Record<string, string>>): string {
+  const slots = new Set([...prompt.text.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1] ?? ''));
+  for (const slot of slots)
+    if (!(slot in values)) throw new Error(`Prompt ${prompt.name} needs a value for {{${slot}}}.`);
+  for (const key of Object.keys(values))
+    if (!slots.has(key)) throw new Error(`Prompt ${prompt.name} has no slot {{${key}}}.`);
+  return prompt.text.replace(/\{\{(\w+)\}\}/g, (_, slot: string) => values[slot] ?? '');
+}
+
 /** Reads one prompt by name. Throws when the file name and the `name` field differ. */
 export function loadPrompt(name: string): Prompt {
   const prompt = parsePrompt(readFileSync(new URL(`../prompts/${name}.md`, import.meta.url), 'utf8'));

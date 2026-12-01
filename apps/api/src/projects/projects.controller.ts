@@ -85,6 +85,18 @@ export class ProjectsController {
         response.write(toSse({ ...event, id }));
         id += 1;
       }
+    } catch (error) {
+      console.error(`Analyze stream failed for screen ${screenId}.`, error);
+      if (!response.writableEnded) {
+        response.write(
+          toSse({
+            id,
+            type: 'error',
+            message: 'Something went wrong on our side. Try again.',
+            retryable: true,
+          }),
+        );
+      }
     } finally {
       clearInterval(heartbeat);
       if (!response.writableEnded) response.end();

@@ -58,10 +58,10 @@ export class GoogleProvider implements AiProvider {
         const [object, usage] = await Promise.all([result.output, result.usage]);
         return { object, usage: toUsage(usage) };
       } catch (error) {
-        // Why: the SDK checks the schema itself; a valid JSON that fails the schema goes back to the caller for repair (rule ai-layer 3).
-        if (NoObjectGeneratedError.isInstance(error)) {
+        // Why: the SDK checks the schema itself. JSON that fails it, and text that is not JSON (for example cut off at the token limit), go back to the caller for repair (rule ai-layer 3).
+        if (NoObjectGeneratedError.isInstance(error) && error.text !== undefined) {
           const parsed = parseJson(error.text);
-          if (parsed.ok) return { object: parsed.value, usage: toUsage(error.usage) };
+          return { object: parsed.ok ? parsed.value : error.text, usage: toUsage(error.usage) };
         }
         throw toError(error);
       }

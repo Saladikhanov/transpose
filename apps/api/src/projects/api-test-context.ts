@@ -1,0 +1,77 @@
+import type { INestApplication } from '@nestjs/common';
+import { aiCalls, projects, screens } from '@transpose/db';
+import { eq, inArray } from 'drizzle-orm';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { afterAll, afterEach } from 'vitest';
+import { createTestApp, removeUploads, type TestAppOptions } from '../test-app.ts';
+import { PNG, testDatabase } from './test-helpers.ts';
+
+/**
+ * Shared setup for API tests on the real database. Call it once at the top of a test file.
+ * It closes the app, deletes its upload folder, and deletes the rows that the test created.
+ */
+export function useApiTests() {
+  const { db, close } = testDatabase();
+  const created: string[] = [];
+  let app: INestApplication | undefined;
+
+  afterEach(async () => {
+    if (app !== undefined) {
+      await app.close();
+      await removeUploads(app);
+    }
+    app = undefined;
+    if (created.length > 0) {
+      const ids = (
+        await db.select({ id: screens.id }).from(screens).where(inArray(screens.projectId, created))
+      ).map((row) => row.id);
+      if (ids.length > 0) await db.delete(aiCalls).where(inArray(aiCalls.screenId, ids));
+      await db.delete(projects).where(inArray(projects.id, created));
+      created.length = 0;
+    }
+  });
+
+  afterAll(async () => {
+    await close();
+  });
+
+  const current = () => {
+    if (app === undefined) throw new Error('Call start() first.');
+    return app;
+  };
+  const server = () => current().getHttpServer() as App;
+
+  return {
+    db,
+    current,
+    server,
+    async start(options: TestAppOptions): Promise<INestApplication> {
+      app = await createTestApp(options);
+      return app;
+    },
+    async upload(): Promise<{ projectId: string; screenId: string }> {
+      const response = await request(server())
+        .post('/api/projects')
+        .attach('screenshot', PNG, 'screen.png')
+        .expect(201);
+      const body = response.body as { projectId: string; screenId: string };
+      created.push(body.projectId);
+      return body;
+    },
+    analyze(ids: { projectId: string; screenId: string }) {
+      return request(server())
+        .post(`/api/projects/${ids.projectId}/screens/${ids.screenId}/analyze`)
+        .buffer(true)
+        .parse((response, done) => {
+          let text = '';
+          response.on('data', (chunk: Buffer) => (text += chunk.toString()));
+          response.on('end', () => {
+            done(null, text);
+          });
+        });
+    },
+    rowsFor: (screenId: string) =>
+      db.select().from(aiCalls).where(eq(aiCalls.screenId, screenId)).orderBy(aiCalls.createdAt),
+  };
+}
