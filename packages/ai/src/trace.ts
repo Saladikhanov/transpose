@@ -19,6 +19,7 @@ export interface AiCallRecord {
   readonly errorMessage: string | null;
   readonly repairs: number;
   readonly retries: number;
+  readonly toolCalls: number;
   readonly fallback: boolean;
 }
 

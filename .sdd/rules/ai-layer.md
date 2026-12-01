@@ -7,7 +7,7 @@ The reasoning is in [two-step-pipeline](../decisions/two-step-pipeline.md) and [
 3. Validate every model output with zod. On failure, repair at most 2 times. After that, a component tree (Map) shows placeholders and sets `fallback`; a semantic tree (Analyze) ends with an error that can be retried, and `fallback` stays false.
 4. The model returns data (JSON). Code comes from `packages/codegen` only.
 5. Nothing the model proposes is applied without a user click: plan, patch, new state.
-6. Record every AI call in `ai_calls`: model, prompt version, tokens, cost, latency, repairs, fallback.
+6. Record every AI call in `ai_calls`: model, prompt version, tokens, cost, latency, repairs, tool calls, fallback.
 7. Set a timeout on every AI call. Stop the model call when the client disconnects.
 8. Do not send personal data to a model when you can remove it. Do not log image content.
 9. A change to a prompt or a model needs eval results in the PR.

@@ -9,7 +9,9 @@ export {
   type ImageInput,
   type ProviderName,
   type StructuredRequest,
+  type StreamItem,
   type StructuredStream,
+  type ToolDefinition,
   type Usage,
 } from './provider.ts';
 export { issuesToLines, validateWithRepair, type RepairResult } from './repair.ts';

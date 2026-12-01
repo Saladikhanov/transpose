@@ -1,6 +1,24 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { NoObjectGeneratedError, Output, streamText, type LanguageModelUsage } from 'ai';
-import type { AiProvider, StructuredRequest, StructuredStream, Usage } from './provider.ts';
+import {
+  NoObjectGeneratedError,
+  Output,
+  parsePartialJson,
+  stepCountIs,
+  streamText,
+  tool,
+  type LanguageModelUsage,
+  type ToolSet,
+} from 'ai';
+import type {
+  AiProvider,
+  StreamItem,
+  StructuredRequest,
+  StructuredStream,
+  ToolDefinition,
+  Usage,
+} from './provider.ts';
+
+const DEFAULT_MAX_STEPS = 12;
 
 const toError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
 
@@ -18,6 +36,27 @@ function parseJson(text: string | undefined): { ok: true; value: unknown } | { o
   }
 }
 
+/** Removes a Markdown code fence around JSON, which some models add even when told not to. */
+function withoutFence(text: string): string {
+  return text
+    .replace(/^\s*```(?:json)?\s*/, '')
+    .replace(/\s*```\s*$/, '')
+    .trim();
+}
+
+function toToolSet(tools: Readonly<Record<string, ToolDefinition>>): ToolSet {
+  return Object.fromEntries(
+    Object.entries(tools).map(([name, definition]) => [
+      name,
+      tool({
+        description: definition.description,
+        inputSchema: definition.inputSchema,
+        execute: (input: unknown) => definition.execute(input),
+      }),
+    ]),
+  );
+}
+
 /** Gemini through the Vercel AI SDK. Used in local development (decision `ai-provider-per-environment`). */
 export class GoogleProvider implements AiProvider {
   readonly name = 'google';
@@ -28,18 +67,19 @@ export class GoogleProvider implements AiProvider {
   }
 
   streamStructured(request: StructuredRequest): StructuredStream {
+    if (request.schema !== undefined && request.tools !== undefined) {
+      throw new Error('A request cannot have both a schema and tools. Use tools with JSON text.');
+    }
+    return request.schema === undefined ? this.streamJsonText(request) : this.streamObject(request);
+  }
+
+  private streamObject(request: StructuredRequest): StructuredStream {
     let streamError: unknown;
-    const content = [
-      ...(request.image === undefined
-        ? []
-        : [{ type: 'image' as const, image: request.image.data, mediaType: request.image.mimeType }]),
-      { type: 'text' as const, text: request.prompt },
-    ];
     const result = streamText({
       model: this.google(request.model),
       instructions: request.system,
-      messages: [{ role: 'user', content }],
-      output: Output.object({ schema: request.schema }),
+      messages: [{ role: 'user', content: contentOf(request) }],
+      output: Output.object({ schema: request.schema as NonNullable<StructuredRequest['schema']> }),
       maxOutputTokens: request.maxOutputTokens,
       maxRetries: 0,
       abortSignal: request.signal,
@@ -48,8 +88,8 @@ export class GoogleProvider implements AiProvider {
       },
     });
 
-    async function* partials(): AsyncGenerator {
-      for await (const partial of result.partialOutputStream) yield partial;
+    async function* items(): AsyncGenerator<StreamItem> {
+      for await (const value of result.partialOutputStream) yield { type: 'partial', value };
       if (streamError !== undefined) throw toError(streamError);
     }
 
@@ -68,6 +108,61 @@ export class GoogleProvider implements AiProvider {
     })();
     final.catch(() => undefined);
 
-    return { partials: partials(), result: final };
+    return { items: items(), result: final };
   }
+
+  private streamJsonText(request: StructuredRequest): StructuredStream {
+    let streamError: unknown;
+    const result = streamText({
+      model: this.google(request.model),
+      instructions: request.system,
+      messages: [{ role: 'user', content: contentOf(request) }],
+      ...(request.tools === undefined
+        ? {}
+        : { tools: toToolSet(request.tools), stopWhen: stepCountIs(request.maxSteps ?? DEFAULT_MAX_STEPS) }),
+      maxOutputTokens: request.maxOutputTokens,
+      maxRetries: 0,
+      abortSignal: request.signal,
+      onError: ({ error }) => {
+        streamError = error;
+      },
+    });
+
+    async function* items(): AsyncGenerator<StreamItem> {
+      let text = '';
+      let lastSent = '';
+      for await (const part of result.stream) {
+        if (part.type === 'tool-call') yield { type: 'tool-call', name: part.toolName, input: part.input };
+        if (part.type === 'error') throw toError(part.error);
+        if (part.type !== 'text-delta') continue;
+        text += part.text;
+        const { value } = await parsePartialJson(withoutFence(text));
+        const sent = JSON.stringify(value);
+        if (value !== undefined && sent !== lastSent) {
+          lastSent = sent;
+          yield { type: 'partial', value };
+        }
+      }
+      if (streamError !== undefined) throw toError(streamError);
+    }
+
+    const final = (async () => {
+      const [text, usage] = await Promise.all([result.text, result.usage]);
+      const cleaned = withoutFence(text);
+      const parsed = parseJson(cleaned);
+      return { object: parsed.ok ? parsed.value : cleaned, usage: toUsage(usage) };
+    })();
+    final.catch(() => undefined);
+
+    return { items: items(), result: final };
+  }
+}
+
+function contentOf(request: StructuredRequest) {
+  return [
+    ...(request.image === undefined
+      ? []
+      : [{ type: 'image' as const, image: request.image.data, mediaType: request.image.mimeType }]),
+    { type: 'text' as const, text: request.prompt },
+  ];
 }

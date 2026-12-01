@@ -2,6 +2,7 @@ import { wait } from './wait.ts';
 import {
   ProviderHttpError,
   type AiProvider,
+  type StreamItem,
   type StructuredRequest,
   type StructuredStream,
   type Usage,
@@ -14,6 +15,7 @@ export type FakeReply =
       readonly partials: readonly unknown[];
       readonly object: unknown;
       readonly usage?: Usage;
+      readonly toolCalls?: readonly { readonly name: string; readonly input: unknown }[];
     }
   | { readonly kind: 'http-error'; readonly statusCode: number }
   | { readonly kind: 'hang' };
@@ -45,7 +47,7 @@ export class FakeProvider implements AiProvider {
     });
     result.catch(() => undefined);
 
-    async function* partials(): AsyncGenerator {
+    async function* items(): AsyncGenerator<StreamItem> {
       try {
         if (reply.kind === 'http-error')
           throw new ProviderHttpError(reply.statusCode, `Fake HTTP ${String(reply.statusCode)}`);
@@ -53,9 +55,16 @@ export class FakeProvider implements AiProvider {
           await wait(60 * 60 * 1000, request.signal);
           return;
         }
+        for (const call of reply.toolCalls ?? []) {
+          const tool = request.tools?.[call.name];
+          if (tool === undefined) throw new Error(`The fake model called the unknown tool "${call.name}".`);
+          await wait(delayMs, request.signal);
+          yield { type: 'tool-call', name: call.name, input: call.input };
+          await Promise.resolve(tool.execute(call.input));
+        }
         for (const partial of reply.partials) {
           await wait(delayMs, request.signal);
-          yield partial;
+          yield { type: 'partial', value: partial };
         }
         finish({ object: reply.object, usage: reply.usage ?? { inputTokens: 100, outputTokens: 50 } });
       } catch (error) {
@@ -64,6 +73,6 @@ export class FakeProvider implements AiProvider {
       }
     }
 
-    return { partials: partials(), result };
+    return { items: items(), result };
   }
 }

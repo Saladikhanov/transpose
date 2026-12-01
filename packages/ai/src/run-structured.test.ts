@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { FakeProvider, type FakeReply } from './fake-provider.ts';
 import { AiCallError, runStructured, type RunEvent, type RunOptions } from './run-structured.ts';
+import type { StreamItem, ToolDefinition } from './provider.ts';
 import { MemoryTraceSink } from './trace.ts';
 
 const answer: FakeReply = { kind: 'object', partials: [{ a: 1 }, { a: 1, b: 2 }], object: { a: 1, b: 2 } };
@@ -140,13 +141,13 @@ describe('runStructured', () => {
       name: 'fake' as const,
       streamStructured: (request: Parameters<typeof provider.streamStructured>[0]) => {
         const stream = provider.streamStructured(request);
-        async function* partials(): AsyncGenerator {
-          for await (const value of stream.partials) {
-            yield value;
+        async function* items(): AsyncGenerator<StreamItem> {
+          for await (const item of stream.items) {
+            yield item;
             throw Object.assign(new Error('busy'), { statusCode: 503 });
           }
         }
-        return { partials: partials(), result: stream.result };
+        return { items: items(), result: stream.result };
       },
     };
     const { options } = setup([answer]);
@@ -154,6 +155,83 @@ describe('runStructured', () => {
     expect(error).toMatchObject({ status: 'error' });
     expect(calls).toBe(1);
     expect(sink.rows[0]?.retries).toBe(0);
+  });
+
+  it('passes the tool calls on, runs the tools, and counts them in the trace row', async () => {
+    const executed: unknown[] = [];
+    const lookup: ToolDefinition = {
+      description: 'Looks up one component.',
+      inputSchema: z.object({ name: z.string() }),
+      execute: (input) => {
+        executed.push(input);
+        return { found: true };
+      },
+    };
+    const reply: FakeReply = {
+      kind: 'object',
+      partials: [{ a: 1 }],
+      object: { a: 1 },
+      toolCalls: [
+        { name: 'lookup', input: { name: 'Panel' } },
+        { name: 'lookup', input: { name: 'Button' } },
+      ],
+    };
+    const { sink, options } = setup([reply]);
+    const { events, error } = await collect({
+      ...options,
+      request: { ...options.request, tools: { lookup } },
+    });
+    expect(error).toBeUndefined();
+    expect(events.map((event) => event.type)).toEqual(['tool-call', 'tool-call', 'partial', 'result']);
+    expect(events[0]).toEqual({ type: 'tool-call', name: 'lookup', input: { name: 'Panel' } });
+    expect(executed).toEqual([{ name: 'Panel' }, { name: 'Button' }]);
+    expect(sink.rows[0]).toMatchObject({ status: 'ok', toolCalls: 2, step: 'analyze' });
+  });
+
+  it('fails when the fake model calls a tool that the request does not have', async () => {
+    const reply: FakeReply = {
+      kind: 'object',
+      partials: [],
+      object: {},
+      toolCalls: [{ name: 'nope', input: {} }],
+    };
+    const { options } = setup([reply]);
+    const { error } = await collect(options);
+    expect(error).toMatchObject({ status: 'error' });
+  });
+
+  it('does not retry a busy model after a tool call was shown', async () => {
+    let calls = 0;
+    const provider = {
+      name: 'fake' as const,
+      streamStructured: () => {
+        calls += 1;
+        async function* items(): AsyncGenerator<StreamItem> {
+          await Promise.resolve();
+          yield { type: 'tool-call', name: 'lookup', input: {} };
+          throw Object.assign(new Error('busy'), { statusCode: 503 });
+        }
+        return { items: items(), result: new Promise<never>(() => undefined) };
+      },
+    };
+    const { options } = setup([answer]);
+    const { error } = await collect({ ...options, provider });
+    expect(error).toMatchObject({ status: 'error' });
+    expect(calls).toBe(1);
+  });
+
+  it('sends the step of the trace to the provider', async () => {
+    let seen = '';
+    const provider = new FakeProvider((request) => {
+      seen = request.step;
+      return answer;
+    });
+    const { options } = setup([answer], {
+      provider,
+      trace: { step: 'map', screenId: null, promptName: 'map', promptVersion: '1' },
+    });
+    await collect(options);
+    expect(seen).toBe('map');
   });
 
   it('writes the ok row before the result event, so the caller can mark a fallback at once', async () => {
