@@ -35,3 +35,5 @@ The choice reaches beyond one package, and it is hard to reverse, has non-obviou
 | [version-derived-from-commits](version-derived-from-commits.md) | Delivery      |
 | [ci-runs-affected-packages](ci-runs-affected-packages.md)       | Delivery      |
 | [model-per-stage](model-per-stage.md)                           | Delivery      |
+
+| [component-tree-format](component-tree-format.md) | AI pipeline |

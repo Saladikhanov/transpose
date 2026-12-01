@@ -22,3 +22,5 @@ One term, one meaning. Use these terms in code, docs and prompts.
 | **Citation**       | A link to a doc file and heading that supports a model statement                                            |
 | **AI call**        | One request to a model. Each AI call has a row in `ai_calls`                                                |
 | **Event**          | One typed message in the SSE stream from the API to the web app                                             |
+
+| **Slot** | A `ReactNode` prop other than `children`, for example `Panel.actions`. In a component tree it is a named list of nodes under `slots` |
