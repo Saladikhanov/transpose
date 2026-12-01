@@ -93,6 +93,40 @@ describe('proxyToApi', () => {
   });
 });
 
+describe('proxyToApi safety', () => {
+  it('refuses empty and dot segments, so a caller cannot leave /api', async () => {
+    for (const path of [
+      ['..', 'x'],
+      ['.', 'x'],
+      ['', 'x'],
+    ]) {
+      const response = await proxyToApi(new Request('http://web.test/api/x'), path, 'http://127.0.0.1:1');
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it('does not pass on forwarding headers from the browser', async () => {
+    let seen: IncomingMessage['headers'] = {};
+    const apiUrl = await startApi((request, response) => {
+      seen = request.headers;
+      response.end('ok');
+    });
+    const request = new Request('http://web.test/api/x', {
+      headers: {
+        'x-forwarded-for': '1.2.3.4',
+        'x-real-ip': '1.2.3.4',
+        forwarded: 'for=1.2.3.4',
+        'x-keep': 'yes',
+      },
+    });
+    await (await proxyToApi(request, ['x'], apiUrl)).text();
+    expect(seen['x-forwarded-for']).toBeUndefined();
+    expect(seen['x-real-ip']).toBeUndefined();
+    expect(seen['forwarded']).toBeUndefined();
+    expect(seen['x-keep']).toBe('yes');
+  });
+});
+
 describe('apiBaseUrl', () => {
   it('uses API_URL without a trailing slash, or the local API', () => {
     expect(apiBaseUrl({ API_URL: 'https://api.example.test/' })).toBe('https://api.example.test');

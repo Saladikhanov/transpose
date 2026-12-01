@@ -1,4 +1,5 @@
 import type { SemanticTree } from '@transpose/events';
+import { z } from 'zod';
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -30,11 +31,10 @@ async function messageOf(response: Response): Promise<string> {
   return `The server answered with status ${String(response.status)}.`;
 }
 
+const screenIdsSchema = z.strictObject({ projectId: z.uuid(), screenId: z.uuid() });
+
 /** Where the server keeps one screen. */
-export interface ScreenIds {
-  readonly projectId: string;
-  readonly screenId: string;
-}
+export type ScreenIds = z.infer<typeof screenIdsSchema>;
 
 /** Uploads one screenshot and returns the ids of the new project and screen. */
 export async function uploadScreenshot(file: File, signal: AbortSignal): Promise<ScreenIds> {
@@ -42,8 +42,9 @@ export async function uploadScreenshot(file: File, signal: AbortSignal): Promise
   form.append('screenshot', file);
   const response = await fetch('/api/projects', { method: 'POST', body: form, signal });
   if (!response.ok) throw new ApiError(await messageOf(response));
-  const body = (await response.json()) as ScreenIds;
-  return { projectId: body.projectId, screenId: body.screenId };
+  const parsed = screenIdsSchema.safeParse(await response.json());
+  if (!parsed.success) throw new ApiError('The server answered in a way this page does not know. Try again.');
+  return parsed.data;
 }
 
 /** Starts the analysis of one screen. The response is an event stream. */

@@ -24,7 +24,7 @@ const ids = (result: SemanticTree, regionIndex: number) =>
 
 describe('updateElement', () => {
   it('changes the text and the kind, and keeps the other fields', () => {
-    const result = updateElement(tree, 'e4', { kind: 'link', text: 'Next' });
+    const result = updateElement(tree, 'e4', { kind: 'link', text: 'Next', label: '' });
     expect(findElement(result, 'e4')?.element).toEqual({
       id: 'e4',
       kind: 'link',
@@ -34,8 +34,31 @@ describe('updateElement', () => {
   });
 
   it('does not change the original tree', () => {
-    updateElement(tree, 'e4', { kind: 'link', text: 'Next' });
+    updateElement(tree, 'e4', { kind: 'link', text: 'Next', label: '' });
     expect(findElement(tree, 'e4')?.element.kind).toBe('button');
+  });
+});
+
+describe('labels', () => {
+  it('sets, changes and removes the label', () => {
+    const named = updateElement(tree, 'e3', {
+      kind: 'checkbox',
+      text: 'Keep me signed in',
+      label: ' Remember me ',
+    });
+    expect(findElement(named, 'e3')?.element.label).toBe('Remember me');
+    const cleared = updateElement(named, 'e2', { kind: 'text-input', text: '', label: '' });
+    expect(findElement(cleared, 'e2')?.element).toEqual({ id: 'e2', kind: 'text-input', text: '' });
+  });
+
+  it('adds an element with a label', () => {
+    const added = addElement(tree, 'r1', { kind: 'text', text: 'Hi', label: 'Greeting' });
+    expect(findElement(added, 'added-1')?.element).toEqual({
+      id: 'added-1',
+      kind: 'text',
+      text: 'Hi',
+      label: 'Greeting',
+    });
   });
 });
 
@@ -49,8 +72,8 @@ describe('deleteElement', () => {
 
 describe('addElement', () => {
   it('adds at the end of the region with a new unique id', () => {
-    const once = addElement(tree, 'r1', { kind: 'text', text: 'Welcome back' });
-    const twice = addElement(once, 'r1', { kind: 'text', text: 'Second' });
+    const once = addElement(tree, 'r1', { kind: 'text', text: 'Welcome back', label: '' });
+    const twice = addElement(once, 'r1', { kind: 'text', text: 'Second', label: '' });
     expect(ids(twice, 0)).toEqual(['e1', 'added-1', 'added-2']);
     expect(semanticTreeSchema.safeParse(twice).success).toBe(true);
   });

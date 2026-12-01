@@ -22,8 +22,10 @@ const FORM_ID = 'element-form';
 
 /** A window to change the text and the kind of one element, or to add a new element. */
 export function ElementDialog({ target, onSave, onDelete, onClose }: ElementDialogProps) {
-  const start = target.type === 'edit' ? target.element : { kind: 'text' as const, text: '' };
+  const start =
+    target.type === 'edit' ? target.element : { kind: 'text' as const, text: '', label: undefined };
   const [text, setText] = useState(start.text);
+  const [label, setLabel] = useState(start.label ?? '');
   const [kind, setKind] = useState<ElementDraft['kind']>(start.kind);
   const isEdit = target.type === 'edit';
 
@@ -59,7 +61,7 @@ export function ElementDialog({ target, onSave, onDelete, onClose }: ElementDial
         id={FORM_ID}
         onSubmit={(event) => {
           event.preventDefault();
-          onSave({ kind, text });
+          onSave({ kind, text, label });
         }}
       >
         <Stack gap="4">
@@ -76,6 +78,19 @@ export function ElementDialog({ target, onSave, onDelete, onClose }: ElementDial
                 <SelectOption key={item} value={item} label={item} />
               ))}
             </Select>
+          </FormField>
+          <FormField
+            label="Name"
+            hint="What the element is called, for example Email. Leave it empty if it has no name."
+          >
+            <Input
+              name="label"
+              value={label}
+              onChange={(event) => {
+                setLabel(event.target.value);
+              }}
+              autoComplete="off"
+            />
           </FormField>
           <FormField label="Text on the screen" hint="Leave it empty when the element has no text.">
             <Input

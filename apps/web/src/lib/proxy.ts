@@ -1,4 +1,15 @@
-const REQUEST_HEADERS_TO_DROP = ['host', 'connection', 'keep-alive', 'transfer-encoding', 'upgrade'];
+const REQUEST_HEADERS_TO_DROP = [
+  'host',
+  'connection',
+  'keep-alive',
+  'transfer-encoding',
+  'upgrade',
+  'forwarded',
+  'x-forwarded-for',
+  'x-forwarded-host',
+  'x-forwarded-proto',
+  'x-real-ip',
+];
 const RESPONSE_HEADERS_TO_DROP = [
   'content-encoding',
   'content-length',
@@ -29,6 +40,9 @@ export async function proxyToApi(
   path: readonly string[],
   apiUrl: string,
 ): Promise<Response> {
+  if (path.some((segment) => segment === '' || segment === '.' || segment === '..')) {
+    return Response.json({ message: 'The address is not valid.' }, { status: 400 });
+  }
   const target = `${apiUrl}/api/${path.map(encodeURIComponent).join('/')}${new URL(request.url).search}`;
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   let upstream: Response;

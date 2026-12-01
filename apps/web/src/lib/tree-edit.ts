@@ -4,6 +4,19 @@ import type { SemanticElement, SemanticTree } from '@transpose/events';
 export interface ElementDraft {
   readonly kind: SemanticElement['kind'];
   readonly text: string;
+  readonly label: string;
+}
+
+/** Writes a draft into an element. An empty label removes the label. */
+function withDraft(element: SemanticElement, draft: ElementDraft): SemanticElement {
+  const label = draft.label.trim();
+  return {
+    id: element.id,
+    kind: draft.kind,
+    text: draft.text,
+    ...(label === '' ? {} : { label }),
+    ...(element.emphasis === undefined ? {} : { emphasis: element.emphasis }),
+  };
 }
 
 /** Applies `change` to the element with this id. The other elements stay as they are. */
@@ -22,7 +35,7 @@ function mapElements(
 
 /** Changes the text and the kind of one element. */
 export function updateElement(tree: SemanticTree, id: string, draft: ElementDraft): SemanticTree {
-  return mapElements(tree, (element) => (element.id === id ? { ...element, ...draft } : element));
+  return mapElements(tree, (element) => (element.id === id ? withDraft(element, draft) : element));
 }
 
 /** Removes one element. A region can stay empty. */
@@ -40,7 +53,7 @@ function newId(tree: SemanticTree): string {
 
 /** Adds an element at the end of a region. */
 export function addElement(tree: SemanticTree, regionId: string, draft: ElementDraft): SemanticTree {
-  const element: SemanticElement = { id: newId(tree), ...draft };
+  const element = withDraft({ id: newId(tree), kind: draft.kind, text: draft.text }, draft);
   return {
     ...tree,
     regions: tree.regions.map((region) =>

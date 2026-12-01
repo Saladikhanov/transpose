@@ -62,7 +62,18 @@ test('streams the plan, lets the person edit it, and saves it', async ({ page })
   await page.getByRole('button', { name: 'Add element', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Edit: Welcome back' })).toBeVisible();
 
+  const saved = page.waitForRequest(
+    (request) => request.method() === 'PUT' && request.url().endsWith('/plan'),
+  );
   await page.getByRole('button', { name: 'Approve plan' }).click();
+  const body = (await saved).postDataJSON() as {
+    tree: { regions: { elements: { text: string; kind: string }[] }[] };
+  };
+  const elements = body.tree.regions.map((region) => region.elements.map((e) => `${e.kind}:${e.text}`));
+  expect(elements).toEqual([
+    ['heading:Sign in', 'text:Use the email you signed up with.', 'text:Welcome back'],
+    ['checkbox:Keep me signed in', 'link:Sign in'],
+  ]);
   await expect(page.getByRole('heading', { level: 1, name: 'Plan approved' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Edit: Welcome back' })).toHaveCount(0);
 });

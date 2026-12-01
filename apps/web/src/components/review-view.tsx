@@ -79,14 +79,15 @@ export function ReviewView(props: ReviewViewProps) {
       <div aria-live="polite">
         {busy && (
           <Text tone="muted">
-            {progress.note ??
-              (phase === 'uploading'
-                ? 'Uploading…'
-                : `Found ${String(countElements(progress))} elements so far…`)}
+            {progress.note ?? (phase === 'uploading' ? 'Uploading…' : 'Reading the screenshot…')}
           </Text>
         )}
         {phase === 'review' && <Text tone="muted">Plan ready. Review it, then approve it.</Text>}
       </div>
+
+      {phase === 'analyzing' && (
+        <Text tone="muted">{`Found ${String(countElements(progress))} elements so far…`}</Text>
+      )}
 
       {busy && (
         <Inline gap="3" justify="between">
