@@ -14,10 +14,17 @@ describe('selectProvider', () => {
     expect(selectProvider({ AI_PROVIDER: 'fake', AI_MODEL_ANALYZE: 'a' }, script).models).toEqual({
       analyze: 'a',
       map: 'a',
+      edit: 'a',
     });
     expect(
       selectProvider({ AI_PROVIDER: 'fake', AI_MODEL_ANALYZE: 'a', AI_MODEL_MAP: 'b' }, script).models,
-    ).toEqual({ analyze: 'a', map: 'b' });
+    ).toEqual({ analyze: 'a', map: 'b', edit: 'b' });
+    expect(
+      selectProvider(
+        { AI_PROVIDER: 'fake', AI_MODEL_ANALYZE: 'a', AI_MODEL_MAP: 'b', AI_MODEL_EDIT: 'c' },
+        script,
+      ).models,
+    ).toEqual({ analyze: 'a', map: 'b', edit: 'c' });
   });
 
   it('reads AI_FAKE_DELAY_MS for the fake provider, with a default and a check', () => {
@@ -82,6 +89,36 @@ describe('prompts', () => {
     expect(renderPrompt(request, { tree: '{"screen":{}}' })).toContain('{"screen":{}}');
     expect(renderPrompt(repair, { plan: '{}', previous: '{}', errors: 'root: bad' })).toContain('root: bad');
     expect(system.text).toContain('Do not invent text');
+  });
+
+  it('loads the three edit prompts and fills their slots', () => {
+    const system = loadPrompt('edit');
+    const request = loadPrompt('edit-request');
+    const repair = loadPrompt('edit-repair');
+    expect([system.name, request.name, repair.name]).toEqual(['edit', 'edit-request', 'edit-repair']);
+    expect(renderPrompt(system, { index: '- Button (atom): Starts an action.' })).toContain(
+      '- Button (atom)',
+    );
+    const filled = renderPrompt(request, {
+      tree: '{"component":"Stack"}',
+      path: '/children/0',
+      node: '{"component":"Button"}',
+      instruction: 'Make it secondary',
+    });
+    expect(filled).toContain('/children/0');
+    expect(filled).toContain('Make it secondary');
+    expect(() => renderPrompt(request, { tree: '{}', path: '/', node: '{}' })).toThrow('{{instruction}}');
+    expect(
+      renderPrompt(repair, {
+        tree: '{}',
+        path: '/a',
+        instruction: 'x',
+        previous: '{}',
+        errors: 'Operation 1: bad',
+      }),
+    ).toContain('Operation 1: bad');
+    expect(system.text).toContain('Do not invent text');
+    expect(system.text).toContain('Change only the selected element');
   });
 
   it('refuses a prompt with no version', () => {

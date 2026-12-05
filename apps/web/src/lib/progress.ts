@@ -61,6 +61,7 @@ export function applyEvent(progress: Progress, event: StreamEvent): Progress {
     case 'tool.called':
     case 'map.partial':
     case 'map.done':
+    case 'patch.proposed':
       return progress;
   }
 }

@@ -35,6 +35,7 @@
     "AI_PROVIDER",
     "AI_MODEL_ANALYZE",
     "AI_MODEL_MAP",
+    "AI_MODEL_EDIT",
     "API_PORT",
     "AI_FAKE_DELAY_MS"
   ],
