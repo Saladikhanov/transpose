@@ -6,9 +6,12 @@ export const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 /** A failed call to the API, with a message for the person. */
 export class ApiError extends Error {
-  constructor(message: string) {
+  readonly status: number | undefined;
+
+  constructor(message: string, status?: number) {
     super(message);
     this.name = 'ApiError';
+    this.status = status;
   }
 }
 
@@ -41,7 +44,7 @@ export async function uploadScreenshot(file: File, signal: AbortSignal): Promise
   const form = new FormData();
   form.append('screenshot', file);
   const response = await fetch('/api/projects', { method: 'POST', body: form, signal });
-  if (!response.ok) throw new ApiError(await messageOf(response));
+  if (!response.ok) throw new ApiError(await messageOf(response), response.status);
   const parsed = screenIdsSchema.safeParse(await response.json());
   if (!parsed.success) throw new ApiError('The server answered in a way this page does not know. Try again.');
   return parsed.data;
@@ -54,7 +57,7 @@ export async function startAnalyze(ids: ScreenIds, signal: AbortSignal): Promise
     headers: { Accept: 'text/event-stream' },
     signal,
   });
-  if (!response.ok) throw new ApiError(await messageOf(response));
+  if (!response.ok) throw new ApiError(await messageOf(response), response.status);
   return response;
 }
 
@@ -65,8 +68,35 @@ export async function startMap(ids: ScreenIds, signal: AbortSignal): Promise<Res
     headers: { Accept: 'text/event-stream' },
     signal,
   });
-  if (!response.ok) throw new ApiError(await messageOf(response));
+  if (!response.ok) throw new ApiError(await messageOf(response), response.status);
   return response;
+}
+
+/** Asks for a patch for one selected element. `path` is a JSON Pointer. The response is an event stream. */
+export async function startEdit(
+  ids: ScreenIds,
+  path: string,
+  instruction: string,
+  signal: AbortSignal,
+): Promise<Response> {
+  const response = await fetch(`/api/projects/${ids.projectId}/screens/${ids.screenId}/edit`, {
+    method: 'POST',
+    headers: { Accept: 'text/event-stream', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path, instruction }),
+    signal,
+  });
+  if (!response.ok) throw new ApiError(await messageOf(response), response.status);
+  return response;
+}
+
+/** Saves the component tree that the person applied or undid. The server refuses a tree that has problems. */
+export async function saveComponentTree(ids: ScreenIds, tree: unknown): Promise<void> {
+  const response = await fetch(`/api/projects/${ids.projectId}/screens/${ids.screenId}/component-tree`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tree }),
+  });
+  if (!response.ok) throw new ApiError(await messageOf(response), response.status);
 }
 
 /** Saves the plan that the person approved. */
@@ -76,5 +106,5 @@ export async function approvePlan(ids: ScreenIds, tree: SemanticTree): Promise<v
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tree }),
   });
-  if (!response.ok) throw new ApiError(await messageOf(response));
+  if (!response.ok) throw new ApiError(await messageOf(response), response.status);
 }

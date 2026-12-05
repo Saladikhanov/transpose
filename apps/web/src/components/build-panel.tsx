@@ -5,8 +5,9 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import type { MapProgress } from '../lib/map-progress.ts';
 import type { BuildPhase } from '../lib/use-build.ts';
-import { describeSelection } from '../lib/selection.ts';
 import type { PreviewWidth } from '../lib/preview-messages.ts';
+import type { ScreenIds } from '../lib/api.ts';
+import { BuiltScreen } from './built-screen.tsx';
 import { PreviewPanel } from './preview-panel.tsx';
 
 const ProblemsBadge = dynamic(() => import('./problems-badge.tsx').then((module) => module.ProblemsBadge), {
@@ -15,6 +16,7 @@ const ProblemsBadge = dynamic(() => import('./problems-badge.tsx').then((module)
 
 /** Props of {@link BuildPanel}. */
 export interface BuildPanelProps {
+  readonly ids: ScreenIds | undefined;
   readonly phase: BuildPhase;
   readonly progress: MapProgress;
   readonly message: string | undefined;
@@ -27,17 +29,15 @@ export interface BuildPanelProps {
  * The preview shows while the model builds and after a build that ended. After a stop or an error it is hidden,
  * so an unfinished screen is never shown as a result. A button that starts or ends a step gives its focus to the next one.
  */
-export function BuildPanel({ phase, progress, message, onBuild, onCancel }: BuildPanelProps) {
-  const [selected, setSelected] = useState<string | undefined>();
+export function BuildPanel({ ids, phase, progress, message, onBuild, onCancel }: BuildPanelProps) {
+  const [builds, setBuilds] = useState(0);
   const [width, setWidth] = useState<PreviewWidth>('desktop');
   const building = phase === 'building';
   const build = () => {
-    setSelected(undefined);
+    setBuilds(builds + 1);
     onBuild();
   };
-  const validSelected =
-    selected !== undefined && describeSelection(progress.tree, selected) !== undefined ? selected : undefined;
-  const showPreview = (building || phase === 'built') && progress.tree !== undefined;
+  const showPreview = building && progress.tree !== undefined;
 
   return (
     <Panel title="Screen in Acme DS" headingLevel={2}>
@@ -105,10 +105,14 @@ export function BuildPanel({ phase, progress, message, onBuild, onCancel }: Buil
             tree={progress.tree}
             width={width}
             onWidthChange={setWidth}
-            canSelect={phase === 'built'}
-            selected={validSelected}
-            onSelect={setSelected}
+            canSelect={false}
+            selected={undefined}
+            onSelect={() => undefined}
           />
+        )}
+
+        {phase === 'built' && (
+          <BuiltScreen key={builds} ids={ids} built={progress.tree} width={width} onWidthChange={setWidth} />
         )}
       </Stack>
     </Panel>
