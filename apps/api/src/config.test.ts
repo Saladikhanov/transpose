@@ -7,6 +7,7 @@ describe('loadConfig', () => {
       DATABASE_URL: 'postgres://u:p@localhost:5432/db',
       API_PORT: 4000,
       AI_TIMEOUT_MS: 90_000,
+      AI_TIMEOUT_MAP_MS: 180_000,
     });
   });
 

@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 import { AnalyzeService } from './analyze.service.ts';
 import { ExpiryService } from './expiry.service.ts';
+import { MapService } from './map.service.ts';
 import { ProjectsController } from './projects.controller.ts';
 import { ProjectsService } from './projects.service.ts';
 
-/** Projects, screens, upload, analyze and plan review. */
+/** Projects, screens, upload, analyze, plan review and map. */
 @Module({
   controllers: [ProjectsController],
-  providers: [ProjectsService, AnalyzeService, ExpiryService],
+  providers: [ProjectsService, AnalyzeService, MapService, ExpiryService],
 })
 export class ProjectsModule {}

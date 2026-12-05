@@ -2,7 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { selectProvider, type AiSetup, type TraceSink } from '@transpose/ai';
 import type { Database } from '@transpose/db';
 import { DATABASE } from '../database.module.ts';
-import { fakeScreenScript } from './fake-screen.ts';
+import { fakeScript } from './fake-map.ts';
 import { PostgresTraceSink } from './postgres-trace-sink.ts';
 
 /** The Nest injection token for the AI provider and models. Tests replace it. */
@@ -14,7 +14,7 @@ export const TRACE_SINK = Symbol('TRACE_SINK');
 @Global()
 @Module({
   providers: [
-    { provide: AI_SETUP, useFactory: (): AiSetup => selectProvider(process.env, fakeScreenScript) },
+    { provide: AI_SETUP, useFactory: (): AiSetup => selectProvider(process.env, fakeScript) },
     {
       provide: TRACE_SINK,
       inject: [DATABASE],

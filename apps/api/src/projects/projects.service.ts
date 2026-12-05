@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { projects, screens, type Database } from '@transpose/db';
-import type { SemanticTree } from '@transpose/events';
+import { semanticTreeSchema, type SemanticTree } from '@transpose/events';
 import { and, eq, lt } from 'drizzle-orm';
 import { CONFIG, type Config } from '../config.ts';
 import { DATABASE } from '../database.module.ts';
@@ -93,6 +93,23 @@ export class ProjectsService {
       .returning({ approvedAt: screens.approvedAt });
     if (row?.approvedAt == null) throw new NotFoundException(GONE);
     return { approvedAt: row.approvedAt };
+  }
+
+  /** Reads the plan that the person approved. Throws 404 when the screen is gone, and 409 when no plan is approved yet. */
+  async getApprovedPlan(projectId: string, screenId: string): Promise<SemanticTree> {
+    const [row] = await this.db
+      .select({ approvedTree: screens.approvedTree })
+      .from(screens)
+      .where(and(eq(screens.id, screenId), eq(screens.projectId, projectId)));
+    if (row === undefined) throw new NotFoundException(GONE);
+    if (row.approvedTree === null)
+      throw new ConflictException('Approve the plan before you build the screen.');
+    return semanticTreeSchema.parse(row.approvedTree);
+  }
+
+  /** Saves the component tree from Map. It can be invalid when Map ended with `fallback`. */
+  async saveComponentTree(screenId: string, tree: unknown): Promise<void> {
+    await this.db.update(screens).set({ componentTree: tree }).where(eq(screens.id, screenId));
   }
 
   /**

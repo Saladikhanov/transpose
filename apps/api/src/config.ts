@@ -9,6 +9,7 @@ const schema = z.object({
     .min(1)
     .default(fileURLToPath(new URL('../../../.data/uploads', import.meta.url))),
   AI_TIMEOUT_MS: z.coerce.number().int().min(1000).default(90_000),
+  AI_TIMEOUT_MAP_MS: z.coerce.number().int().min(1000).default(180_000),
 });
 
 /** The API settings, read from the environment once at start. AI settings are read by `selectProvider`. */
