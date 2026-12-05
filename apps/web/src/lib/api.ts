@@ -58,6 +58,17 @@ export async function startAnalyze(ids: ScreenIds, signal: AbortSignal): Promise
   return response;
 }
 
+/** Starts Map for one screen, from the approved plan. The response is an event stream. */
+export async function startMap(ids: ScreenIds, signal: AbortSignal): Promise<Response> {
+  const response = await fetch(`/api/projects/${ids.projectId}/screens/${ids.screenId}/map`, {
+    method: 'POST',
+    headers: { Accept: 'text/event-stream' },
+    signal,
+  });
+  if (!response.ok) throw new ApiError(await messageOf(response));
+  return response;
+}
+
 /** Saves the plan that the person approved. */
 export async function approvePlan(ids: ScreenIds, tree: SemanticTree): Promise<void> {
   const response = await fetch(`/api/projects/${ids.projectId}/screens/${ids.screenId}/plan`, {

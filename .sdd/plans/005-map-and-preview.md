@@ -2,7 +2,7 @@
 
 - **Spec:** 000-mvp, F6 (Map with tools), F3 (renderer in the web app), F11 (tracing); week 3 of section 12, without chat edits (plan 006)
 - **Size:** Normal
-- **Status:** Agreed 2026-12-01, after the owner's answers to questions 1 to 4
+- **Status:** Done 2026-12-05 (PRs #20, #22, #23 and this one). Agreed 2026-12-01, after the owner's answers to questions 1 to 4
 
 ## Behaviour
 
@@ -26,7 +26,7 @@ Four PRs. Each one can be deployed alone. The owner chose tools and a partial st
 | A · Map foundations (done 2026-12-01, PR `feat/map-foundations`)    | `packages/manifest`: `searchComponents(manifest, query)` and `getComponent(manifest, name)`, pure functions. `packages/ai`: prompts `map`, `map-request`, `map-repair`; `AI_MODEL_MAP`. `packages/events`: step `map`, events `tool.called`, `map.partial`, `map.done`. `packages/db`: migration for `screens.component_tree` and `ai_calls.tool_calls`. Glossary |
 | B · Tool calling in AI (done 2026-12-01, PR `feat/ai-tool-calling`) | `packages/ai`: tools in `StructuredRequest`; a stream of items instead of bare partials; Google provider and fake provider support tools; `runStructured` counts tool calls; trace has `toolCalls`. Spike: does Gemini accept tools together with our output format? Decision after the spike                                                                     |
 | C · Map endpoint (done 2026-12-05, PR `feat/map-endpoint`)          | `POST /projects/:id/screens/:id/map` → SSE. Needs an approved plan (409 if not). Runs the model with the two tools, prunes partial trees to valid ones, repairs up to 2 times, marks `fallback`, saves the tree. A fake Map script for tests                                                                                                                      |
-| D · Web                                                             | **Build screen** button, Map stream, `/preview` route and frame, width switch, placeholder badge, end-to-end tests with axe in light and dark mode                                                                                                                                                                                                                |
+| D · Web (done 2026-12-05, PR `feat/web-map-preview`)                | **Build screen** button, Map stream, `/preview` route and frame, width switch, placeholder badge, end-to-end tests with axe in light and dark mode                                                                                                                                                                                                                |
 
 **What the model gets.** The approved semantic tree (JSON) and a short index of the DS in the system prompt: one line per component (name, level, description), about 20 lines. It does not get the screenshot, so Map can be tested alone (decision `two-step-pipeline`). It has two tools:
 
@@ -52,6 +52,25 @@ The prompt says: call `getComponentDocs` before you use a component; use only co
 | Fake provider for tests | Script by `request.step`; the fake runs the tools | The fake model must answer Analyze and Map differently    |
 
 New events: `step.started` accepts `map`; `tool.called` has the tool name and a short input text; `map.partial` and `map.done` carry the screen id and the tree; `map.done` also has `fallback`. The spec event list is updated in PR A. The glossary gets: Map, Build, Fallback, Preview, Tool.
+
+### UI plan for PR D (frontend-design, 2026-12-05)
+
+The panel uses Acme DS only. One memorable thing: the result grows in a frame beside the original screenshot, so the person compares the two as the model works. Everything around it is quiet.
+
+```
+┌ screenshot ┐  ┌ Screen in Acme DS ───────────────────────┐
+│            │  │ Looking up FormField…            [Cancel] │
+│            │  │ Preview   Phone  Tablet  Desktop         │
+│            │  │ ┌ frame, real width, scaled to fit ────┐ │
+└────────────┘  │ └──────────────────────────────────────┘ │
+                └──────────────────────────────────────────┘
+```
+
+- **Copy:** one status line, plain verbs: "Looking up Panel…", "Building the screen…", "Checking the answer again.", "Done. This is your screen in Acme DS." Actions keep their names: **Build screen**, **Cancel**, **Try again**, **Build again**.
+- **Failure:** "Stopped. Nothing was saved." or the server message, with **Try again** and no preview. A build with placeholders shows a red badge with their number and the line "Some parts do not match the design system. They show as placeholders."
+- **One primary button:** **Build screen**. The width buttons use `secondary` (active) and `ghost`.
+- **Alignment:** left aligned; the frame is centered in its column.
+- **Review against the brief:** the first draft had a before-and-after slider. Removed: two columns already compare both, and a slider cannot show a real screen width.
 
 ## Proof
 

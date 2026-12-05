@@ -1,5 +1,6 @@
 import { cva } from 'class-variance-authority';
 import { Avatar as RadixAvatar } from 'radix-ui';
+import { isOwnSource } from '../../shared/source.ts';
 
 const avatar = cva(
   'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-(--radius-full) border border-border-default bg-surface-page',
@@ -28,8 +29,12 @@ export interface AvatarProps {
   readonly size?: 'sm' | 'md' | 'lg';
 }
 
-/** A picture of a person, or their initials when there is no picture or it does not load. */
-export function Avatar({ name, src, size = 'md' }: AvatarProps) {
+/**
+ * A picture of a person, or their initials when there is no picture or it does not load.
+ * It loads only pictures from `data:`, `blob:` or a path on this site. For any other `src` it shows the initials.
+ */
+export function Avatar({ name, src: requested, size = 'md' }: AvatarProps) {
+  const src = requested !== undefined && isOwnSource(requested) ? requested : undefined;
   return (
     <RadixAvatar.Root className={avatar({ size })}>
       {src !== undefined && (

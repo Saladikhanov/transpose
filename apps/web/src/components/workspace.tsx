@@ -2,13 +2,16 @@
 
 import { useEffect } from 'react';
 import { useAnalysis } from '../lib/use-analysis.ts';
+import { useBuild } from '../lib/use-build.ts';
 import { ReviewView } from './review-view.tsx';
 import { UploadView } from './upload-view.tsx';
 
 /** The whole flow on one page: upload, live analysis, plan review, approval. */
 export function Workspace() {
   const analysis = useAnalysis();
-  const hasWork = analysis.screenshot !== undefined && analysis.phase !== 'approved';
+  const build = useBuild(analysis.ids);
+  const hasWork =
+    analysis.screenshot !== undefined && (analysis.phase !== 'approved' || build.phase === 'building');
 
   useEffect(() => {
     if (!hasWork) return;
@@ -33,7 +36,17 @@ export function Workspace() {
       message={analysis.message}
       onCancel={analysis.cancel}
       onRetry={() => void analysis.retry()}
-      onReset={analysis.reset}
+      build={{
+        phase: build.phase,
+        progress: build.progress,
+        message: build.message,
+        onBuild: () => void build.start(),
+        onCancel: build.cancel,
+      }}
+      onReset={() => {
+        build.reset();
+        analysis.reset();
+      }}
       onApprove={() => void analysis.approve()}
       onSave={analysis.save}
       onRemove={analysis.remove}

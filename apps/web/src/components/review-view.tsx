@@ -8,6 +8,7 @@ import type { ElementDraft } from '../lib/tree-edit.ts';
 import type { Phase, Screenshot } from '../lib/use-analysis.ts';
 import dynamic from 'next/dynamic';
 import type { DialogTarget } from './element-dialog.tsx';
+import { BuildPanel, type BuildPanelProps } from './build-panel.tsx';
 import { PlanEditor } from './plan-editor.tsx';
 
 const ElementDialog = dynamic(() => import('./element-dialog.tsx').then((module) => module.ElementDialog), {
@@ -21,6 +22,7 @@ export interface ReviewViewProps {
   readonly progress: Progress;
   readonly tree: SemanticTree | undefined;
   readonly message: string | undefined;
+  readonly build: BuildPanelProps;
   readonly onCancel: () => void;
   readonly onRetry: () => void;
   readonly onReset: () => void;
@@ -69,9 +71,7 @@ export function ReviewView(props: ReviewViewProps) {
         {phase === 'approved' && (
           <Inline gap="3">
             <Badge tone="accent">Saved</Badge>
-            <Text tone="muted">
-              Your plan is saved. Mapping it to design system components is the next step.
-            </Text>
+            <Text tone="muted">Your plan is saved.</Text>
           </Inline>
         )}
       </Stack>
@@ -113,6 +113,8 @@ export function ReviewView(props: ReviewViewProps) {
           </Stack>
         </div>
       )}
+
+      {phase === 'approved' && <BuildPanel {...props.build} />}
 
       <PlanEditor
         regions={tree?.regions ?? progress.regions}
