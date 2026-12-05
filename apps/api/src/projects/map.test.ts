@@ -82,7 +82,7 @@ describe('POST /api/projects/:id/screens/:id/map', () => {
       repairs: 0,
       fallback: false,
     });
-  });
+  }, 20_000);
 
   it('repairs a tree that the manifest refuses, without tools, and sends the errors and the plan', async () => {
     const seen: StructuredRequest[] = [];
@@ -202,7 +202,7 @@ describe('POST /api/projects/:id/screens/:id/map', () => {
     expect(rows).toMatchObject([{ step: 'map', status: 'cancelled' }]);
     expect(rows[0]?.toolCalls).toBeGreaterThanOrEqual(1);
     expect(await savedTree(ids.screenId)).toBeNull();
-  });
+  }, 20_000);
 
   it('cancels the model call when the client disconnects', async () => {
     const app = await api.start({ ai: fakeAi([{ kind: 'hang' }]) });

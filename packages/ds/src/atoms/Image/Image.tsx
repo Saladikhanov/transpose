@@ -1,4 +1,5 @@
 import { cva } from 'class-variance-authority';
+import { isOwnSource } from '../../shared/source.ts';
 
 const image = cva('block h-auto max-w-full', {
   variants: { framed: { true: 'rounded-(--radius-sm) border border-border-default', false: '' } },
@@ -6,13 +7,6 @@ const image = cva('block h-auto max-w-full', {
 });
 
 const MAX_SIZE = 4000;
-
-/** Only pictures that the page owns: embedded data, a blob made in the browser, or a path on this site. */
-function isOwnSource(src: string): boolean {
-  return (
-    src.startsWith('data:image/') || src.startsWith('blob:') || (src.startsWith('/') && !src.startsWith('//'))
-  );
-}
 
 const clamp = (size: number) => Math.min(MAX_SIZE, Math.max(1, Math.round(size)));
 

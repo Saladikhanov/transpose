@@ -1,8 +1,9 @@
 import { semanticTreeSchema, type SemanticTree } from '@transpose/events';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApiError, approvePlan, checkFile, startAnalyze, uploadScreenshot, type ScreenIds } from './api.ts';
+import { approvePlan, checkFile, startAnalyze, uploadScreenshot, type ScreenIds } from './api.ts';
 import { applyEvent, emptyProgress, type Progress } from './progress.ts';
-import { readEvents, StreamError } from './read-events.ts';
+import { isAbort, messageOf } from './errors.ts';
+import { readEvents } from './read-events.ts';
 import { addElement, deleteElement, moveElement, updateElement, type ElementDraft } from './tree-edit.ts';
 
 /** Where the person is in the flow. */
@@ -15,15 +16,6 @@ export interface Screenshot {
   readonly width: number;
   readonly height: number;
   readonly name: string;
-}
-
-function isAbort(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError';
-}
-
-function messageOf(error: unknown): string {
-  if (error instanceof ApiError || error instanceof StreamError) return error.message;
-  return 'The server is not reachable. Check your connection and try again.';
 }
 
 async function readScreenshot(file: File): Promise<Screenshot> {
@@ -42,6 +34,7 @@ export function useAnalysis() {
   const [message, setMessage] = useState<string | undefined>();
   const file = useRef<File | undefined>(undefined);
   const ids = useRef<ScreenIds | undefined>(undefined);
+  const [screenIds, setScreenIds] = useState<ScreenIds | undefined>();
   const abort = useRef<AbortController | undefined>(undefined);
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -80,6 +73,7 @@ export function useAnalysis() {
         if (ids.current === undefined) {
           setPhase('uploading');
           ids.current = await uploadScreenshot(chosen, controller.signal);
+          setScreenIds(ids.current);
         }
         await analyze(ids.current, controller.signal);
       } catch (error) {
@@ -108,6 +102,7 @@ export function useAnalysis() {
       }
       file.current = chosen;
       ids.current = undefined;
+      setScreenIds(undefined);
       await run(chosen);
     },
     [run],
@@ -123,6 +118,7 @@ export function useAnalysis() {
     abort.current?.abort();
     file.current = undefined;
     ids.current = undefined;
+    setScreenIds(undefined);
     setScreenshot(undefined);
     setProgress(emptyProgress);
     setTree(undefined);
@@ -153,6 +149,7 @@ export function useAnalysis() {
 
   return {
     phase,
+    ids: screenIds,
     screenshot,
     progress,
     tree,

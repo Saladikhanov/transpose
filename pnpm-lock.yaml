@@ -291,6 +291,12 @@ importers:
       '@transpose/events':
         specifier: workspace:*
         version: link:../../packages/events
+      '@transpose/manifest':
+        specifier: workspace:*
+        version: link:../../packages/manifest
+      '@transpose/renderer':
+        specifier: workspace:*
+        version: link:../../packages/renderer
       next:
         specifier: ^16.4.6
         version: 16.4.6(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

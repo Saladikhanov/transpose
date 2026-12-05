@@ -24,6 +24,14 @@ export const BrokenImageFallsBack: Story = {
   },
 };
 
+export const ForeignSourceIsNotLoaded: Story = {
+  args: { src: 'https://example.com/photo.png' },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('img', { name: 'Ana Lima' })).toHaveTextContent('AL');
+    await expect(canvasElement.querySelector('img')).toBeNull();
+  },
+};
+
 export const Sizes: Story = {
   render: () => (
     <Inline gap="4">
