@@ -67,6 +67,9 @@ Newest last.
 - 2026-12-01: the web app has no manual light or dark switch. It follows the device setting. The DS has no sun or moon icon yet, and the quality floor asks for a manual choice only as an option.
 - 2026-12-01: Delete is a button inside the edit dialog, so it takes two steps. There is no extra confirmation and no undo yet.
 - 2026-12-01: the page asks the browser to warn before the person leaves while a plan is in progress (`beforeunload`).
+- 2026-12-05: the preview of a generated screen runs in a frame with width buttons (Phone 390 px, Tablet 768 px, Desktop). The frame is the only raw element with `style` in the web app (decision `preview-in-iframe`).
+- 2026-12-05: the active width button uses the `secondary` variant and the others `ghost`, so Build screen stays the only `primary` button of the page. The active one also has `aria-pressed`.
+- 2026-12-05: a built screen with problems shows a red badge with their number, and a line that says the parts show as placeholders. The badge code loads only then.
 
 ## Open items
 
