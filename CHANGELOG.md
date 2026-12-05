@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/Saladikhanov/transpose/compare/v0.2.0...v0.3.0) (2026-12-05)
+
+
+### Features
+
+* **ai:** add tool calling and a JSON text mode to the AI layer ([#22](https://github.com/Saladikhanov/transpose/issues/22)) ([afc78a1](https://github.com/Saladikhanov/transpose/commit/afc78a1d7003f4f8142d143ac90a180becf98532))
+* **api:** add the Map endpoint with tools, partial trees, repair and fallback ([#23](https://github.com/Saladikhanov/transpose/issues/23)) ([b641ec9](https://github.com/Saladikhanov/transpose/commit/b641ec92437ed49881a9a786df90fd3946762936))
+* **map:** add Map foundations: component lookup, prompts, events and migration ([#20](https://github.com/Saladikhanov/transpose/issues/20)) ([60e964e](https://github.com/Saladikhanov/transpose/commit/60e964ecbcde478a8cabf03bb00bfe254f7670a2))
+
 ## [0.2.0](https://github.com/Saladikhanov/transpose/compare/v0.1.0...v0.2.0) (2026-12-01)
 
 
