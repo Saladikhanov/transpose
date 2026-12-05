@@ -2,7 +2,7 @@
 
 import { nodePathToPointer, pointerToNodePath } from '@transpose/manifest';
 import { Button, Heading, Inline, Stack, Text } from '@transpose/ds';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { PreviewWidth } from '../lib/preview-messages.ts';
 import { describeSelection } from '../lib/selection.ts';
 import { OutlineList } from './outline-list.tsx';
@@ -17,6 +17,8 @@ const WIDTHS: readonly { readonly id: PreviewWidth; readonly label: string }[] =
 /** Props of {@link PreviewPanel}. `selected` is a JSON Pointer to the selected element. Selecting is allowed only when `canSelect`. */
 export interface PreviewPanelProps {
   readonly tree: unknown;
+  readonly width: PreviewWidth;
+  readonly onWidthChange: (width: PreviewWidth) => void;
   readonly canSelect: boolean;
   readonly selected: string | undefined;
   readonly onSelect: (pointer: string | undefined) => void;
@@ -26,8 +28,16 @@ export interface PreviewPanelProps {
  * The preview with its controls: the width, the choice of an element, and what is selected.
  * A click on an element in the frame selects it. The list is the way to select with a keyboard.
  */
-export function PreviewPanel({ tree, canSelect, selected, onSelect }: PreviewPanelProps) {
-  const [width, setWidth] = useState<PreviewWidth>('desktop');
+export function PreviewPanel({
+  tree,
+  width,
+  onWidthChange,
+  canSelect,
+  selected,
+  onSelect,
+}: PreviewPanelProps) {
+  const [outlineVisible, setOutlineVisible] = useState(true);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [selecting, setSelecting] = useState(true);
   const active = canSelect && selecting;
   const selection = selected === undefined ? undefined : describeSelection(tree, selected);
@@ -44,7 +54,7 @@ export function PreviewPanel({ tree, canSelect, selected, onSelect }: PreviewPan
             variant={width === item.id ? 'secondary' : 'ghost'}
             aria-pressed={width === item.id}
             onClick={() => {
-              setWidth(item.id);
+              onWidthChange(item.id);
             }}
           >
             {item.label}
@@ -52,6 +62,7 @@ export function PreviewPanel({ tree, canSelect, selected, onSelect }: PreviewPan
         ))}
         {canSelect && (
           <Button
+            ref={toggle}
             variant={selecting ? 'secondary' : 'ghost'}
             aria-pressed={selecting}
             onClick={() => {
@@ -68,6 +79,7 @@ export function PreviewPanel({ tree, canSelect, selected, onSelect }: PreviewPan
         width={width}
         selectable={active}
         selected={active && selected !== undefined ? pointerToNodePath(selected) : undefined}
+        onOutline={setOutlineVisible}
         onSelect={(nodePath) => {
           const pointer = nodePathToPointer(nodePath);
           if (pointer !== undefined) onSelect(pointer);
@@ -78,7 +90,7 @@ export function PreviewPanel({ tree, canSelect, selected, onSelect }: PreviewPan
           <Inline gap="2">
             <Text tone="muted">
               {selection !== undefined
-                ? `Selected: ${selection}`
+                ? `Selected: ${selection}${outlineVisible ? '' : '. It has no box in the preview, so no outline shows.'}`
                 : active
                   ? 'Click an element in the preview, or choose one from the list.'
                   : 'Selecting is off. Turn on “Select element” to choose an element.'}
@@ -88,6 +100,7 @@ export function PreviewPanel({ tree, canSelect, selected, onSelect }: PreviewPan
                 variant="ghost"
                 onClick={() => {
                   onSelect(undefined);
+                  toggle.current?.focus();
                 }}
               >
                 Clear selection

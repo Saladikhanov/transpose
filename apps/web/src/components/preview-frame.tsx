@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   isReadyMessage,
+  parseOutlineMessage,
   parseSelectMessage,
   PREVIEW_HEIGHT,
   PREVIEW_TREE,
@@ -18,6 +19,7 @@ export interface PreviewFrameProps {
   readonly selectable: boolean;
   readonly selected: string | undefined;
   readonly onSelect: (nodePath: string) => void;
+  readonly onOutline: (visible: boolean) => void;
 }
 
 /**
@@ -27,17 +29,19 @@ export interface PreviewFrameProps {
  * for `postMessage`, and the content security policy of `/preview` is the real guard (decision `preview-in-iframe`).
  * This is the one raw element with `style` in the web app: the size and the edge cannot be set with DS props.
  */
-export function PreviewFrame({ tree, width, selectable, selected, onSelect }: PreviewFrameProps) {
+export function PreviewFrame({ tree, width, selectable, selected, onSelect, onOutline }: PreviewFrameProps) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const latest = useRef({ tree, selectable, selected });
   const choose = useRef(onSelect);
+  const outline = useRef(onOutline);
   const [available, setAvailable] = useState(0);
   const pixels = PREVIEW_WIDTHS[width];
   const scale = scaleToFit(pixels, available);
 
   latest.current = { tree, selectable, selected };
   choose.current = onSelect;
+  outline.current = onOutline;
 
   useLayoutEffect(() => {
     const element = box.current;
@@ -64,7 +68,9 @@ export function PreviewFrame({ tree, width, selectable, selected, onSelect }: Pr
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
       if (isReadyMessage(event.data)) send();
       const picked = parseSelectMessage(event.data);
-      if (picked !== undefined) choose.current(picked.path);
+      if (picked !== undefined && latest.current.selectable) choose.current(picked.path);
+      const drawn = parseOutlineMessage(event.data);
+      if (drawn !== undefined) outline.current(drawn.visible);
     };
     window.addEventListener('message', receive);
     return () => {

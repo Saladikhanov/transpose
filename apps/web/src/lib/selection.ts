@@ -1,19 +1,24 @@
 import { outlineOf, textOf, valueAtPointer } from '@transpose/manifest';
 
-/** One row of the outline list: a node, named by the chain of components above it. */
+/** One row of the outline list: a node, and the components above it, nearest first. */
 export interface OutlineRow {
   readonly pointer: string;
-  readonly chain: string;
-  readonly text: string | undefined;
+  readonly name: string;
+  readonly ancestors: string;
 }
 
-/** The rows of the outline list for a tree, in reading order. `chain` is for example `Stack › FormField › Input`. */
+/**
+ * The rows of the outline list for a tree, in reading order. `name` is the component and its text, for example
+ * `FormField “Email”`. `ancestors` is the chain above it, nearest first, for example `Stack, Centered`; the root has none.
+ */
 export function outlineRows(tree: unknown): OutlineRow[] {
   const names: string[] = [];
   return outlineOf(tree).map((item) => {
+    const above = names.slice(0, item.depth).reverse().join(', ');
     names.length = item.depth;
     names.push(item.component);
-    return { pointer: item.path, chain: names.join(' › '), text: item.text };
+    const name = item.text === undefined ? item.component : `${item.component} “${item.text}”`;
+    return { pointer: item.path, name, ancestors: above };
   });
 }
 

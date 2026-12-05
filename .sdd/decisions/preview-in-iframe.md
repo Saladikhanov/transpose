@@ -14,7 +14,7 @@ The preview is an `iframe` that loads the route `/preview` of the web app. The p
 
 **What a hostile tree can do.** A tree comes from a model, so the preview treats it as untrusted. The renderer draws only DS components. Two of them load a picture: `Image` and `Avatar`. Both accept only `data:image/`, `blob:` and paths on this site (`isOwnSource`). The route `/preview` also has a content security policy: `default-src 'self'`, `img-src 'self' data: blob:`, `connect-src 'self'`, `frame-ancestors 'self'`, `form-action 'none'`. A picture from another address cannot load, and the frame cannot be embedded by another site. The frame has `sandbox="allow-scripts allow-same-origin"`: it blocks top-level navigation, popups, form submits and downloads. It does not isolate scripts, because the same origin is needed for `postMessage`. The policy is the real guard.
 
-The frame is the one raw element with `style` in the web app. The DS has no component for it on purpose: a DS component can appear in a model tree, and a frame in a tree could load any address.
+The frame is a raw element with `style` in the web app, and so is the selection outline inside it (decision `preview-selection-with-wrapper-nodes`). The DS has no component for the frame on purpose: a DS component can appear in a model tree, and a frame in a tree could load any address.
 
 ## Alternatives considered
 
@@ -37,7 +37,7 @@ The frame is the one raw element with `style` in the web app. The DS has no comp
 
 ## Conditions for review
 
-Review if trees get large, or if the preview needs to react to clicks in the frame (the flow map in week 5).
+Review if trees get large. The preview reacts to clicks in the frame since plan 006 (selecting an element), and this decision still holds for it. Review again for the flow map in week 5.
 
 ## See also
 

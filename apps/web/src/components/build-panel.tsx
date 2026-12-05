@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { MapProgress } from '../lib/map-progress.ts';
 import type { BuildPhase } from '../lib/use-build.ts';
 import { describeSelection } from '../lib/selection.ts';
+import type { PreviewWidth } from '../lib/preview-messages.ts';
 import { PreviewPanel } from './preview-panel.tsx';
 
 const ProblemsBadge = dynamic(() => import('./problems-badge.tsx').then((module) => module.ProblemsBadge), {
@@ -28,6 +29,7 @@ export interface BuildPanelProps {
  */
 export function BuildPanel({ phase, progress, message, onBuild, onCancel }: BuildPanelProps) {
   const [selected, setSelected] = useState<string | undefined>();
+  const [width, setWidth] = useState<PreviewWidth>('desktop');
   const building = phase === 'building';
   const build = () => {
     setSelected(undefined);
@@ -101,6 +103,8 @@ export function BuildPanel({ phase, progress, message, onBuild, onCancel }: Buil
         {showPreview && (
           <PreviewPanel
             tree={progress.tree}
+            width={width}
+            onWidthChange={setWidth}
             canSelect={phase === 'built'}
             selected={validSelected}
             onSelect={setSelected}

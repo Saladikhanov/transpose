@@ -16,14 +16,14 @@ const tree = {
 };
 
 describe('outlineRows', () => {
-  it('names each node by the chain of components above it', () => {
-    expect(outlineRows(tree).map((row) => [row.pointer, row.chain, row.text])).toEqual([
-      ['', 'Centered', undefined],
-      ['/children/0', 'Centered › Stack', undefined],
-      ['/children/0/children/0', 'Centered › Stack › Heading', 'Sign in'],
-      ['/children/0/children/1', 'Centered › Stack › FormField', 'Email'],
-      ['/children/0/children/1/children/0', 'Centered › Stack › FormField › Input', undefined],
-      ['/children/0/children/2', 'Centered › Stack › Button', 'Continue'],
+  it('names each node, and the components above it with the nearest first', () => {
+    expect(outlineRows(tree).map((row) => [row.pointer, row.name, row.ancestors])).toEqual([
+      ['', 'Centered', ''],
+      ['/children/0', 'Stack', 'Centered'],
+      ['/children/0/children/0', 'Heading “Sign in”', 'Stack, Centered'],
+      ['/children/0/children/1', 'FormField “Email”', 'Stack, Centered'],
+      ['/children/0/children/1/children/0', 'Input', 'FormField, Stack, Centered'],
+      ['/children/0/children/2', 'Button “Continue”', 'Stack, Centered'],
     ]);
   });
 

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   isReadyMessage,
+  parseOutlineMessage,
   parseSelectMessage,
+  PREVIEW_OUTLINE,
   parseTreeMessage,
   PREVIEW_SELECT,
   PREVIEW_READY,
@@ -55,6 +57,14 @@ describe('selection messages', () => {
     expect(parseSelectMessage({ type: PREVIEW_SELECT })).toBeUndefined();
     expect(parseSelectMessage({ type: PREVIEW_SELECT, path: 'x'.repeat(501) })).toBeUndefined();
     expect(parseSelectMessage({ type: PREVIEW_TREE, path: 'a' })).toBeUndefined();
+  });
+});
+
+describe('outline message', () => {
+  it('reads whether the outline was drawn, and refuses anything else', () => {
+    expect(parseOutlineMessage({ type: PREVIEW_OUTLINE, visible: false })).toEqual({ visible: false });
+    expect(parseOutlineMessage({ type: PREVIEW_OUTLINE, visible: 'no' })).toBeUndefined();
+    expect(parseOutlineMessage({ type: PREVIEW_SELECT, visible: true })).toBeUndefined();
   });
 });
 

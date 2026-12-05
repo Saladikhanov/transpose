@@ -8,6 +8,11 @@ export const PREVIEW_TREE = 'transpose:preview-tree';
 /** The frame tells the page which node the person clicked. The value is a node path of the renderer. */
 export const PREVIEW_SELECT = 'transpose:preview-select';
 
+/** The frame tells the page whether it could draw the outline of the selected node. */
+export const PREVIEW_OUTLINE = 'transpose:preview-outline';
+
+const outlineMessage = z.object({ type: z.literal(PREVIEW_OUTLINE), visible: z.boolean() });
+
 const treeMessage = z.object({
   type: z.literal(PREVIEW_TREE),
   tree: z.unknown(),
@@ -16,6 +21,12 @@ const treeMessage = z.object({
 });
 
 const selectMessage = z.object({ type: z.literal(PREVIEW_SELECT), path: z.string().max(500) });
+
+/** Reads a message from the frame about the outline. Returns `undefined` when the message is something else. */
+export function parseOutlineMessage(data: unknown): { visible: boolean } | undefined {
+  const parsed = outlineMessage.safeParse(data);
+  return parsed.success ? { visible: parsed.data.visible } : undefined;
+}
 
 /** What the page sends to the frame. */
 export interface PreviewState {

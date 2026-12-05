@@ -5,6 +5,7 @@ import { NODE_PATH_ATTRIBUTE, TreeRenderer } from '@transpose/renderer';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import {
   parseTreeMessage,
+  PREVIEW_OUTLINE,
   PREVIEW_READY,
   PREVIEW_SELECT,
   type PreviewState,
@@ -17,8 +18,12 @@ interface Box {
   readonly height: number;
 }
 
+const POINTER_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup'] as const;
+
 /**
- * An outline around the selected node: the box that its elements take. The marked `span` of a node has no box of its own.
+ * An outline around the selected node: the box that all its elements take. The marked `span` of a node has no box of its own.
+ * It measures again after a resize, a scroll, a change of size of the page and when the fonts are loaded.
+ * It tells the page whether it could draw, so the page can say when a node has no box (for example a node in a closed Select).
  * This is the second raw element with `style` in the web app (decision `preview-in-iframe`): the box is measured.
  */
 function SelectionOutline({
@@ -43,6 +48,9 @@ function SelectionOutline({
         .filter((rect) => rect.width > 0 || rect.height > 0);
       if (rects.length === 0) {
         setBox(undefined);
+        if (selected !== undefined) {
+          window.parent.postMessage({ type: PREVIEW_OUTLINE, visible: false }, window.location.origin);
+        }
         return;
       }
       const left = Math.min(...rects.map((rect) => rect.left));
@@ -55,11 +63,18 @@ function SelectionOutline({
         width: right - left,
         height: bottom - top,
       });
+      window.parent.postMessage({ type: PREVIEW_OUTLINE, visible: true }, window.location.origin);
     };
     measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.documentElement);
     window.addEventListener('resize', measure);
+    document.addEventListener('scroll', measure, true);
+    void document.fonts.ready.then(measure);
     return () => {
+      observer.disconnect();
       window.removeEventListener('resize', measure);
+      document.removeEventListener('scroll', measure, true);
     };
   }, [selected, version]);
 
@@ -86,7 +101,10 @@ function SelectionOutline({
 /**
  * The inside of the preview frame. It tells the page that it is ready, then draws each tree that the page sends.
  * It accepts messages only from the page that holds the frame, on the same origin.
- * In selectable mode, a click on a node does not reach the node: the frame tells the page which node it was.
+ * In selectable mode, the mouse does not reach the screen: every pointer and mouse event stops at the document (a Select
+ * opens on `pointerdown`, not on `click`). A click on a node tells the page which node it was. A click on something
+ * with no marked node, for example the content of an open Dialog, selects nothing. The keyboard still reaches the screen.
+ * The attribute `data-selecting` on the root element says that the handlers are in place; the end-to-end tests wait for it.
  */
 export function PreviewScreen() {
   const [state, setState] = useState<PreviewState | undefined>(undefined);
@@ -107,19 +125,26 @@ export function PreviewScreen() {
 
   useEffect(() => {
     if (!selectable) return;
+    const stop = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
     const choose = (event: MouseEvent) => {
+      stop(event);
       const marked =
         event.target instanceof Element ? event.target.closest(`[${NODE_PATH_ATTRIBUTE}]`) : null;
       if (marked === null) return;
-      event.preventDefault();
-      event.stopPropagation();
       window.parent.postMessage(
         { type: PREVIEW_SELECT, path: marked.getAttribute(NODE_PATH_ATTRIBUTE) ?? '' },
         window.location.origin,
       );
     };
+    for (const name of POINTER_EVENTS) document.addEventListener(name, stop, true);
     document.addEventListener('click', choose, true);
+    document.documentElement.dataset['selecting'] = '';
     return () => {
+      delete document.documentElement.dataset['selecting'];
+      for (const name of POINTER_EVENTS) document.removeEventListener(name, stop, true);
       document.removeEventListener('click', choose, true);
     };
   }, [selectable]);

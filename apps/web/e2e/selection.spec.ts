@@ -58,7 +58,7 @@ test('a click on an empty place of the screen selects the whole screen', async (
 test('the list selects an element with the keyboard, and Clear selection clears it', async ({ page }) => {
   await builtScreen(page);
   await page.getByText('Choose an element from a list').click();
-  const row = page.getByRole('button', { name: 'Centered › Stack › FormField “Email”' });
+  const row = page.getByRole('button', { name: 'FormField “Email” in Stack, Centered' });
   await row.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByText('Selected: FormField “Email”')).toBeVisible();
@@ -66,6 +66,7 @@ test('the list selects an element with the keyboard, and Clear selection clears 
   await expect(frame(page).locator('[data-selection-outline]')).toBeVisible();
 
   await page.getByRole('button', { name: 'Clear selection' }).click();
+  await expect(page.getByRole('button', { name: 'Select element' })).toBeFocused();
   await expect(page.getByText('Click an element in the preview, or choose one from the list.')).toBeVisible();
   await expect(frame(page).locator('[data-selection-outline]')).toHaveCount(0);
   await expect(row).toHaveAttribute('aria-pressed', 'false');
@@ -84,6 +85,23 @@ test('with selecting off, the preview works as a screen', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Select element' }).click();
   await expect(page.getByText('Click an element in the preview, or choose one from the list.')).toBeVisible();
+});
+
+test('selecting does not move or resize anything in the frame', async ({ page }) => {
+  await builtScreen(page);
+  const boxes = async () =>
+    Promise.all(
+      [
+        frame(page).getByRole('heading', { level: 1, name: 'Sign in' }),
+        frame(page).getByLabel('Email'),
+        frame(page).getByRole('checkbox', { name: 'Keep me signed in' }),
+        frame(page).getByRole('button', { name: 'Continue' }),
+      ].map(async (locator) => locator.boundingBox()),
+    );
+  const selecting = await boxes();
+  await page.getByRole('button', { name: 'Select element' }).click();
+  await expect(page.getByText(/Selecting is off/)).toBeVisible();
+  await expect.poll(boxes).toEqual(selecting);
 });
 
 test('selecting works in the phone width, where the frame is scaled', async ({ page }) => {
@@ -115,3 +133,64 @@ for (const scheme of ['light', 'dark'] as const) {
     await expectNoAxeViolations(page);
   });
 }
+
+test.describe('the preview page with a Select and a Dialog', () => {
+  const send = async (page: Page, tree: unknown) => {
+    await page.goto('/preview');
+    await page.evaluate(
+      (message) => {
+        const received: unknown[] = [];
+        (window as unknown as { received: unknown[] }).received = received;
+        window.addEventListener('message', (event) => received.push(event.data));
+        window.postMessage(message, window.location.origin);
+      },
+      { type: 'transpose:preview-tree', tree, selectable: true, selected: null },
+    );
+    await page.locator('html[data-selecting]').waitFor({ state: 'attached' });
+  };
+  const messages = async (page: Page) =>
+    page.evaluate(() => (window as unknown as { received: { type: string; path?: string }[] }).received);
+
+  test('a mouse cannot open a Select while selecting, and the click selects the Select', async ({ page }) => {
+    await send(page, {
+      component: 'Centered',
+      children: [
+        {
+          component: 'Select',
+          props: { 'aria-label': 'Billing period', placeholder: 'Choose' },
+          children: [{ component: 'SelectOption', props: { value: 'monthly', label: 'Monthly' } }],
+        },
+      ],
+    });
+    await page.getByRole('combobox', { name: 'Billing period' }).click();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(page.getByRole('combobox', { name: 'Billing period' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await expect
+      .poll(async () =>
+        (await messages(page)).filter((message) => message.type === 'transpose:preview-select'),
+      )
+      .toEqual([{ type: 'transpose:preview-select', path: 'children[0]' }]);
+  });
+
+  test('a click in an open Dialog does not close it, and selects nothing', async ({ page }) => {
+    await send(page, {
+      component: 'Centered',
+      children: [
+        { component: 'Dialog', props: { title: 'Hello', defaultOpen: true }, children: ['Body text'] },
+      ],
+    });
+    await expect(page.getByRole('dialog', { name: 'Hello' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.getByText('Hello').click();
+    await expect(page.getByRole('dialog', { name: 'Hello' })).toBeVisible();
+    await page.evaluate(
+      async () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    expect((await messages(page)).filter((message) => message.type === 'transpose:preview-select')).toEqual(
+      [],
+    );
+  });
+});
