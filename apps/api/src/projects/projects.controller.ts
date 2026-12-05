@@ -181,7 +181,10 @@ export class ProjectsController {
     if (!result.ok) {
       throw new BadRequestException({
         message: 'The tree does not match the design system.',
-        issues: result.errors.map((error) => `${error.path}: ${error.message}`),
+        issues: [
+          ...result.errors.slice(0, 30).map((error) => `${error.path}: ${error.message}`),
+          ...(result.errors.length > 30 ? [`and ${String(result.errors.length - 30)} more problems.`] : []),
+        ],
       });
     }
     await this.projects.saveComponentTree(screenId, body.tree);

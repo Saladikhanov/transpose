@@ -10,7 +10,15 @@ export class ZodBodyPipe<T> implements PipeTransform<unknown, T> {
   }
 
   transform(value: unknown): T {
-    const result = this.schema.safeParse(value);
+    let result: ReturnType<z.ZodType<T>['safeParse']>;
+    try {
+      result = this.schema.safeParse(value);
+    } catch {
+      throw new BadRequestException({
+        message: 'The request body is not valid.',
+        issues: ['body: It is nested too deep.'],
+      });
+    }
     if (result.success) return result.data;
     throw new BadRequestException({
       message: 'The request body is not valid.',

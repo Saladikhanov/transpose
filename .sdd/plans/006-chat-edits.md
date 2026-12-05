@@ -73,6 +73,12 @@ New events: `step.started` accepts `edit`; `patch.proposed` has the screen id, t
 - New: **`undo-in-the-browser`**: the browser keeps the undo stack in memory, and the server saves the current tree. Alternatives rejected: a version table in the database (more work for a feature that needs no sharing yet) and `localStorage` (nothing to attach it to after a reload, see above).
 - New: **`preview-selection-with-wrapper-nodes`**: in `selectable` mode the renderer wraps each node in a `display: contents` span with its path. Alternative rejected: a DS prop or a `data-` attribute on each component (layout components pass no attributes on, and a model could write one).
 
+## Known limits (from the review of PR B)
+
+- A tree that Map ended with `fallback` has problems, and the server refuses to save an invalid tree. So after an edit, Undo back to that first tree gets a 400 from the save endpoint. PR D must show this in the page: the earlier tree is shown, but it is not saved, and the card says why.
+- There is no sign-in and no rate limit. A screen id is the only gate, as for the other endpoints. Edit is the most expensive endpoint, so a limit comes with the deploy in week 6.
+- The summary comes from the model and can describe the patch wrongly. The diff card in PR D shows the lines of `describePatch`, and the summary only as a title.
+
 ## Not in this plan
 
 - Free instructions for the whole screen, and chat history (F8, increment 2): a later plan, after the evals.
