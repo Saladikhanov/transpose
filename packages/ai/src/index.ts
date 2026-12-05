@@ -4,12 +4,15 @@ export { costOf, PRICES_CHECKED_ON } from './prices.ts';
 export { loadPrompt, parsePrompt, renderPrompt, type Prompt } from './prompts.ts';
 export {
   ProviderHttpError,
+  defineTool,
   statusCodeOf,
   type AiProvider,
   type ImageInput,
   type ProviderName,
   type StructuredRequest,
+  type StreamItem,
   type StructuredStream,
+  type ToolDefinition,
   type Usage,
 } from './provider.ts';
 export { issuesToLines, validateWithRepair, type RepairResult } from './repair.ts';

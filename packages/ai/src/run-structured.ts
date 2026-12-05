@@ -16,7 +16,7 @@ export interface TraceInfo {
 /** Options of {@link runStructured}. */
 export interface RunOptions {
   readonly provider: AiProvider;
-  readonly request: Omit<StructuredRequest, 'signal'>;
+  readonly request: Omit<StructuredRequest, 'signal' | 'step'>;
   readonly trace: TraceInfo;
   readonly sink: TraceSink;
   readonly signal: AbortSignal;
@@ -24,9 +24,10 @@ export interface RunOptions {
   readonly retryDelaysMs?: readonly number[];
 }
 
-/** What a run yields: the object as it grows, a retry notice, and the final result. */
+/** What a run yields: the answer as it grows, a tool call, a retry notice, and the final result. */
 export type RunEvent =
   | { readonly type: 'partial'; readonly value: unknown }
+  | { readonly type: 'tool-call'; readonly name: string; readonly input: unknown }
   | {
       readonly type: 'retry';
       readonly attempt: number;
@@ -67,7 +68,7 @@ function messageOf(error: unknown): string {
 
 /**
  * Runs one structured model call with a timeout, cancellation and retries, and writes one trace row.
- * A retry happens only on 429 or 503 and only before the first partial, so the person never sees output twice.
+ * A retry happens only on 429 or 503 and only before the first partial or tool call, so the person never sees output twice.
  * Stopping the iteration (for example when the client disconnects) cancels the model call.
  * The trace row is written before the `result` event, so a caller can mark a fallback on `callId` at once.
  */
@@ -83,6 +84,7 @@ export async function* runStructured(options: RunOptions): AsyncGenerator<RunEve
 
   let firstTokenMs: number | null = null;
   let retries = 0;
+  let toolCalls = 0;
   let usage: Usage = { inputTokens: null, outputTokens: null };
   let status: CallStatus = 'cancelled';
   let errorMessage: string | null = null;
@@ -107,6 +109,7 @@ export async function* runStructured(options: RunOptions): AsyncGenerator<RunEve
         errorMessage,
         repairs: trace.repairs ?? 0,
         retries,
+        toolCalls,
         fallback: false,
       });
     } catch (error) {
@@ -118,11 +121,16 @@ export async function* runStructured(options: RunOptions): AsyncGenerator<RunEve
     for (let attempt = 0; ; attempt += 1) {
       let gotPartial = false;
       try {
-        const stream = provider.streamStructured({ ...request, signal });
-        for await (const value of stream.partials) {
+        const stream = provider.streamStructured({ ...request, step: trace.step, signal });
+        for await (const item of stream.items) {
           gotPartial = true;
-          firstTokenMs ??= elapsed();
-          yield { type: 'partial', value };
+          if (item.type === 'tool-call') {
+            toolCalls += 1;
+            yield item;
+          } else {
+            firstTokenMs ??= elapsed();
+            yield item;
+          }
         }
         const result = await stream.result;
         usage = result.usage;
