@@ -12,7 +12,7 @@ The first increment of chat edits is: select one element, write one instruction,
 
 Every path of a patch must be the path of the selected element, or inside it. One exception: an `add` may put a new element in the same list as the selected element, next to it. Without this exception, "add a phone field under this one" would be impossible, because the new field belongs to the list of the parent. An `add` with a deeper or a higher path, a `replace` or a `remove` of a sibling, and any path elsewhere are refused. For the root element, every path is allowed.
 
-`patchScopeErrors` checks this, before the patch is applied. A refused patch goes back to the model as lines with the operation, at most 2 times (rule ai-layer 3).
+`patchScopeErrors` checks this, before the patch is applied. Operations run in order, so the check follows the selected element: an `add` before it moves it one place on, and a `remove` of it leaves nothing selected (then only an `add` in the list is allowed). A check of paths as text only would let `[remove /a/1, replace /a/1]` change the next sibling. A refused patch goes back to the model as lines with the operation, at most 2 times (rule ai-layer 3).
 
 ## Alternatives considered
 

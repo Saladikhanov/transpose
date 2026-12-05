@@ -1,32 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { outlineOf } from './outline.ts';
-import { describePatch } from './patch-describe.ts';
-import { applyPatch, parsePointer, patchSchema, patchScopeErrors, valueAtPointer } from './patch.ts';
+import { BUTTON, FIELD, tree } from './patch-fixtures.ts';
+import {
+  applyPatch,
+  parsePatch,
+  parsePointer,
+  patchSchema,
+  patchScopeErrors,
+  valueAtPointer,
+} from './patch.ts';
 import { loadManifest } from './test-manifest.ts';
 import { validateTree } from './validate.ts';
 
 const manifest = loadManifest();
-
-const tree = {
-  component: 'Centered',
-  children: [
-    {
-      component: 'Stack',
-      props: { gap: '6' },
-      children: [
-        { component: 'Heading', props: { level: 1 }, children: ['Sign in'] },
-        {
-          component: 'FormField',
-          props: { label: 'Email' },
-          children: [{ component: 'Input', props: { type: 'email' } }],
-        },
-        { component: 'Button', props: { variant: 'primary' }, children: ['Continue'] },
-      ],
-    },
-  ],
-};
-const BUTTON = '/children/0/children/2';
-const FIELD = '/children/0/children/1';
 
 const apply = (patch: unknown, input: unknown = tree) => applyPatch(input, patchSchema.parse(patch));
 
@@ -166,6 +151,93 @@ describe('applyPatch', () => {
   });
 });
 
+describe('patchScopeErrors, with operations that move the selected element', () => {
+  const patch = (...operations: object[]) => patchSchema.parse(operations);
+  const node = { component: 'Text', children: ['x'] };
+
+  it('refuses a change to the selected path after the selected element was removed', () => {
+    const errors = patchScopeErrors(
+      patch({ op: 'remove', path: FIELD }, { op: 'replace', path: FIELD, value: node }),
+      FIELD,
+    );
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('Operation 2');
+    expect(errors[0]).toContain('The selected element was removed.');
+  });
+
+  it('allows an add in the list after the selected element was removed', () => {
+    expect(
+      patchScopeErrors(patch({ op: 'remove', path: FIELD }, { op: 'add', path: FIELD, value: node }), FIELD),
+    ).toEqual([]);
+  });
+
+  it('refuses a remove of the old index after an add above the selected element moved it', () => {
+    const errors = patchScopeErrors(
+      patch({ op: 'add', path: '/children/0/children/0', value: node }, { op: 'remove', path: FIELD }),
+      FIELD,
+    );
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('now at /children/0/children/2');
+  });
+
+  it('allows the new index after an add above the selected element, and after an add at its own index', () => {
+    expect(
+      patchScopeErrors(
+        patch(
+          { op: 'add', path: FIELD, value: node },
+          { op: 'replace', path: '/children/0/children/2/props/label', value: 'x' },
+        ),
+        FIELD,
+      ),
+    ).toEqual([]);
+    expect(
+      patchScopeErrors(
+        patch(
+          { op: 'add', path: '/children/0/children/0', value: node },
+          { op: 'replace', path: '/children/0/children/2/props/label', value: 'x' },
+        ),
+        FIELD,
+      ),
+    ).toEqual([]);
+  });
+
+  it('does not move the selected element for an add after it or at the end', () => {
+    expect(
+      patchScopeErrors(
+        patch(
+          { op: 'add', path: '/children/0/children/-', value: node },
+          { op: 'add', path: '/children/0/children/2', value: node },
+          { op: 'replace', path: `${FIELD}/props/label`, value: 'x' },
+        ),
+        FIELD,
+      ),
+    ).toEqual([]);
+  });
+
+  it('does not mix /children/1 with /children/10, and refuses a leading zero', () => {
+    expect(
+      patchScopeErrors(patch({ op: 'replace', path: '/children/10/props/x', value: 1 }), '/children/1'),
+    ).toHaveLength(1);
+    expect(
+      patchScopeErrors(patch({ op: 'add', path: '/children/01', value: node }), '/children/1'),
+    ).toHaveLength(1);
+  });
+
+  it('allows a sibling add in a slot, and refuses a remove with - at the end', () => {
+    const slot = '/slots/actions/0';
+    expect(patchScopeErrors(patch({ op: 'add', path: '/slots/actions/-', value: node }), slot)).toEqual([]);
+    expect(patchScopeErrors(patch({ op: 'remove', path: '/slots/actions/-' }), slot)).toHaveLength(1);
+    expect(
+      patchScopeErrors(patch({ op: 'replace', path: '/slots/actions/-', value: node }), slot),
+    ).toHaveLength(1);
+  });
+
+  it('refuses a selected path that is not an element of a list', () => {
+    expect(patchScopeErrors(patch({ op: 'remove', path: '/a/b' }), '/a/props')).toHaveLength(1);
+    expect(patchScopeErrors(patch({ op: 'remove', path: '/a/b' }), 'a/0')).toHaveLength(1);
+  });
+});
+
 describe('patchScopeErrors', () => {
   const patch = (...operations: object[]) => patchSchema.parse(operations);
 
@@ -207,75 +279,53 @@ describe('patchScopeErrors', () => {
   });
 });
 
-describe('describePatch', () => {
-  const lines = (patch: unknown, input: unknown = tree) => describePatch(input, patchSchema.parse(patch));
-
-  it('describes a replace as before and after', () => {
-    expect(lines([{ op: 'replace', path: `${BUTTON}/props/variant`, value: 'secondary' }])).toEqual([
-      {
-        operation: 'replace',
-        path: `${BUTTON}/props/variant`,
-        before: '"primary"',
-        after: '"secondary"',
-        text: 'Change Stack › Button › props.variant: "primary" → "secondary"',
-      },
-    ]);
+describe('applyPatch, more cases', () => {
+  it('overwrites a key with add, and refuses - and a missing index for replace and remove', () => {
+    const result = apply([{ op: 'add', path: `${BUTTON}/props/variant`, value: 'ghost' }]);
+    expect(valueAtPointer(result.ok ? result.tree : undefined, `${BUTTON}/props/variant`)).toBe('ghost');
+    expect(apply([{ op: 'replace', path: '/children/0/children/-', value: 1 }]).ok).toBe(false);
+    expect(apply([{ op: 'remove', path: '/children/0/children/-' }]).ok).toBe(false);
   });
 
-  it('describes an add of a node, a prop, and a remove of a node and a prop', () => {
-    const result = lines([
-      { op: 'add', path: `${BUTTON}/props/disabled`, value: true },
-      { op: 'add', path: '/children/0/children/2', value: { component: 'Input', props: { type: 'tel' } } },
-      { op: 'remove', path: '/children/0/children/0' },
-    ]);
-    expect(result?.map((line) => line.text)).toEqual([
-      'Set Stack › Button › props.disabled: true',
-      'Add Input to Centered › Stack',
-      'Remove Heading "Sign in" from Centered › Stack',
-    ]);
+  it('refuses __proto__ as the last key, and leaves every prototype as it was', () => {
+    const result = apply([{ op: 'add', path: `${BUTTON}/props/__proto__`, value: { polluted: true } }]);
+    expect(result.ok).toBe(false);
+    expect(result.ok ? '' : result.error).toContain('not allowed');
+    expect(Object.getPrototypeOf(valueAtPointer(tree, `${BUTTON}/props`))).toBe(Object.prototype);
+    expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
   });
 
-  it('shows a text change', () => {
-    expect(lines([{ op: 'replace', path: `${BUTTON}/children/0`, value: 'Next' }])?.[0]?.text).toBe(
-      'Change Stack › Button: "Continue" → "Next"',
+  it('works with an empty-string key and with a number-like key on an object', () => {
+    const input = { a: { '': 1, '0': 2 } };
+    const result = applyPatch(
+      input,
+      patchSchema.parse([
+        { op: 'replace', path: '/a/', value: 3 },
+        { op: 'replace', path: '/a/0', value: 4 },
+      ]),
     );
-  });
-
-  it('returns nothing for a patch that cannot be applied', () => {
-    expect(lines([{ op: 'remove', path: '/children/9' }])).toBeUndefined();
+    expect(result.ok ? result.tree : undefined).toEqual({ a: { '': 3, '0': 4 } });
   });
 });
 
-describe('outlineOf', () => {
-  it('lists every component node with its path, depth and name text', () => {
-    expect(outlineOf(tree).map((item) => [item.path, item.depth, item.component, item.text])).toEqual([
-      ['', 0, 'Centered', undefined],
-      ['/children/0', 1, 'Stack', undefined],
-      ['/children/0/children/0', 2, 'Heading', 'Sign in'],
-      ['/children/0/children/1', 2, 'FormField', 'Email'],
-      ['/children/0/children/1/children/0', 3, 'Input', undefined],
-      ['/children/0/children/2', 2, 'Button', 'Continue'],
-    ]);
+describe('parsePatch', () => {
+  it('returns the patch for a valid value', () => {
+    const result = parsePatch([{ op: 'remove', path: '/a' }]);
+    expect(result).toEqual({ ok: true, patch: [{ op: 'remove', path: '/a' }] });
   });
 
-  it('includes nodes in slots, with escaped names, and skips texts and bad values', () => {
-    const outline = outlineOf({
-      component: 'Panel',
-      props: { title: 'Billing' },
-      slots: { 'a/b': [{ component: 'Button', children: ['Save'] }, 'text'] },
-      children: ['hello', 5, null],
-    });
-    expect(outline.map((item) => [item.path, item.text])).toEqual([
-      ['', 'hello'],
-      ['/slots/a~1b/0', 'Save'],
-    ]);
-    expect(outlineOf('text')).toEqual([]);
-    expect(outlineOf(undefined)).toEqual([]);
+  it('returns an error with the place of each problem', () => {
+    const result = parsePatch([{ op: 'move', path: '/a' }]);
+    expect(result.ok).toBe(false);
+    expect(result.ok ? '' : result.error).toContain('0');
   });
 
-  it('gives paths that valueAtPointer reads back as the same nodes', () => {
-    for (const item of outlineOf(tree)) {
-      expect((valueAtPointer(tree, item.path) as { component: string }).component).toBe(item.component);
-    }
+  it('does not throw for a value that is too long, or nested too deep', () => {
+    const long = parsePatch([{ op: 'add', path: '/a', value: 'x'.repeat(30_000) }]);
+    expect(long.ok ? '' : long.error).toContain('longer than 20000');
+    let deep: unknown = 'x';
+    for (let level = 0; level < 20_000; level += 1) deep = [deep];
+    const nested = parsePatch([{ op: 'add', path: '/a', value: deep }]);
+    expect(nested.ok).toBe(false);
   });
 });

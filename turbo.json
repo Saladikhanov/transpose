@@ -14,9 +14,6 @@
     "lint": {
       "dependsOn": ["^build"]
     },
-    "@transpose/web#lint": {
-      "dependsOn": ["^build", "build"]
-    },
     "typecheck": {
       "dependsOn": ["^build", "build"]
     },

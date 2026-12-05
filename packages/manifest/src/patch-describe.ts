@@ -67,18 +67,24 @@ export function describePatch(tree: unknown, patch: Patch): PatchLine[] | undefi
     const tokens = parsePointer(operation.path);
     const applied = applyPatch(current, [operation]);
     if (tokens === undefined || !applied.ok) return undefined;
-    const before = operation.op === 'add' ? undefined : summarize(valueAtPointer(current, operation.path));
+    const key = tokens.at(-1);
+    const parentValue = valueAtPointer(current, operation.path.slice(0, operation.path.lastIndexOf('/')));
+    const inList = Array.isArray(parentValue);
+    const existing = valueAtPointer(current, operation.path);
+    const overwrite = operation.op === 'add' && !inList && existing !== undefined;
+    const before = operation.op !== 'add' || overwrite ? summarize(existing) : undefined;
     const after = operation.op === 'remove' ? undefined : summarize(operation.value);
     const place = labelOf(current, tokens);
     const parent = labelOf(current, tokens.slice(0, -1));
-    const inList = Array.isArray(
-      valueAtPointer(current, operation.path.slice(0, operation.path.lastIndexOf('/'))),
-    );
+    const spot =
+      !Array.isArray(parentValue) || key === undefined || key === '-' || Number(key) >= parentValue.length
+        ? 'at the end'
+        : `at position ${String(Number(key) + 1)}`;
     let text: string;
-    if (operation.op === 'replace') text = `Change ${place}: ${before ?? ''} → ${after ?? ''}`;
-    else if (operation.op === 'add')
-      text = inList ? `Add ${after ?? ''} to ${parent}` : `Set ${place}: ${after ?? ''}`;
-    else text = inList ? `Remove ${before ?? ''} from ${parent}` : `Remove ${place} (${before ?? ''})`;
+    if (operation.op === 'replace' || overwrite) text = `Change ${place}: ${before ?? ''} → ${after ?? ''}`;
+    else if (operation.op === 'add') {
+      text = inList ? `Add ${after ?? ''} to ${parent}, ${spot}` : `Set ${place}: ${after ?? ''}`;
+    } else text = inList ? `Remove ${before ?? ''} from ${parent}` : `Remove ${place} (${before ?? ''})`;
     lines.push({ operation: operation.op, path: operation.path, before, after, text });
     current = applied.tree;
   }

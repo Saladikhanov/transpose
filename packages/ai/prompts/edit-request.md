@@ -9,7 +9,7 @@ The whole screen:
 
 {{tree}}
 
-The path of the selected element: {{path}}
+The path of the selected element: {{path}} (an empty path means the whole screen)
 
 The selected element:
 

@@ -110,25 +110,72 @@ export function applyPatch(tree: unknown, patch: Patch): PatchResult {
 
 /**
  * Checks that a patch stays inside the element that the person selected (decision `edit-patches-stay-in-the-selected-node`).
- * Every path must be the selected element or inside it. One exception: an `add` may put a new element next to the
- * selected one, in the same list, so "add a phone field under this one" works. Returns one line for each problem.
+ * A path must be the selected element or inside it. One exception: an `add` may put a new element in the list of the
+ * selected element, next to it, so "add a phone field under this one" works.
+ * Operations run in order, so the check follows the selected element: an `add` before it moves it one place on, and a
+ * `remove` of it leaves nothing selected (then only an `add` in the list is allowed). Returns one line for each problem.
  */
 export function patchScopeErrors(patch: Patch, selected: string): string[] {
-  const list = selected === '' ? undefined : selected.slice(0, selected.lastIndexOf('/'));
+  const tokens = parsePointer(selected);
+  if (selected === '') return [];
+  if (tokens === undefined || !INDEX.test(tokens.at(-1) ?? '')) {
+    return [`The selected path (${selected}) is not an element of a list.`];
+  }
+  const list = selected.slice(0, selected.lastIndexOf('/'));
+  let position: number | undefined = Number(tokens.at(-1));
   const errors: string[] = [];
   for (const [index, operation] of patch.entries()) {
-    const inside =
-      selected === '' || operation.path === selected || operation.path.startsWith(`${selected}/`);
-    const sibling =
-      operation.op === 'add' &&
-      list !== undefined &&
-      operation.path.startsWith(`${list}/`) &&
-      /^(\d+|-)$/.test(operation.path.slice(list.length + 1));
-    if (!inside && !sibling) {
+    const current = position === undefined ? undefined : `${list}/${String(position)}`;
+    const key = operation.path.startsWith(`${list}/`) ? operation.path.slice(list.length + 1) : undefined;
+    const inList = key !== undefined && (INDEX.test(key) || (operation.op === 'add' && key === '-'));
+    let allowed = false;
+    if (operation.op === 'add' && inList) {
+      allowed = true;
+      if (position !== undefined && key !== '-' && Number(key) <= position) position += 1;
+    } else if (
+      current !== undefined &&
+      (operation.path === current || operation.path.startsWith(`${current}/`))
+    ) {
+      allowed = true;
+      if (operation.op === 'remove' && operation.path === current) position = undefined;
+    }
+    if (!allowed) {
+      const where =
+        current === undefined
+          ? 'The selected element was removed.'
+          : `The selected element is now at ${current}.`;
       errors.push(
-        `Operation ${String(index + 1)} (${operation.op} ${operation.path}): This path is outside the selected element (${selected}). Change only the selected element, or add a new element next to it.`,
+        `Operation ${String(index + 1)} (${operation.op} ${operation.path}): This path is outside the selected element. ${where} Change only the selected element, or add a new element next to it.`,
       );
     }
   }
   return errors;
+}
+
+/** The most characters that a patch can have as JSON text. A patch for one element is small. */
+export const MAX_PATCH_CHARACTERS = 20_000;
+
+/** The result of {@link parsePatch}. */
+export type ParsedPatch =
+  { readonly ok: true; readonly patch: Patch } | { readonly ok: false; readonly error: string };
+
+/**
+ * Checks a value from a model against `patchSchema`. It never throws: a value that is too long, or nested so deep that
+ * the check cannot read it, gives an error message for the repair prompt.
+ */
+export function parsePatch(input: unknown): ParsedPatch {
+  try {
+    if (JSON.stringify(input).length > MAX_PATCH_CHARACTERS) {
+      return {
+        ok: false,
+        error: `The patch is longer than ${String(MAX_PATCH_CHARACTERS)} characters. Make it smaller.`,
+      };
+    }
+    const result = patchSchema.safeParse(input);
+    if (result.success) return { ok: true, patch: result.data };
+    const issues = result.error.issues.map((issue) => `${issue.path.join('/') || 'patch'}: ${issue.message}`);
+    return { ok: false, error: issues.slice(0, 10).join('\n') };
+  } catch {
+    return { ok: false, error: 'The patch is nested too deep to read. Make it simpler.' };
+  }
 }

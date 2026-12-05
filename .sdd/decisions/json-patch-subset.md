@@ -10,7 +10,7 @@ A chat edit changes a component tree. The spec says the model returns a JSON Pat
 
 ## Decision
 
-A patch is a list of operations in the style of JSON Patch (RFC 6902), on the component tree. Only `add`, `remove` and `replace` are allowed. A path is a JSON Pointer (`/children/2/props/variant`), with `~0` and `~1` escapes. `add` into a list takes an index or `-` for the end. A patch has 1 to 20 operations.
+A patch is a list of operations in the style of JSON Patch (RFC 6902), on the component tree. Only `add`, `remove` and `replace` are allowed. A path is a JSON Pointer (`/children/2/props/variant`), with `~0` and `~1` escapes. `add` into a list takes an index or `-` for the end. A patch has 1 to 20 operations and at most 20 000 characters as JSON. `parsePatch` checks a value from a model and never throws, also for a value nested too deep to read.
 
 `applyPatch` (`packages/manifest/src/patch.ts`, about 80 lines) works on a copy and never changes its input. It stops at the first operation that fails and says which one. It refuses the keys `__proto__`, `constructor` and `prototype`. It does not check the new tree: the caller runs `validateTree`.
 
