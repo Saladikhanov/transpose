@@ -55,7 +55,15 @@ describe('SSE', () => {
     { id: 5, type: 'tool.called', name: 'getComponentDocs', input: 'Panel' },
     { id: 6, type: 'map.partial', screenId, tree: { component: 'Panel', props: { title: 'Sign in' } } },
     { id: 7, type: 'map.done', screenId, tree: { component: 'Panel', children: ['Hi'] }, fallback: false },
-    { id: 8, type: 'done' },
+    { id: 8, type: 'step.started', step: 'edit' },
+    {
+      id: 9,
+      type: 'patch.proposed',
+      screenId,
+      summary: 'Make the button secondary.',
+      patch: [{ op: 'replace', path: '/children/0/props/variant', value: 'secondary' }],
+    },
+    { id: 10, type: 'done' },
   ];
 
   it('reads back every event it writes', () => {
@@ -80,15 +88,17 @@ describe('SSE', () => {
     expect(parsed?.ok).toBe(false);
   });
 
-  it('rejects a Map event with no tree, an unknown tool, an unknown step and a long tool input', () => {
+  it('rejects a Map event with no tree, an unknown tool, an unknown step, a long tool input, an empty patch and a long summary', () => {
     const messages = [
       `data: {"id":0,"type":"map.done","screenId":"${screenId}","fallback":false}\n\n`,
       `data: {"id":1,"type":"tool.called","name":"deleteEverything","input":"x"}\n\n`,
       'data: {"id":2,"type":"step.started","step":"export"}\n\n',
       `data: ${JSON.stringify({ id: 3, type: 'tool.called', name: 'searchComponents', input: 'x'.repeat(201) })}\n\n`,
+      `data: ${JSON.stringify({ id: 4, type: 'patch.proposed', screenId, summary: 'x', patch: [] })}\n\n`,
+      `data: ${JSON.stringify({ id: 5, type: 'patch.proposed', screenId, summary: 'x'.repeat(301), patch: [{ op: 'remove', path: '/a' }] })}\n\n`,
     ];
     const parsed = messages.flatMap((message) => new SseParser().push(message));
-    expect(parsed.map((item) => item.ok)).toEqual([false, false, false, false]);
+    expect(parsed.map((item) => item.ok)).toEqual([false, false, false, false, false, false]);
   });
 
   it('skips comments and retry lines', () => {

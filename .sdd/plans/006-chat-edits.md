@@ -12,7 +12,7 @@ When this work is done:
 2. The model answers with a **patch**: a short list of changes to the component tree, and a one-line summary. The page shows a **diff card**: each change as "before → after" in plain words. Nothing changes in the screen yet.
 3. **Apply** changes the screen: the preview updates, and the new tree is saved. **Discard** closes the card and changes nothing. This is rule ai-layer 5.
 4. Every applied change can be undone, one step at a time, with **Undo**.
-5. A patch changes only the selected element and what is inside it. A patch that touches anything else is refused.
+5. A patch changes only the selected element and what is inside it, or adds a new element next to it (so "add a phone field under this one" works). A patch that touches anything else is refused.
 6. If the model answers with a patch that is not valid after 2 repairs, the page shows an error with **Try again**. The screen does not change (there is no half-patch to show, so `fallback` stays false).
 7. Every edit call writes one `ai_calls` row with `step = 'edit'`. Tests and CI use the `fake` provider and need no key.
 
@@ -20,12 +20,12 @@ When this work is done:
 
 Four PRs. Each one can be deployed alone.
 
-| PR                 | Content                                                                                                                                                                                                                                                                             |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A · Patch core     | `packages/manifest`: `patchSchema`, `applyPatch`, `describePatch`, `outlineOf` (pure functions, no dependency). `packages/events`: step `edit`, event `patch.proposed`. `packages/ai`: prompts `edit`, `edit-request`, `edit-repair`. Glossary, decisions                           |
-| B · Edit endpoints | `POST /projects/:id/screens/:id/edit` → SSE: loads the saved tree, calls the model (with the Map tools), checks the patch, repairs up to 2 times, sends `patch.proposed`. `PUT /projects/:id/screens/:id/component-tree`: saves a tree after the server checks it. Fake edit script |
-| C · Selection      | `packages/renderer`: `selectable` mode that marks each node. `apps/web`: the frame reports a click, draws an outline around the selected node, and the outline list is the keyboard way to select. End-to-end tests                                                                 |
-| D · Edit panel     | Instruction form, diff card with **Apply** and **Discard**, **Undo**, end-to-end tests with axe in light and dark mode                                                                                                                                                              |
+| PR                                                                | Content                                                                                                                                                                                                                                                                             |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A · Patch core (done 2026-12-05, PR `feat/chat-edit-foundations`) | `packages/manifest`: `patchSchema`, `applyPatch`, `describePatch`, `outlineOf` (pure functions, no dependency). `packages/events`: step `edit`, event `patch.proposed`. `packages/ai`: prompts `edit`, `edit-request`, `edit-repair`. Glossary, decisions                           |
+| B · Edit endpoints                                                | `POST /projects/:id/screens/:id/edit` → SSE: loads the saved tree, calls the model (with the Map tools), checks the patch, repairs up to 2 times, sends `patch.proposed`. `PUT /projects/:id/screens/:id/component-tree`: saves a tree after the server checks it. Fake edit script |
+| C · Selection                                                     | `packages/renderer`: `selectable` mode that marks each node. `apps/web`: the frame reports a click, draws an outline around the selected node, and the outline list is the keyboard way to select. End-to-end tests                                                                 |
+| D · Edit panel                                                    | Instruction form, diff card with **Apply** and **Discard**, **Undo**, end-to-end tests with axe in light and dark mode                                                                                                                                                              |
 
 **The patch format.** A patch is a list of operations in the style of JSON Patch (RFC 6902), on the component tree. Only `add`, `remove` and `replace` are allowed. There is no `move`, `copy` or `test`, so a patch cannot reach outside its target by copying. A path is a JSON Pointer: `/children/2/props/variant`. Our own small code applies the patch (about 80 lines with tests), because a library has features that we forbid and the format is part of the product (decision `json-patch-subset`). `applyPatch` works on a copy and never changes its input. After a patch, `validateTree` must accept the new tree.
 
@@ -36,7 +36,7 @@ Four PRs. Each one can be deployed alone.
 
 **What the model gets.** The whole component tree, the path of the selected node, that node alone, and the instruction. It has the same two tools as Map (`searchComponents`, `getComponentDocs`) so it can check props before it writes them. It answers with JSON text: `{ "summary": "…", "patch": [ … ] }`. It uses the same path as Map: we parse and validate (decision `map-validates-after-the-model`).
 
-**The checks.** In this order: the answer is JSON; it matches `patchSchema`; every path starts with the path of the selected node; `applyPatch` works; `validateTree` accepts the result. A failure goes back to the model as lines with a reason, at most 2 times (rule ai-layer 3). The instruction may contain text that the person wants on the screen. Text that is not in the instruction and not in the tree is invented content (rule ai-layer 10), and the prompt forbids it.
+**The checks.** In this order: the answer is JSON; it matches `patchSchema`; every path is the selected node or inside it, or an `add` next to it in the same list; `applyPatch` works; `validateTree` accepts the result. A failure goes back to the model as lines with a reason, at most 2 times (rule ai-layer 3). The instruction may contain text that the person wants on the screen. Text that is not in the instruction and not in the tree is invented content (rule ai-layer 10), and the prompt forbids it.
 
 **Apply and Undo.** The browser keeps a stack of trees in memory. Apply puts the new tree on the stack and sends it to `PUT …/component-tree`. The server checks it with `validateTree` and saves it. Undo takes the last tree off the stack and saves the one before.
 
@@ -69,7 +69,7 @@ New events: `step.started` accepts `edit`; `patch.proposed` has the screen id, t
 ## Decisions
 
 - New: **`json-patch-subset`**: patches use RFC 6902 paths with `add`, `remove` and `replace` only, applied by our own code. Alternative rejected: a library (`fast-json-patch`): more features than we allow, and one more dependency.
-- New: **`edit-patches-stay-in-the-selected-node`**: every path of a patch must start with the path of the selected node. Alternative rejected: let the model change any part of the screen (that is increment 2 of F8, with its own risks).
+- New: **`edit-patches-stay-in-the-selected-node`**: every path of a patch must be the selected node or inside it, or an `add` that puts a new element next to it. Alternative rejected: let the model change any part of the screen (that is increment 2 of F8, with its own risks).
 - New: **`undo-in-the-browser`**: the browser keeps the undo stack in memory, and the server saves the current tree. Alternatives rejected: a version table in the database (more work for a feature that needs no sharing yet) and `localStorage` (nothing to attach it to after a reload, see above).
 - New: **`preview-selection-with-wrapper-nodes`**: in `selectable` mode the renderer wraps each node in a `display: contents` span with its path. Alternative rejected: a DS prop or a `data-` attribute on each component (layout components pass no attributes on, and a model could write one).
 

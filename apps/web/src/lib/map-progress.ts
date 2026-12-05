@@ -47,6 +47,7 @@ export function applyMapEvent(progress: MapProgress, event: StreamEvent): MapPro
     case 'element.found':
     case 'screen.done':
     case 'usage':
+    case 'patch.proposed':
       return progress;
   }
 }
