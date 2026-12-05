@@ -53,6 +53,25 @@ The prompt says: call `getComponentDocs` before you use a component; use only co
 
 New events: `step.started` accepts `map`; `tool.called` has the tool name and a short input text; `map.partial` and `map.done` carry the screen id and the tree; `map.done` also has `fallback`. The spec event list is updated in PR A. The glossary gets: Map, Build, Fallback, Preview, Tool.
 
+### UI plan for PR D (frontend-design, 2026-12-05)
+
+The panel uses Acme DS only. One memorable thing: the result grows in a frame beside the original screenshot, so the person compares the two as the model works. Everything around it is quiet.
+
+```
+┌ screenshot ┐  ┌ Screen in Acme DS ───────────────────────┐
+│            │  │ Looking up FormField…            [Cancel] │
+│            │  │ Preview   Phone  Tablet  Desktop         │
+│            │  │ ┌ frame, real width, scaled to fit ────┐ │
+└────────────┘  │ └──────────────────────────────────────┘ │
+                └──────────────────────────────────────────┘
+```
+
+- **Copy:** one status line, plain verbs: "Looking up Panel…", "Building the screen…", "Checking the answer again.", "Done. This is your screen in Acme DS." Actions keep their names: **Build screen**, **Cancel**, **Try again**, **Build again**.
+- **Failure:** "Stopped. Nothing was saved." or the server message, with **Try again** and no preview. A build with placeholders shows a red badge with their number and the line "Some parts do not match the design system. They show as placeholders."
+- **One primary button:** **Build screen**. The width buttons use `secondary` (active) and `ghost`.
+- **Alignment:** left aligned; the frame is centered in its column.
+- **Review against the brief:** the first draft had a before-and-after slider. Removed: two columns already compare both, and a slider cannot show a real screen width.
+
 ## Proof
 
 - **Unit:** `searchComponents` finds `FormField` for "form field" and `Button` for "submit"; `getComponent` returns props and docs, and an error text for an unknown name; `pruneToComplete` on a stream of growing partials gives only valid trees and never a cut string in a `children` item; the three prompts render; the repair loop stops after 2; `fallback` is marked only when the last tree is invalid; the fake provider runs tool calls and `runStructured` counts them.

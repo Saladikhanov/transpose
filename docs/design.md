@@ -67,9 +67,13 @@ Newest last.
 - 2026-12-01: the web app has no manual light or dark switch. It follows the device setting. The DS has no sun or moon icon yet, and the quality floor asks for a manual choice only as an option.
 - 2026-12-01: Delete is a button inside the edit dialog, so it takes two steps. There is no extra confirmation and no undo yet.
 - 2026-12-01: the page asks the browser to warn before the person leaves while a plan is in progress (`beforeunload`).
-- 2026-12-05: the preview of a generated screen runs in a frame with width buttons (Phone 390 px, Tablet 768 px, Desktop). The frame is the only raw element with `style` in the web app (decision `preview-in-iframe`).
+- 2026-12-05: the preview of a generated screen runs in a frame with width buttons. The frame has a real viewport width (Phone 390 px, Tablet 768 px, Desktop 1280 px) and is scaled down to fit its column. The frame is the only raw element with `style` in the web app (decision `preview-in-iframe`).
 - 2026-12-05: the active width button uses the `secondary` variant and the others `ghost`, so Build screen stays the only `primary` button of the page. The active one also has `aria-pressed`.
 - 2026-12-05: a built screen with problems shows a red badge with their number, and a line that says the parts show as placeholders. The badge code loads only then.
+
+- 2026-12-05: after a stop or an error, the preview is hidden, so an unfinished screen is never shown as a result. The button that ends a step gives its focus to the next one (Cancel, Try again).
+- 2026-12-05: `Avatar` loads only pictures from `data:image/`, `blob:` or a path on this site, like `Image`. Other sources show the initials.
+- 2026-12-05: the badge on a built screen with problems counts placeholders (nodes that show a placeholder), not zod errors.
 
 ## Open items
 

@@ -15,7 +15,7 @@ const ProblemsBadge = dynamic(() => import('./problems-badge.tsx').then((module)
 const WIDTHS: readonly { readonly id: PreviewWidth; readonly label: string }[] = [
   { id: 'phone', label: 'Phone' },
   { id: 'tablet', label: 'Tablet' },
-  { id: 'full', label: 'Desktop' },
+  { id: 'desktop', label: 'Desktop' },
 ];
 
 /** Props of {@link BuildPanel}. */
@@ -27,17 +27,26 @@ export interface BuildPanelProps {
   readonly onCancel: () => void;
 }
 
-/** The screen in Acme DS: the Build button, what the model does, and the preview. */
+/**
+ * The screen in Acme DS: the Build button, what the model does, and the preview.
+ * The preview shows while the model builds and after a build that ended. After a stop or an error it is hidden,
+ * so an unfinished screen is never shown as a result. A button that starts or ends a step gives its focus to the next one.
+ */
 export function BuildPanel({ phase, progress, message, onBuild, onCancel }: BuildPanelProps) {
-  const [width, setWidth] = useState<PreviewWidth>('full');
+  const [width, setWidth] = useState<PreviewWidth>('desktop');
   const building = phase === 'building';
+  const showPreview = (building || phase === 'built') && progress.tree !== undefined;
 
   return (
     <Panel title="Screen in Acme DS" headingLevel={2}>
       <Stack gap="4">
         <div aria-live="polite">
           {building && <Text tone="muted">{progress.note ?? 'Starting…'}</Text>}
-          {phase === 'built' && <Text tone="muted">Done. This is your screen in Acme DS.</Text>}
+          {phase === 'built' && (
+            <div tabIndex={-1} autoFocus>
+              <Text tone="muted">Done. This is your screen in Acme DS.</Text>
+            </div>
+          )}
         </div>
 
         {phase === 'idle' && (
@@ -52,7 +61,9 @@ export function BuildPanel({ phase, progress, message, onBuild, onCancel }: Buil
         {building && (
           <Inline gap="3" justify="between">
             <Spinner label="Building" />
-            <Button onClick={onCancel}>Cancel</Button>
+            <Button autoFocus onClick={onCancel}>
+              Cancel
+            </Button>
           </Inline>
         )}
 
@@ -63,7 +74,7 @@ export function BuildPanel({ phase, progress, message, onBuild, onCancel }: Buil
                 {phase === 'stopped' ? 'Stopped. Nothing was saved.' : message}
               </Text>
               <Inline>
-                <Button variant="primary" onClick={onBuild}>
+                <Button variant="primary" autoFocus onClick={onBuild}>
                   Try again
                 </Button>
               </Inline>
@@ -87,7 +98,7 @@ export function BuildPanel({ phase, progress, message, onBuild, onCancel }: Buil
           </div>
         )}
 
-        {progress.tree !== undefined && (
+        {showPreview && (
           <Stack gap="2">
             <Heading level={3} size="heading">
               Preview

@@ -10,7 +10,8 @@ import { UploadView } from './upload-view.tsx';
 export function Workspace() {
   const analysis = useAnalysis();
   const build = useBuild(analysis.ids);
-  const hasWork = analysis.screenshot !== undefined && analysis.phase !== 'approved';
+  const hasWork =
+    analysis.screenshot !== undefined && (analysis.phase !== 'approved' || build.phase === 'building');
 
   useEffect(() => {
     if (!hasWork) return;

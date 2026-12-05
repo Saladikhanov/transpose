@@ -10,7 +10,9 @@ A generated screen can use a page template (`Centered`, `Split`). A template ren
 
 ## Decision
 
-The preview is an `iframe` that loads the route `/preview` of the web app. The page sends each component tree to the frame with `postMessage`. The frame answers `transpose:preview-ready` first. Both sides accept a message only from the same origin and from the other window of the pair. The frame draws the tree with `TreeRenderer` inside the Acme theme, so it follows the light or dark mode of the device. The width buttons (Phone 390 px, Tablet 768 px, Desktop) change the frame width, never wider than its column.
+The preview is an `iframe` that loads the route `/preview` of the web app. The page sends each component tree to the frame with `postMessage`. The frame answers `transpose:preview-ready` first. Both sides accept a message only from the same origin and from the other window of the pair. The frame draws the tree with `TreeRenderer` inside the Acme theme, so it follows the light or dark mode of the device. The width buttons give the frame a real viewport width: Phone 390 px, Tablet 768 px, Desktop 1280 px. The frame is scaled down (CSS `scale`) to fit its column, so a generated screen shows its real layout for each width.
+
+**What a hostile tree can do.** A tree comes from a model, so the preview treats it as untrusted. The renderer draws only DS components. Two of them load a picture: `Image` and `Avatar`. Both accept only `data:image/`, `blob:` and paths on this site (`isOwnSource`). The route `/preview` also has a content security policy: `default-src 'self'`, `img-src 'self' data: blob:`, `connect-src 'self'`, `frame-ancestors 'self'`, `form-action 'none'`. A picture from another address cannot load, and the frame cannot be embedded by another site. The frame has `sandbox="allow-scripts allow-same-origin"`: it blocks top-level navigation, popups, form submits and downloads. It does not isolate scripts, because the same origin is needed for `postMessage`. The policy is the real guard.
 
 The frame is the one raw element with `style` in the web app. The DS has no component for it on purpose: a DS component can appear in a model tree, and a frame in a tree could load any address.
 
@@ -29,6 +31,7 @@ The frame is the one raw element with `style` in the web app. The DS has no comp
 
 **Negative**
 
+- The policy needs `'unsafe-inline'` for scripts and styles, because Next.js adds inline scripts. A nonce is the next step.
 - The page sends the whole tree for each partial update. Trees are small (about 1 KB), so this is fine now.
 - The frame loads the app again (about one more request) and the first tree comes after the ready message.
 

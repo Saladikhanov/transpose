@@ -18,6 +18,14 @@ export function isReadyMessage(data: unknown): boolean {
   return typeof data === 'object' && data !== null && 'type' in data && data.type === PREVIEW_READY;
 }
 
-/** The widths of the frame. `full` fills the column. */
-export const PREVIEW_WIDTHS = { phone: 390, tablet: 768, full: undefined } as const;
+/** The viewport width of the frame for each button, in pixels. The frame is scaled down when the column is narrower. */
+export const PREVIEW_WIDTHS = { phone: 390, tablet: 768, desktop: 1280 } as const;
 export type PreviewWidth = keyof typeof PREVIEW_WIDTHS;
+
+/** The viewport height of the frame, in pixels. */
+export const PREVIEW_HEIGHT = 700;
+
+/** How much to scale a frame of `width` pixels to fit a column of `available` pixels. Never above 1. */
+export function scaleToFit(width: number, available: number): number {
+  return available <= 0 ? 1 : Math.min(1, available / width);
+}

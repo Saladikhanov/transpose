@@ -25,17 +25,21 @@ export function useBuild(ids: ScreenIds | undefined) {
     setMessage(undefined);
     let current = emptyMapProgress;
     setProgress(current);
+    const isCurrent = () => abort.current === controller;
     try {
       for await (const event of readEvents(await startMap(ids, controller.signal))) {
+        if (!isCurrent()) return;
         current = applyMapEvent(current, event);
         setProgress(current);
       }
+      if (!isCurrent()) return;
       if (current.final) setPhase('built');
       else {
         setMessage(current.error ?? 'The model did not send a screen. Try again.');
         setPhase('failed');
       }
     } catch (error) {
+      if (!isCurrent()) return;
       if (isAbort(error)) setPhase('stopped');
       else {
         setMessage(messageOf(error));
@@ -48,6 +52,7 @@ export function useBuild(ids: ScreenIds | undefined) {
 
   const reset = useCallback(() => {
     abort.current?.abort();
+    abort.current = undefined;
     setPhase('idle');
     setProgress(emptyMapProgress);
     setMessage(undefined);

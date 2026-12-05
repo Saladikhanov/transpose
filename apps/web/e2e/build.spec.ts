@@ -31,29 +31,73 @@ test('Build screen shows the lookups, then the screen in the preview frame', asy
   await expect(page.getByText(/problems?$/)).toHaveCount(0);
 });
 
-test('Cancel stops Map, and Try again builds the screen', async ({ page }) => {
+test('the preview grows before the build is done, and the final tree replaces it', async ({ page }) => {
+  await approvePlan(page);
+  await page.getByRole('button', { name: 'Build screen' }).click();
+  await expect(frame(page).getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.getByText(BUILT)).toHaveCount(0);
+  await expect(frame(page).getByRole('button', { name: 'Continue' })).toHaveCount(0);
+  await expect(page.getByText(BUILT)).toBeVisible({ timeout: 20_000 });
+  await expect(frame(page).getByRole('button', { name: 'Continue' })).toBeVisible();
+});
+
+test('Cancel stops Map, hides the unfinished preview, and Try again builds the screen', async ({ page }) => {
   await approvePlan(page);
   await page.getByRole('button', { name: 'Build screen' }).click();
   await expect(page.getByText(/Looking up \w+…/)).toBeVisible({ timeout: 15_000 });
+  await expect(frame(page).getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible({
+    timeout: 15_000,
+  });
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByText('Stopped. Nothing was saved.')).toBeVisible();
+  await expect(page.locator('iframe[title^="Preview"]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused();
 
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText(BUILT)).toBeVisible({ timeout: 20_000 });
   await expect(frame(page).getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
 });
 
-test('the width buttons change the width of the preview frame', async ({ page }) => {
+const viewportWidth = (page: Page) =>
+  page
+    .locator('iframe[title^="Preview"]')
+    .evaluate((element) => (element as HTMLIFrameElement).contentWindow?.innerWidth);
+
+test('the width buttons give the frame a real screen width, scaled to fit the column', async ({ page }) => {
   await buildScreen(page);
-  const box = async () => (await page.locator('iframe[title^="Preview"]').boundingBox())?.width ?? 0;
-  const desktop = await box();
+  const column =
+    (await page.locator('iframe[title^="Preview"]').locator('xpath=../..').boundingBox())?.width ?? 0;
+  const shown = async () =>
+    Math.round((await page.locator('iframe[title^="Preview"]').boundingBox())?.width ?? 0);
   await page.getByRole('button', { name: 'Phone' }).click();
   await expect(page.getByRole('button', { name: 'Phone' })).toHaveAttribute('aria-pressed', 'true');
-  expect(Math.round(await box())).toBe(390);
+  expect(await viewportWidth(page)).toBe(390);
   await page.getByRole('button', { name: 'Tablet' }).click();
-  expect(Math.round(await box())).toBe(Math.min(768, Math.round(desktop)));
+  expect(await viewportWidth(page)).toBe(768);
   await page.getByRole('button', { name: 'Desktop' }).click();
-  expect(Math.round(await box())).toBe(Math.round(desktop));
+  expect(await viewportWidth(page)).toBe(1280);
+  expect(await shown()).toBeLessThanOrEqual(Math.round(column));
+});
+
+test('Start over while building does not leave a stopped state for the next screenshot', async ({ page }) => {
+  await approvePlan(page);
+  await page.getByRole('button', { name: 'Build screen' }).click();
+  await expect(page.getByText(/Looking up \w+…/)).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await chooseScreenshot(page);
+  await page.getByRole('button', { name: 'Approve plan' }).click({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'Build screen' })).toBeVisible();
+  await expect(page.getByText('Stopped. Nothing was saved.')).toHaveCount(0);
+});
+
+test('the preview page has a content security policy that blocks other addresses', async ({ request }) => {
+  const response = await request.get('/preview');
+  const policy = response.headers()['content-security-policy'] ?? '';
+  expect(policy).toContain("img-src 'self' data: blob:");
+  expect(policy).toContain("connect-src 'self'");
+  expect(policy).toContain("frame-ancestors 'self'");
 });
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -73,9 +117,17 @@ test('the preview page alone says what it waits for', async ({ page }) => {
   await expectNoAxeViolations(page);
 });
 
-test('the built screen has no sideways scroll at 320 px', async ({ page }) => {
+test('the built screen has no sideways scroll at 320 px, in the page and in the frame', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await buildScreen(page);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  for (const name of ['Phone', 'Tablet', 'Desktop']) {
+    await page.getByRole('button', { name }).click();
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    const inside = await page.locator('iframe[title^="Preview"]').evaluate((element) => {
+      const root = (element as HTMLIFrameElement).contentDocument?.documentElement;
+      return root === undefined ? 0 : root.scrollWidth - root.clientWidth;
+    });
+    expect(inside).toBeLessThanOrEqual(0);
+  }
 });
