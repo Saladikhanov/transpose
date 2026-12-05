@@ -171,7 +171,7 @@ export class AnalyzeService {
       yield { type: 'done' };
     } catch (error) {
       if (error instanceof AiCallError && error.status === 'cancelled') return;
-      yield { type: 'error', message: errorMessage(error, screen.id, 'screenshot'), retryable: true };
+      yield { type: 'error', message: errorMessage(error, screen.id, 'analyze'), retryable: true };
     }
   }
 }

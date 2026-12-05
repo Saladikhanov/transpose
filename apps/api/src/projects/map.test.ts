@@ -128,6 +128,29 @@ describe('POST /api/projects/:id/screens/:id/map', () => {
     ]);
   });
 
+  it('keeps the last answer that was a tree when the last repair is cut text', async () => {
+    await api.start({
+      ai: fakeAi([
+        wrong('huge'),
+        wrong('enormous'),
+        { kind: 'object', partials: [], object: '{"component":"Bu' },
+      ]),
+    });
+    const ids = await api.upload();
+    await api.approve(ids).expect(200);
+    const events = eventsOf(await api.map(ids).expect(200));
+    expect(events.find((event) => event.type === 'map.done')).toMatchObject({
+      fallback: true,
+      tree: { props: { variant: 'enormous' } },
+    });
+    expect(await savedTree(ids.screenId)).toMatchObject({ props: { variant: 'enormous' } });
+    expect((await api.rowsFor(ids.screenId)).map((row) => [row.repairs, row.fallback])).toEqual([
+      [0, false],
+      [1, true],
+      [2, false],
+    ]);
+  });
+
   it('ends with a retryable error when the answer is not a tree after 2 repairs', async () => {
     await api.start({ ai: fakeAi([{ kind: 'object', partials: [], object: 'not json at all' }]) });
     const ids = await api.upload();
@@ -140,7 +163,7 @@ describe('POST /api/projects/:id/screens/:id/map', () => {
   });
 
   it('sends a retryable timeout error when the model does not answer in time', async () => {
-    await api.start({ env: { AI_TIMEOUT_MS: '1000' }, ai: fakeAi([{ kind: 'hang' }]) });
+    await api.start({ env: { AI_TIMEOUT_MAP_MS: '1000' }, ai: fakeAi([{ kind: 'hang' }]) });
     const ids = await api.upload();
     await api.approve(ids).expect(200);
     const events = eventsOf(await api.map(ids).expect(200));
@@ -150,6 +173,35 @@ describe('POST /api/projects/:id/screens/:id/map', () => {
       message: 'The model did not answer in time. Try again.',
     });
     expect(await api.rowsFor(ids.screenId)).toMatchObject([{ step: 'map', status: 'timeout' }]);
+  });
+
+  it('cancels during the tool loop, keeps the tool calls in the row, and saves no tree', async () => {
+    const app = await api.start({ ai: fakeAi([fakeMapReply()], 400) });
+    await app.listen(0);
+    const ids = await api.upload();
+    await api.approve(ids).expect(200);
+    const { port } = (app.getHttpServer() as Server).address() as AddressInfo;
+    const client = new AbortController();
+    const response = await fetch(
+      `http://localhost:${String(port)}/api/projects/${ids.projectId}/screens/${ids.screenId}/map`,
+      { method: 'POST', signal: client.signal },
+    );
+    const reader = response.body?.getReader();
+    let text = '';
+    while (!text.includes('tool.called')) {
+      const chunk = await reader?.read();
+      if (chunk === undefined || chunk.done) break;
+      text += new TextDecoder().decode(chunk.value);
+    }
+    client.abort();
+    let rows = await api.rowsFor(ids.screenId);
+    for (let tries = 0; rows.length === 0 && tries < 50; tries += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      rows = await api.rowsFor(ids.screenId);
+    }
+    expect(rows).toMatchObject([{ step: 'map', status: 'cancelled' }]);
+    expect(rows[0]?.toolCalls).toBeGreaterThanOrEqual(1);
+    expect(await savedTree(ids.screenId)).toBeNull();
   });
 
   it('cancels the model call when the client disconnects', async () => {

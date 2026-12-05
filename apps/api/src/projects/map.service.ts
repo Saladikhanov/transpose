@@ -65,7 +65,7 @@ const isNode = (object: unknown): object is Record<string, unknown> =>
 /**
  * Builds one screen in Acme DS from an approved plan, and streams what the model does (plan 005, PR C).
  * The first call may use the two tools and streams valid partial trees. A repair has no tools and no partial trees.
- * After 2 failed repairs, the last tree is kept and `fallback` is set (rule ai-layer 3).
+ * After 2 failed repairs, the last answer that was a tree is kept and `fallback` is set (rule ai-layer 3).
  */
 @Injectable()
 export class MapService {
@@ -101,7 +101,7 @@ export class MapService {
       },
       sink: this.sink,
       signal,
-      timeoutMs: this.config.AI_TIMEOUT_MS,
+      timeoutMs: this.config.AI_TIMEOUT_MAP_MS,
     })) {
       if (event.type === 'retry') yield { type: 'retry', attempt: event.attempt, delayMs: event.delayMs };
       if (event.type === 'tool-call') {
@@ -147,7 +147,9 @@ export class MapService {
       );
 
       let fallback = false;
+      let lastNode: CallResult | undefined;
       for (let repairs = 0; ; repairs += 1) {
+        if (isNode(result.object)) lastNode = result;
         const verdict = check(result.object);
         if (verdict.ok) break;
         if (repairs === MAX_REPAIRS) {
@@ -175,7 +177,7 @@ export class MapService {
       }
 
       if (fallback) {
-        if (!isNode(result.object)) {
+        if (lastNode === undefined) {
           yield {
             type: 'error',
             message: 'The model answer was not a component tree after 2 repairs. Try again.',
@@ -183,6 +185,7 @@ export class MapService {
           };
           return;
         }
+        result = lastNode;
         await this.sink.markFallback(result.callId);
       }
       await this.projects.saveComponentTree(screenId, result.object);
@@ -197,7 +200,7 @@ export class MapService {
       yield { type: 'done' };
     } catch (error) {
       if (error instanceof AiCallError && error.status === 'cancelled') return;
-      yield { type: 'error', message: errorMessage(error, screenId, 'screen'), retryable: true };
+      yield { type: 'error', message: errorMessage(error, screenId, 'map'), retryable: true };
     }
   }
 }

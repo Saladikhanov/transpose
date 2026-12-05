@@ -12,7 +12,7 @@ The owner chose a half-built preview during Map (plan 005, question 3). The mode
 
 The API keeps the partial values from the model, and sends a `map.partial` event only for a tree that is safe to show:
 
-1. `pruneToComplete` removes the last item of every `children` list and every slot that is still being written. Parts inside that item stay when they are complete. An open `props` and a leaf with no `children` yet are removed.
+1. `pruneToComplete` cuts the last item of every `children` list and every slot that is still being written. Parts inside that item stay when they are complete. The item itself stays only when it is valid alone (a `Text` with no text yet is not). An open `props` and a leaf with no `children` yet are removed.
 2. The pruned tree must pass `validateTree` with the manifest.
 3. It must differ from the last tree sent, and come at least 150 ms after it.
 
@@ -35,8 +35,8 @@ The logic is in `packages/ai` (`PartialTrees`), so it is tested next to `parsePa
 **Negative**
 
 - The model writes keys in order (`component`, `props`, `children`). A different order delays the first partial tree.
-- Text of an open node (for example a heading with `children: []`) appears when the node is complete, not letter by letter.
-- A root `props` text can grow word by word.
+- A node appears when it is complete, not letter by letter. A node that needs children (13 of 20 components) is invisible until its first child is complete.
+- With a model that sends large chunks, there can be few partial trees. The final `map.done` always carries the whole tree.
 
 ## Conditions for review
 

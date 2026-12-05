@@ -44,6 +44,7 @@ class UploadTooLargeFilter implements ExceptionFilter {
  */
 async function streamEvents(
   response: Response,
+  step: 'Analyze' | 'Map',
   screenId: string,
   events: (signal: AbortSignal) => AsyncGenerator<EventDraft>,
 ): Promise<void> {
@@ -67,7 +68,7 @@ async function streamEvents(
       id += 1;
     }
   } catch (error) {
-    console.error(`The stream failed for screen ${screenId}.`, error);
+    console.error(`${step} stream failed for screen ${screenId}.`, error);
     if (!response.writableEnded) {
       response.write(
         toSse({
@@ -115,7 +116,7 @@ export class ProjectsController {
     @Res() response: Response,
   ): Promise<void> {
     const screen = await this.projects.getScreen(projectId, screenId);
-    await streamEvents(response, screenId, (signal) => this.analyzer.analyze(screen, signal));
+    await streamEvents(response, 'Analyze', screenId, (signal) => this.analyzer.analyze(screen, signal));
   }
 
   /**
@@ -129,7 +130,7 @@ export class ProjectsController {
     @Res() response: Response,
   ): Promise<void> {
     const plan = await this.projects.getApprovedPlan(projectId, screenId);
-    await streamEvents(response, screenId, (signal) => this.mapper.map(screenId, plan, signal));
+    await streamEvents(response, 'Map', screenId, (signal) => this.mapper.map(screenId, plan, signal));
   }
 
   /** Saves the tree the person approved. Map (week 3) starts only from an approved tree. */

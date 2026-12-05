@@ -28,14 +28,14 @@ export const versionOf = (...prompts: Prompt[]) =>
   prompts.map((prompt) => `${prompt.name}@${prompt.version}`).join(',');
 
 /** Says what went wrong in words for the person. Every error shows Retry (plan 004, Behaviour 3). */
-export function errorMessage(error: unknown, screenId: string, subject: 'screenshot' | 'screen'): string {
+export function errorMessage(error: unknown, screenId: string, step: 'analyze' | 'map'): string {
   if (error instanceof AiCallError) {
     if (error.status === 'timeout') return 'The model did not answer in time. Try again.';
     if (error.retryable) return 'The model is busy. Try again in a minute.';
-    return subject === 'screenshot'
+    return step === 'analyze'
       ? 'The model could not read this screenshot. Try again.'
       : 'The model could not build this screen. Try again.';
   }
-  console.error(`The ${subject} step failed for screen ${screenId}.`, error);
+  console.error(`${step === 'analyze' ? 'Analyze' : 'Map'} failed for screen ${screenId}.`, error);
   return 'Something went wrong on our side. Try again.';
 }

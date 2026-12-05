@@ -51,7 +51,7 @@ describe('the test tree', () => {
 });
 
 describe('pruneToComplete', () => {
-  it('drops the last item of a list while it is written, and keeps the complete ones', () => {
+  it('drops the last item of a list while it is not valid alone, and keeps the complete ones', () => {
     const partial = {
       component: 'Stack',
       props: { gap: '4' },
@@ -60,13 +60,10 @@ describe('pruneToComplete', () => {
         { component: 'Text', children: ['Tw'] },
       ],
     };
-    expect(pruneToComplete(partial)).toEqual({
+    expect(pruneToComplete(partial, manifest)).toEqual({
       component: 'Stack',
       props: { gap: '4' },
-      children: [
-        { component: 'Text', children: ['One'] },
-        { component: 'Text', children: [] },
-      ],
+      children: [{ component: 'Text', children: ['One'] }],
     });
   });
 
@@ -81,19 +78,19 @@ describe('pruneToComplete', () => {
         },
       ],
     };
-    const pruned = pruneToComplete(partial) as { children: { children: unknown[] }[] };
+    const pruned = pruneToComplete(partial, manifest) as { children: { children: unknown[] }[] };
     expect(pruned.children[0]?.children).toEqual([{ component: 'Text', children: ['x'] }]);
   });
 
   it('drops open props, a leaf without children, a bare string and a non-object', () => {
-    expect(pruneToComplete({ component: 'Stack', props: { gap: '4' } })).toBeUndefined();
-    expect(pruneToComplete({ component: 'Stack', children: [], props: { gap: '4' } })).toEqual({
+    expect(pruneToComplete({ component: 'Stack', props: { gap: '4' } }, manifest)).toBeUndefined();
+    expect(pruneToComplete({ component: 'Stack', children: [], props: { gap: '4' } }, manifest)).toEqual({
       component: 'Stack',
       children: [],
     });
-    expect(pruneToComplete('Stack')).toBeUndefined();
-    expect(pruneToComplete(null)).toBeUndefined();
-    expect(pruneToComplete([])).toBeUndefined();
+    expect(pruneToComplete('Stack', manifest)).toBeUndefined();
+    expect(pruneToComplete(null, manifest)).toBeUndefined();
+    expect(pruneToComplete([], manifest)).toBeUndefined();
   });
 
   it('treats the last slot as open and the earlier slots as complete', () => {
@@ -104,9 +101,9 @@ describe('pruneToComplete', () => {
         other: [{ component: 'Button', children: ['Ca'] }],
       },
     };
-    const pruned = pruneToComplete(partial) as { slots: Record<string, unknown[]> };
+    const pruned = pruneToComplete(partial, manifest) as { slots: Record<string, unknown[]> };
     expect(pruned.slots['actions']).toHaveLength(1);
-    expect(pruned.slots['other']).toEqual([{ component: 'Button', children: [] }]);
+    expect(pruned.slots['other']).toEqual([]);
   });
 });
 

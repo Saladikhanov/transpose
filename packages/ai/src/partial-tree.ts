@@ -4,23 +4,23 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
- * The last item of a list is still being written. Keep all items before it. For the last item, keep a text of
- * no use (it may be cut), and for a node keep only what is complete inside it.
+ * The last item of a list is still being written. Keep all items before it. Drop the last item when it is a text (it
+ * may be cut). For a node, keep what is complete inside it, and keep the node only when it is valid alone.
  */
-function pruneOpenList(items: unknown): unknown[] {
+function pruneOpenList(items: unknown, manifest: Manifest): unknown[] {
   if (!Array.isArray(items)) return [];
   const closed = items.slice(0, -1) as unknown[];
-  const open = pruneOpenNode(items.at(-1));
-  return open === undefined ? closed : [...closed, open];
+  const open = pruneOpenNode(items.at(-1), manifest);
+  return open === undefined || !validateTree(open, manifest).ok ? closed : [...closed, open];
 }
 
 /** In `slots`, every list except the last one is complete. The last one is open. */
-function pruneOpenSlots(slots: unknown): Record<string, unknown> {
+function pruneOpenSlots(slots: unknown, manifest: Manifest): Record<string, unknown> {
   if (!isPlainObject(slots)) return {};
   const names = Object.keys(slots);
   const result: Record<string, unknown> = {};
   names.forEach((name, index) => {
-    result[name] = index === names.length - 1 ? pruneOpenList(slots[name]) : slots[name];
+    result[name] = index === names.length - 1 ? pruneOpenList(slots[name], manifest) : slots[name];
   });
   return result;
 }
@@ -30,15 +30,15 @@ function pruneOpenSlots(slots: unknown): Record<string, unknown> {
  * an open `props` is dropped, and an open `children` or `slots` is cut again inside. A node with no `children` and no
  * `slots` yet is a leaf that may be cut, so it is dropped.
  */
-function pruneOpenNode(node: unknown): Record<string, unknown> | undefined {
+function pruneOpenNode(node: unknown, manifest: Manifest): Record<string, unknown> | undefined {
   if (!isPlainObject(node) || typeof node['component'] !== 'string') return undefined;
   const keys = Object.keys(node);
   const lastKey = keys.at(-1);
   const result: Record<string, unknown> = {};
   for (const key of keys) {
     const isOpen = key === lastKey;
-    if (key === 'children') result[key] = isOpen ? pruneOpenList(node[key]) : node[key];
-    else if (key === 'slots') result[key] = isOpen ? pruneOpenSlots(node[key]) : node[key];
+    if (key === 'children') result[key] = isOpen ? pruneOpenList(node[key], manifest) : node[key];
+    else if (key === 'slots') result[key] = isOpen ? pruneOpenSlots(node[key], manifest) : node[key];
     else if (key !== 'props' || !isOpen) result[key] = node[key];
   }
   return 'children' in result || 'slots' in result ? result : undefined;
@@ -46,10 +46,10 @@ function pruneOpenNode(node: unknown): Record<string, unknown> | undefined {
 
 /**
  * Turns the partial tree that the model has written so far into a tree that has only complete parts, or `undefined`.
- * Every list loses its last item while that item is being written. Parts inside that item stay when they are complete.
+ * Every list loses its last item while that item is being written, unless the item is valid alone. Parts inside that item stay when they are complete.
  */
-export function pruneToComplete(partial: unknown): Record<string, unknown> | undefined {
-  return pruneOpenNode(partial);
+export function pruneToComplete(partial: unknown, manifest: Manifest): Record<string, unknown> | undefined {
+  return pruneOpenNode(partial, manifest);
 }
 
 /**
@@ -71,7 +71,7 @@ export class PartialTrees {
 
   /** Returns the tree to send for this partial value, or `undefined` when there is nothing new and valid to send. */
   next(partial: unknown): unknown {
-    const pruned = pruneToComplete(partial);
+    const pruned = pruneToComplete(partial, this.manifest);
     if (pruned === undefined || !validateTree(pruned, this.manifest).ok) return undefined;
     const text = JSON.stringify(pruned);
     const time = this.now();
