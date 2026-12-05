@@ -75,6 +75,11 @@ Newest last.
 - 2026-12-05: `Avatar` loads only pictures from `data:image/`, `blob:` or a path on this site, like `Image`. Other sources show the initials.
 - 2026-12-05: the badge on a built screen with problems counts placeholders (nodes that show a placeholder), not zod errors.
 
+- 2026-12-05: in the built screen, a click on an element in the preview selects it, and an outline of the element shows the choice. The selection outline uses the focus ring color, 3 px, 2 px offset. It is the second raw element with `style` in the web app: its box is measured (decision `preview-selection-with-wrapper-nodes`).
+- 2026-12-05: the button "Select element" turns selecting on and off. It is on after a build. While it is on, clicks do not reach the screen in the frame. Off, the frame works as a screen.
+- 2026-12-05: a closed list "Choose an element from a list" is the keyboard way to select. Each row names the chain of components, for example `Centered › Stack › FormField “Email”`.
+- 2026-12-05: nothing can be selected while the model builds. The selection is cleared when a build starts.
+
 ## Open items
 
 - None.

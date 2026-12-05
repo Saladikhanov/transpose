@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   isReadyMessage,
+  parseSelectMessage,
   PREVIEW_HEIGHT,
   PREVIEW_TREE,
   PREVIEW_WIDTHS,
@@ -14,6 +15,9 @@ import {
 export interface PreviewFrameProps {
   readonly tree: unknown;
   readonly width: PreviewWidth;
+  readonly selectable: boolean;
+  readonly selected: string | undefined;
+  readonly onSelect: (nodePath: string) => void;
 }
 
 /**
@@ -23,15 +27,17 @@ export interface PreviewFrameProps {
  * for `postMessage`, and the content security policy of `/preview` is the real guard (decision `preview-in-iframe`).
  * This is the one raw element with `style` in the web app: the size and the edge cannot be set with DS props.
  */
-export function PreviewFrame({ tree, width }: PreviewFrameProps) {
+export function PreviewFrame({ tree, width, selectable, selected, onSelect }: PreviewFrameProps) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const latest = useRef(tree);
+  const latest = useRef({ tree, selectable, selected });
+  const choose = useRef(onSelect);
   const [available, setAvailable] = useState(0);
   const pixels = PREVIEW_WIDTHS[width];
   const scale = scaleToFit(pixels, available);
 
-  latest.current = tree;
+  latest.current = { tree, selectable, selected };
+  choose.current = onSelect;
 
   useLayoutEffect(() => {
     const element = box.current;
@@ -48,14 +54,17 @@ export function PreviewFrame({ tree, width }: PreviewFrameProps) {
 
   useEffect(() => {
     const send = () => {
+      const { tree: current, selectable: mode, selected: node } = latest.current;
       frame.current?.contentWindow?.postMessage(
-        { type: PREVIEW_TREE, tree: latest.current },
+        { type: PREVIEW_TREE, tree: current, selectable: mode, selected: node ?? null },
         window.location.origin,
       );
     };
     const receive = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
       if (isReadyMessage(event.data)) send();
+      const picked = parseSelectMessage(event.data);
+      if (picked !== undefined) choose.current(picked.path);
     };
     window.addEventListener('message', receive);
     return () => {
@@ -64,8 +73,11 @@ export function PreviewFrame({ tree, width }: PreviewFrameProps) {
   }, []);
 
   useEffect(() => {
-    frame.current?.contentWindow?.postMessage({ type: PREVIEW_TREE, tree }, window.location.origin);
-  }, [tree]);
+    frame.current?.contentWindow?.postMessage(
+      { type: PREVIEW_TREE, tree, selectable, selected: selected ?? null },
+      window.location.origin,
+    );
+  }, [tree, selectable, selected]);
 
   return (
     <div ref={box} style={{ width: '100%' }}>

@@ -1,22 +1,16 @@
 'use client';
 
-import { Button, Heading, Inline, Panel, Spinner, Stack, Text } from '@transpose/ds';
+import { Button, Inline, Panel, Spinner, Stack, Text } from '@transpose/ds';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import type { MapProgress } from '../lib/map-progress.ts';
-import type { PreviewWidth } from '../lib/preview-messages.ts';
 import type { BuildPhase } from '../lib/use-build.ts';
-import { PreviewFrame } from './preview-frame.tsx';
+import { describeSelection } from '../lib/selection.ts';
+import { PreviewPanel } from './preview-panel.tsx';
 
 const ProblemsBadge = dynamic(() => import('./problems-badge.tsx').then((module) => module.ProblemsBadge), {
   ssr: false,
 });
-
-const WIDTHS: readonly { readonly id: PreviewWidth; readonly label: string }[] = [
-  { id: 'phone', label: 'Phone' },
-  { id: 'tablet', label: 'Tablet' },
-  { id: 'desktop', label: 'Desktop' },
-];
 
 /** Props of {@link BuildPanel}. */
 export interface BuildPanelProps {
@@ -33,8 +27,14 @@ export interface BuildPanelProps {
  * so an unfinished screen is never shown as a result. A button that starts or ends a step gives its focus to the next one.
  */
 export function BuildPanel({ phase, progress, message, onBuild, onCancel }: BuildPanelProps) {
-  const [width, setWidth] = useState<PreviewWidth>('desktop');
+  const [selected, setSelected] = useState<string | undefined>();
   const building = phase === 'building';
+  const build = () => {
+    setSelected(undefined);
+    onBuild();
+  };
+  const validSelected =
+    selected !== undefined && describeSelection(progress.tree, selected) !== undefined ? selected : undefined;
   const showPreview = (building || phase === 'built') && progress.tree !== undefined;
 
   return (
@@ -51,7 +51,7 @@ export function BuildPanel({ phase, progress, message, onBuild, onCancel }: Buil
 
         {phase === 'idle' && (
           <Inline gap="3">
-            <Button variant="primary" onClick={onBuild}>
+            <Button variant="primary" onClick={build}>
               Build screen
             </Button>
             <Text tone="muted">The model builds your approved plan with Acme DS components.</Text>
@@ -74,7 +74,7 @@ export function BuildPanel({ phase, progress, message, onBuild, onCancel }: Buil
                 {phase === 'stopped' ? 'Stopped. Nothing was saved.' : message}
               </Text>
               <Inline>
-                <Button variant="primary" autoFocus onClick={onBuild}>
+                <Button variant="primary" autoFocus onClick={build}>
                   Try again
                 </Button>
               </Inline>
@@ -92,33 +92,19 @@ export function BuildPanel({ phase, progress, message, onBuild, onCancel }: Buil
                 </Text>
               </Inline>
               <Inline>
-                <Button onClick={onBuild}>Build again</Button>
+                <Button onClick={build}>Build again</Button>
               </Inline>
             </Stack>
           </div>
         )}
 
         {showPreview && (
-          <Stack gap="2">
-            <Heading level={3} size="heading">
-              Preview
-            </Heading>
-            <Inline gap="2" as="div">
-              {WIDTHS.map((item) => (
-                <Button
-                  key={item.id}
-                  variant={width === item.id ? 'secondary' : 'ghost'}
-                  aria-pressed={width === item.id}
-                  onClick={() => {
-                    setWidth(item.id);
-                  }}
-                >
-                  {item.label}
-                </Button>
-              ))}
-            </Inline>
-            <PreviewFrame tree={progress.tree} width={width} />
-          </Stack>
+          <PreviewPanel
+            tree={progress.tree}
+            canSelect={phase === 'built'}
+            selected={validSelected}
+            onSelect={setSelected}
+          />
         )}
       </Stack>
     </Panel>
