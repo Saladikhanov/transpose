@@ -4,6 +4,7 @@ import { eq, inArray } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { afterAll, afterEach } from 'vitest';
+import { FAKE_SCREEN } from '../ai/fake-screen.ts';
 import { createTestApp, removeUploads, type TestAppOptions } from '../test-app.ts';
 import { PNG, testDatabase } from './test-helpers.ts';
 
@@ -62,6 +63,23 @@ export function useApiTests() {
     analyze(ids: { projectId: string; screenId: string }) {
       return request(server())
         .post(`/api/projects/${ids.projectId}/screens/${ids.screenId}/analyze`)
+        .buffer(true)
+        .parse((response, done) => {
+          let text = '';
+          response.on('data', (chunk: Buffer) => (text += chunk.toString()));
+          response.on('end', () => {
+            done(null, text);
+          });
+        });
+    },
+    approve(ids: { projectId: string; screenId: string }) {
+      return request(server())
+        .put(`/api/projects/${ids.projectId}/screens/${ids.screenId}/plan`)
+        .send({ tree: FAKE_SCREEN });
+    },
+    map(ids: { projectId: string; screenId: string }) {
+      return request(server())
+        .post(`/api/projects/${ids.projectId}/screens/${ids.screenId}/map`)
         .buffer(true)
         .parse((response, done) => {
           let text = '';

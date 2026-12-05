@@ -1,6 +1,8 @@
 export { FakeProvider, type FakeReply, type FakeScript } from './fake-provider.ts';
 export { GoogleProvider } from './google-provider.ts';
 export { costOf, PRICES_CHECKED_ON } from './prices.ts';
+export { MAP_TOOL_NAMES, mapTools, toolInputText, type MapToolName } from './map-tools.ts';
+export { PartialTrees, pruneToComplete } from './partial-tree.ts';
 export { loadPrompt, parsePrompt, renderPrompt, type Prompt } from './prompts.ts';
 export {
   ProviderHttpError,

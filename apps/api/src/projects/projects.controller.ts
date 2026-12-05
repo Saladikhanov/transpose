@@ -21,7 +21,9 @@ import { semanticTreeSchema, toSse, type SemanticTree } from '@transpose/events'
 import type { Response } from 'express';
 import { z } from 'zod';
 import { AnalyzeService } from './analyze.service.ts';
+import type { EventDraft } from './event-draft.ts';
 import { detectImageType, MAX_UPLOAD_BYTES } from './image-type.ts';
+import { MapService } from './map.service.ts';
 import { ProjectsService } from './projects.service.ts';
 import { ZodBodyPipe } from './zod-body.pipe.ts';
 
@@ -36,12 +38,59 @@ class UploadTooLargeFilter implements ExceptionFilter {
   }
 }
 
-/** Upload, analyze and plan review (plan 004). */
+/**
+ * Writes the events of one step to the response as Server-Sent Events, with a heartbeat.
+ * Closing the connection aborts the signal that `events` gets, so the model call stops.
+ */
+async function streamEvents(
+  response: Response,
+  screenId: string,
+  events: (signal: AbortSignal) => AsyncGenerator<EventDraft>,
+): Promise<void> {
+  const cancel = new AbortController();
+  response.on('close', () => {
+    if (!response.writableEnded) cancel.abort();
+  });
+  response.status(200).set({
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+  response.flushHeaders();
+  const heartbeat = setInterval(() => response.write(': ping\n\n'), HEARTBEAT_MS);
+  let id = 0;
+  try {
+    for await (const event of events(cancel.signal)) {
+      if (cancel.signal.aborted) break;
+      response.write(toSse({ ...event, id }));
+      id += 1;
+    }
+  } catch (error) {
+    console.error(`The stream failed for screen ${screenId}.`, error);
+    if (!response.writableEnded) {
+      response.write(
+        toSse({
+          id,
+          type: 'error',
+          message: 'Something went wrong on our side. Try again.',
+          retryable: true,
+        }),
+      );
+    }
+  } finally {
+    clearInterval(heartbeat);
+    if (!response.writableEnded) response.end();
+  }
+}
+
+/** Upload, analyze, plan review and map (plans 004 and 005). */
 @Controller('projects')
 export class ProjectsController {
   constructor(
     private readonly projects: ProjectsService,
     private readonly analyzer: AnalyzeService,
+    private readonly mapper: MapService,
   ) {}
 
   /** Uploads one screenshot (form field `screenshot`) and creates a project with one screen. */
@@ -66,41 +115,21 @@ export class ProjectsController {
     @Res() response: Response,
   ): Promise<void> {
     const screen = await this.projects.getScreen(projectId, screenId);
-    const cancel = new AbortController();
-    response.on('close', () => {
-      if (!response.writableEnded) cancel.abort();
-    });
-    response.status(200).set({
-      'Content-Type': 'text/event-stream; charset=utf-8',
-      'Cache-Control': 'no-cache, no-transform',
-      Connection: 'keep-alive',
-      'X-Accel-Buffering': 'no',
-    });
-    response.flushHeaders();
-    const heartbeat = setInterval(() => response.write(': ping\n\n'), HEARTBEAT_MS);
-    let id = 0;
-    try {
-      for await (const event of this.analyzer.analyze(screen, cancel.signal)) {
-        if (cancel.signal.aborted) break;
-        response.write(toSse({ ...event, id }));
-        id += 1;
-      }
-    } catch (error) {
-      console.error(`Analyze stream failed for screen ${screenId}.`, error);
-      if (!response.writableEnded) {
-        response.write(
-          toSse({
-            id,
-            type: 'error',
-            message: 'Something went wrong on our side. Try again.',
-            retryable: true,
-          }),
-        );
-      }
-    } finally {
-      clearInterval(heartbeat);
-      if (!response.writableEnded) response.end();
-    }
+    await streamEvents(response, screenId, (signal) => this.analyzer.analyze(screen, signal));
+  }
+
+  /**
+   * Streams Map for one screen as Server-Sent Events, from the plan that the person approved.
+   * Answers 409 when no plan is approved. Closing the connection cancels the model call.
+   */
+  @Post(':projectId/screens/:screenId/map')
+  async map(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('screenId', ParseUUIDPipe) screenId: string,
+    @Res() response: Response,
+  ): Promise<void> {
+    const plan = await this.projects.getApprovedPlan(projectId, screenId);
+    await streamEvents(response, screenId, (signal) => this.mapper.map(screenId, plan, signal));
   }
 
   /** Saves the tree the person approved. Map (week 3) starts only from an approved tree. */
