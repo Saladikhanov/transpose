@@ -89,6 +89,27 @@ export function useApiTests() {
           });
         });
     },
+    edit(ids: { projectId: string; screenId: string }, body: unknown) {
+      return request(server())
+        .post(`/api/projects/${ids.projectId}/screens/${ids.screenId}/edit`)
+        .send(body as object)
+        .buffer(true)
+        .parse((response, done) => {
+          let text = '';
+          response.on('data', (chunk: Buffer) => (text += chunk.toString()));
+          response.on('end', () => {
+            done(null, text);
+          });
+        });
+    },
+    saveTree(ids: { projectId: string; screenId: string }, tree: unknown) {
+      return request(server())
+        .put(`/api/projects/${ids.projectId}/screens/${ids.screenId}/component-tree`)
+        .send({ tree });
+    },
+    async seedTree(screenId: string, tree: unknown): Promise<void> {
+      await db.update(screens).set({ componentTree: tree }).where(eq(screens.id, screenId));
+    },
     rowsFor: (screenId: string) =>
       db.select().from(aiCalls).where(eq(aiCalls.screenId, screenId)).orderBy(aiCalls.createdAt),
   };

@@ -18,14 +18,22 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { semanticTreeSchema, toSse, type SemanticTree } from '@transpose/events';
+import { parsePointer, validateTree, valueAtPointer } from '@transpose/manifest';
+import { MANIFEST } from '../ai/manifest.ts';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { AnalyzeService } from './analyze.service.ts';
 import type { EventDraft } from './event-draft.ts';
 import { detectImageType, MAX_UPLOAD_BYTES } from './image-type.ts';
+import { EditService } from './edit.service.ts';
 import { MapService } from './map.service.ts';
 import { ProjectsService } from './projects.service.ts';
 import { ZodBodyPipe } from './zod-body.pipe.ts';
+
+const editBody = z.strictObject({
+  path: z.string().max(500),
+  instruction: z.string().trim().min(1).max(500),
+});
 
 const TOO_LARGE = 'The screenshot is larger than 5 MB.';
 const HEARTBEAT_MS = 15_000;
@@ -44,7 +52,7 @@ class UploadTooLargeFilter implements ExceptionFilter {
  */
 async function streamEvents(
   response: Response,
-  step: 'Analyze' | 'Map',
+  step: 'Analyze' | 'Map' | 'Edit',
   screenId: string,
   events: (signal: AbortSignal) => AsyncGenerator<EventDraft>,
 ): Promise<void> {
@@ -92,6 +100,7 @@ export class ProjectsController {
     private readonly projects: ProjectsService,
     private readonly analyzer: AnalyzeService,
     private readonly mapper: MapService,
+    private readonly editor: EditService,
   ) {}
 
   /** Uploads one screenshot (form field `screenshot`) and creates a project with one screen. */
@@ -131,6 +140,52 @@ export class ProjectsController {
   ): Promise<void> {
     const plan = await this.projects.getApprovedPlan(projectId, screenId);
     await streamEvents(response, 'Map', screenId, (signal) => this.mapper.map(screenId, plan, signal));
+  }
+
+  /**
+   * Streams a proposed patch for one selected element of the built screen as Server-Sent Events.
+   * Answers 409 when Map has not built a tree, and 400 when `path` is not a component node of it.
+   * The patch is only a proposal: this request changes nothing. Closing the connection cancels the model call.
+   */
+  @Post(':projectId/screens/:screenId/edit')
+  async edit(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('screenId', ParseUUIDPipe) screenId: string,
+    @Body(new ZodBodyPipe(editBody)) body: z.infer<typeof editBody>,
+    @Res() response: Response,
+  ): Promise<void> {
+    const tree = await this.projects.getComponentTree(projectId, screenId);
+    const node =
+      body.path === '' || parsePointer(body.path) !== undefined ? valueAtPointer(tree, body.path) : undefined;
+    if (typeof node !== 'object' || node === null || !('component' in node)) {
+      throw new BadRequestException('The selected element is not in the screen.');
+    }
+    await streamEvents(response, 'Edit', screenId, (signal) =>
+      this.editor.edit(screenId, tree, body.path, body.instruction, signal),
+    );
+  }
+
+  /**
+   * Saves a component tree that the person applied or undid. The tree must be valid for the manifest, so a change
+   * that Apply sends cannot leave a broken screen. Answers 409 when Map has not built a tree yet.
+   */
+  @Put(':projectId/screens/:screenId/component-tree')
+  @HttpCode(200)
+  async saveTree(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('screenId', ParseUUIDPipe) screenId: string,
+    @Body(new ZodBodyPipe(z.strictObject({ tree: z.json() }))) body: { tree: unknown },
+  ): Promise<{ saved: true }> {
+    await this.projects.getComponentTree(projectId, screenId);
+    const result = validateTree(body.tree, MANIFEST);
+    if (!result.ok) {
+      throw new BadRequestException({
+        message: 'The tree does not match the design system.',
+        issues: result.errors.map((error) => `${error.path}: ${error.message}`),
+      });
+    }
+    await this.projects.saveComponentTree(screenId, body.tree);
+    return { saved: true };
   }
 
   /** Saves the tree the person approved. Map (week 3) starts only from an approved tree. */
