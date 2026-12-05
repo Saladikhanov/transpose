@@ -23,7 +23,7 @@ Four PRs. Each one can be deployed alone.
 | PR                                                                | Content                                                                                                                                                                                                                                                                             |
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A · Patch core (done 2026-12-05, PR `feat/chat-edit-foundations`) | `packages/manifest`: `patchSchema`, `applyPatch`, `describePatch`, `outlineOf` (pure functions, no dependency). `packages/events`: step `edit`, event `patch.proposed`. `packages/ai`: prompts `edit`, `edit-request`, `edit-repair`. Glossary, decisions                           |
-| B · Edit endpoints                                                | `POST /projects/:id/screens/:id/edit` → SSE: loads the saved tree, calls the model (with the Map tools), checks the patch, repairs up to 2 times, sends `patch.proposed`. `PUT /projects/:id/screens/:id/component-tree`: saves a tree after the server checks it. Fake edit script |
+| B · Edit endpoints (done 2026-12-05, PR `feat/edit-endpoints`)    | `POST /projects/:id/screens/:id/edit` → SSE: loads the saved tree, calls the model (with the Map tools), checks the patch, repairs up to 2 times, sends `patch.proposed`. `PUT /projects/:id/screens/:id/component-tree`: saves a tree after the server checks it. Fake edit script |
 | C · Selection                                                     | `packages/renderer`: `selectable` mode that marks each node. `apps/web`: the frame reports a click, draws an outline around the selected node, and the outline list is the keyboard way to select. End-to-end tests                                                                 |
 | D · Edit panel                                                    | Instruction form, diff card with **Apply** and **Discard**, **Undo**, end-to-end tests with axe in light and dark mode                                                                                                                                                              |
 
@@ -72,6 +72,12 @@ New events: `step.started` accepts `edit`; `patch.proposed` has the screen id, t
 - New: **`edit-patches-stay-in-the-selected-node`**: every path of a patch must be the selected node or inside it, or an `add` that puts a new element next to it. Alternative rejected: let the model change any part of the screen (that is increment 2 of F8, with its own risks).
 - New: **`undo-in-the-browser`**: the browser keeps the undo stack in memory, and the server saves the current tree. Alternatives rejected: a version table in the database (more work for a feature that needs no sharing yet) and `localStorage` (nothing to attach it to after a reload, see above).
 - New: **`preview-selection-with-wrapper-nodes`**: in `selectable` mode the renderer wraps each node in a `display: contents` span with its path. Alternative rejected: a DS prop or a `data-` attribute on each component (layout components pass no attributes on, and a model could write one).
+
+## Known limits (from the review of PR B)
+
+- A tree that Map ended with `fallback` has problems, and the server refuses to save an invalid tree. So after an edit, Undo back to that first tree gets a 400 from the save endpoint. PR D must show this in the page: the earlier tree is shown, but it is not saved, and the card says why.
+- There is no sign-in and no rate limit. A screen id is the only gate, as for the other endpoints. Edit is the most expensive endpoint, so a limit comes with the deploy in week 6.
+- The summary comes from the model and can describe the patch wrongly. The diff card in PR D shows the lines of `describePatch`, and the summary only as a title.
 
 ## Not in this plan
 

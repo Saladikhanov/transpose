@@ -107,6 +107,20 @@ export class ProjectsService {
     return semanticTreeSchema.parse(row.approvedTree);
   }
 
+  /**
+   * Reads the component tree that Map built. Throws 404 when the screen is gone, and 409 when Map has not built a tree yet.
+   * The tree can be invalid when Map ended with `fallback`.
+   */
+  async getComponentTree(projectId: string, screenId: string): Promise<unknown> {
+    const [row] = await this.db
+      .select({ componentTree: screens.componentTree })
+      .from(screens)
+      .where(and(eq(screens.id, screenId), eq(screens.projectId, projectId)));
+    if (row === undefined) throw new NotFoundException(GONE);
+    if (row.componentTree === null) throw new ConflictException('Build the screen before you change it.');
+    return row.componentTree;
+  }
+
   /** Saves the component tree from Map. It can be invalid when Map ended with `fallback`. */
   async saveComponentTree(screenId: string, tree: unknown): Promise<void> {
     await this.db.update(screens).set({ componentTree: tree }).where(eq(screens.id, screenId));

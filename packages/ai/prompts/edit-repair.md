@@ -1,6 +1,6 @@
 ---
 name: edit-repair
-version: 1
+version: 2
 ---
 
 Your last patch did not work. You cannot call tools now. The problems list what is wrong.
@@ -9,7 +9,7 @@ The whole screen:
 
 {{tree}}
 
-The path of the selected element: {{path}}
+The path of the selected element: {{path}} (an empty path means the whole screen)
 
 The instruction:
 
