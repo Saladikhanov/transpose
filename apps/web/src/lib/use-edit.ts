@@ -1,8 +1,12 @@
+import { patchScopeErrors } from '@transpose/manifest';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { startEdit, type ScreenIds } from './api.ts';
 import { applyEditEvent, emptyEditProgress, type EditProgress } from './edit-progress.ts';
 import { isAbort, messageOf } from './errors.ts';
 import { readEvents } from './read-events.ts';
+
+const WRONG_SCREEN = 'The server sent a change for another screen. Try again.';
+const OUTSIDE = 'The server sent a change outside the selected element. Try again.';
 
 /** Where the person is in one chat edit. */
 export type EditPhase = 'idle' | 'asking' | 'proposed' | 'failed' | 'stopped';
@@ -30,13 +34,22 @@ export function useEdit(ids: ScreenIds | undefined) {
       try {
         for await (const event of readEvents(await startEdit(ids, path, instruction, controller.signal))) {
           if (!isCurrent()) return;
-          current = applyEditEvent(current, event);
+          const own = event.type !== 'patch.proposed' || event.screenId === ids.screenId;
+          current = own
+            ? applyEditEvent(current, event)
+            : { ...current, error: WRONG_SCREEN, finished: true };
           setProgress(current);
         }
         if (!isCurrent()) return;
-        if (current.proposal !== undefined) setPhase('proposed');
+        const proposal = current.proposal;
+        if (proposal !== undefined && patchScopeErrors(proposal.patch, path).length === 0)
+          setPhase('proposed');
         else {
-          setMessage(current.error ?? 'The model did not propose a change. Try again.');
+          setMessage(
+            proposal === undefined
+              ? (current.error ?? 'The model did not propose a change. Try again.')
+              : OUTSIDE,
+          );
           setPhase('failed');
         }
       } catch (error) {

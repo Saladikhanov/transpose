@@ -20,6 +20,7 @@ export interface PreviewPanelProps {
   readonly width: PreviewWidth;
   readonly onWidthChange: (width: PreviewWidth) => void;
   readonly canSelect: boolean;
+  readonly locked?: boolean;
   readonly selected: string | undefined;
   readonly onSelect: (pointer: string | undefined) => void;
 }
@@ -33,13 +34,14 @@ export function PreviewPanel({
   width,
   onWidthChange,
   canSelect,
+  locked = false,
   selected,
   onSelect,
 }: PreviewPanelProps) {
   const [outlineVisible, setOutlineVisible] = useState(true);
   const toggle = useRef<HTMLButtonElement>(null);
   const [selecting, setSelecting] = useState(true);
-  const active = canSelect && selecting;
+  const active = canSelect && selecting && !locked;
   const selection = selected === undefined ? undefined : describeSelection(tree, selected);
 
   return (

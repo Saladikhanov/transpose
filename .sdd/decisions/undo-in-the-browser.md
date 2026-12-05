@@ -14,7 +14,7 @@ The browser keeps the trees in a list in memory (`History`, at most 50 steps). *
 
 `localStorage` is not used: after a reload there is nothing to attach the steps to. When a way to restore a project exists, the steps can move to `localStorage` or to the database.
 
-When Undo goes back to a tree that has problems (a first tree that Map ended with `fallback`), the server refuses to save it, because an invalid tree breaks codegen and export. The earlier tree is shown anyway, and the page says that it is shown only and that the saved screen is the one before.
+The tree on show is always the tree that the server saved. When Undo would go back to a tree that has problems (a first tree that Map ended with `fallback`), the server refuses to save it, because an invalid tree breaks codegen and export. Then Undo does not happen: the screen stays as it is, and the page says that Undo stops here and why. An earlier version of this decision showed such a tree anyway. The review of PR #29 showed that this makes the page and the server hold different trees, so an edit would be made for one tree and applied to the other.
 
 ## Alternatives considered
 
@@ -31,7 +31,7 @@ When Undo goes back to a tree that has problems (a first tree that Map ended wit
 **Negative**
 
 - The steps are lost when the page reloads, as the rest of the page state is.
-- After Undo to an invalid tree, the screen on show and the saved screen differ until the next Apply.
+- Undo cannot go back to a first tree that has problems. The person can build the screen again.
 
 ## Conditions for review
 

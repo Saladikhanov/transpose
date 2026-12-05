@@ -80,9 +80,23 @@ export function EditPanel(props: EditPanelProps) {
 
       {(phase === 'failed' || phase === 'stopped') && (
         <div role="alert">
-          <Text tone={phase === 'stopped' ? 'muted' : 'danger'}>
-            {phase === 'stopped' ? 'Stopped. Nothing was changed.' : message}
-          </Text>
+          <Stack gap="3">
+            <Text tone={phase === 'stopped' ? 'muted' : 'danger'}>
+              {phase === 'stopped' ? 'Stopped. Nothing was changed.' : message}
+            </Text>
+            <Inline>
+              <Button
+                variant="primary"
+                autoFocus
+                disabled={instruction.trim() === ''}
+                onClick={() => {
+                  props.onAsk(instruction.trim());
+                }}
+              >
+                Try again
+              </Button>
+            </Inline>
+          </Stack>
         </div>
       )}
 

@@ -84,7 +84,9 @@ Newest last.
 - 2026-12-05: when an element is selected, a form "What should change?" asks for one change. While the model works there is a status line and **Cancel**. The result is a card "Proposed change" with a badge "Not applied yet", the lines of the change with the value before and after, and **Apply change** and **Discard**. The summary of the model is the subtitle; the lines are the truth.
 - 2026-12-05: one `primary` button at a time. **Ask for a change** is `primary`, and `secondary` while a card is open, so **Apply change** is the only `primary` button then.
 - 2026-12-05: focus follows the step. **Cancel** takes the focus while the model works, **Apply change** when a card opens, the instruction field after **Discard**, and **Select element** after **Clear selection**.
-- 2026-12-05: **Undo last change** is under the preview. After an Undo to a tree that the server does not save (it has problems), the page shows it and says it is not saved (decision `undo-in-the-browser`).
+- 2026-12-05: **Undo last change** is under the preview. When the server refuses the earlier tree (it has problems), Undo does not happen and the page says why, so the screen on show is always the saved one (decision `undo-in-the-browser`). While a tree is saved, nothing can be selected or asked.
+- 2026-12-05: after **Apply change** or **Undo last change**, the focus goes to the status line ("Change applied."), so a screen reader reads it and the focus is not lost. **Try again** appears after a failed or stopped question and takes the focus.
+- 2026-12-05: the note about placeholders follows the tree on show: an edit that fixes a problem lowers the number, and at zero it says that the problems are fixed.
 
 ## Open items
 

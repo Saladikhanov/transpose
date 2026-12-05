@@ -20,8 +20,13 @@ async function ask(page: Page, instruction: string): Promise<void> {
 
 const saves = (page: Page) => {
   const bodies: { tree: unknown }[] = [];
-  page.on('request', (request) => {
-    if (request.method() === 'PUT' && request.url().endsWith('/component-tree')) {
+  page.on('response', (response) => {
+    const request = response.request();
+    if (
+      request.method() === 'PUT' &&
+      request.url().endsWith('/component-tree') &&
+      response.status() === 200
+    ) {
       bodies.push(request.postDataJSON() as { tree: unknown });
     }
   });
@@ -74,6 +79,7 @@ test('Apply changes the preview and saves the tree, and Undo puts it back', asyn
   await ask(page, 'Make this button secondary');
   await page.getByRole('button', { name: 'Apply change' }).click({ timeout: 15_000 });
   await expect(page.getByText('Change applied.')).toBeVisible();
+  await expect(page.locator('div[tabindex="-1"]').filter({ hasText: 'Change applied.' })).toBeFocused();
   await expect(frame(page).getByRole('button', { name: 'Continue' })).not.toHaveCSS(
     'background-color',
     YELLOW,
@@ -83,8 +89,11 @@ test('Apply changes the preview and saves the tree, and Undo puts it back', asyn
 
   await page.getByRole('button', { name: 'Undo last change' }).click();
   await expect(page.getByText('Change undone.')).toBeVisible();
+  await expect(page.locator('div[tabindex="-1"]').filter({ hasText: 'Change undone.' })).toBeFocused();
   await expect(frame(page).getByRole('button', { name: 'Continue' })).toHaveCSS('background-color', YELLOW);
   expect(saved).toHaveLength(2);
+  expect(JSON.stringify(saved[1]?.tree)).toContain('"variant":"primary"');
+  expect(JSON.stringify(saved[0]?.tree)).toContain('"variant":"secondary"');
   await expect(page.getByRole('button', { name: 'Undo last change' })).toBeDisabled();
 });
 
@@ -125,6 +134,7 @@ test('when the model cannot make a valid change, the page says so and the screen
   await frame(page).getByRole('heading', { level: 1, name: 'Sign in' }).click();
   await ask(page, 'Do something');
   await expect(page.getByText(/could not make a valid change/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused();
   await expect(page.getByRole('button', { name: 'Apply change' })).toHaveCount(0);
   expect(saved).toHaveLength(0);
 });
@@ -165,6 +175,82 @@ test('the edit form and the card have no sideways scroll at 320 px', async ({ pa
   await page.getByRole('button', { name: 'Choose an element from a list' }).click();
   await page.getByRole('button', { name: 'Button “Continue” in Stack, Centered' }).click();
   await ask(page, 'Make this button secondary');
+  await expect(page.getByRole('button', { name: 'Apply change' })).toBeVisible({ timeout: 15_000 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+});
+
+test('when the server does not save an applied change, the screen stays as it was and the card stays', async ({
+  page,
+}) => {
+  await builtScreen(page);
+  await frame(page).getByRole('button', { name: 'Continue' }).click();
+  await ask(page, 'Make this button secondary');
+  await expect(page.getByRole('button', { name: 'Apply change' })).toBeVisible({ timeout: 15_000 });
+  await page.route('**/component-tree', (route) =>
+    route.fulfill({
+      status: 400,
+      json: { statusCode: 400, message: 'The tree does not match the design system.' },
+    }),
+  );
+  await page.getByRole('button', { name: 'Apply change' }).click();
+  await expect(page.getByText('The tree does not match the design system.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Apply change' })).toBeVisible();
+  await expect(frame(page).getByRole('button', { name: 'Continue' })).toHaveCSS('background-color', YELLOW);
+  await expect(page.getByText('Change applied.')).toHaveCount(0);
+});
+
+test('when the server refuses an Undo, the screen and the saved screen stay the same', async ({ page }) => {
+  const saved = saves(page);
+  await builtScreen(page);
+  await frame(page).getByRole('button', { name: 'Continue' }).click();
+  await ask(page, 'Make this button secondary');
+  await page.getByRole('button', { name: 'Apply change' }).click({ timeout: 15_000 });
+  await expect(page.getByText('Change applied.')).toBeVisible();
+  await page.route('**/component-tree', (route) =>
+    route.fulfill({
+      status: 400,
+      json: { statusCode: 400, message: 'The tree does not match the design system.' },
+    }),
+  );
+  await page.getByRole('button', { name: 'Undo last change' }).click();
+  await expect(page.getByText(/Undo stops here/)).toBeVisible();
+  await expect(page.getByText('Change undone.')).toHaveCount(0);
+  await expect(frame(page).getByRole('button', { name: 'Continue' })).not.toHaveCSS(
+    'background-color',
+    YELLOW,
+  );
+  expect(saved).toHaveLength(1);
+});
+
+test('a long unbroken summary from the model wraps, with no sideways scroll at 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await builtScreen(page);
+  await page.route('**/api/projects/*/screens/*/edit', async (route) => {
+    const screenId = /screens\/([^/]+)\/edit/.exec(route.request().url())?.[1] ?? '';
+    const events = [
+      { type: 'step.started', step: 'edit' },
+      { type: 'screen.started', screenId },
+      {
+        type: 'patch.proposed',
+        screenId,
+        summary: 'A'.repeat(280),
+        patch: [{ op: 'add', path: '/children/0/children/4/props/aria-label', value: 'B'.repeat(200) }],
+      },
+      { type: 'done' },
+    ];
+    const body = events
+      .map(
+        (event, id) =>
+          `id: ${String(id)}\nevent: ${event.type}\ndata: ${JSON.stringify({ ...event, id })}\n\n`,
+      )
+      .join('');
+    await route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body });
+  });
+  await page.getByRole('button', { name: 'Choose an element from a list' }).click();
+  await page.getByRole('button', { name: 'Button “Continue” in Stack, Centered' }).click();
+  await ask(page, 'Anything');
   await expect(page.getByRole('button', { name: 'Apply change' })).toBeVisible({ timeout: 15_000 });
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),

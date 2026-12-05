@@ -75,7 +75,7 @@ New events: `step.started` accepts `edit`; `patch.proposed` has the screen id, t
 
 ## Known limits (from the review of PR B)
 
-- A tree that Map ended with `fallback` has problems, and the server refuses to save an invalid tree. So after an edit, Undo back to that first tree gets a 400 from the save endpoint. PR D must show this in the page: the earlier tree is shown, but it is not saved, and the card says why.
+- A tree that Map ended with `fallback` has problems, and the server refuses to save an invalid tree. So after an edit, Undo back to that first tree gets a 400 from the save endpoint. In PR D, Undo then does not happen: the screen on show stays the tree that the server saved, and the page says why. This keeps the page and the server on one tree.
 - There is no sign-in and no rate limit. A screen id is the only gate, as for the other endpoints. Edit is the most expensive endpoint, so a limit comes with the deploy in week 6.
 - The summary comes from the model and can describe the patch wrongly. The diff card in PR D shows the lines of `describePatch`, and the summary only as a title.
 

@@ -1,7 +1,6 @@
 'use client';
 
 import { Button, Inline, Panel, Spinner, Stack, Text } from '@transpose/ds';
-import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import type { MapProgress } from '../lib/map-progress.ts';
 import type { BuildPhase } from '../lib/use-build.ts';
@@ -9,10 +8,6 @@ import type { PreviewWidth } from '../lib/preview-messages.ts';
 import type { ScreenIds } from '../lib/api.ts';
 import { BuiltScreen } from './built-screen.tsx';
 import { PreviewPanel } from './preview-panel.tsx';
-
-const ProblemsBadge = dynamic(() => import('./problems-badge.tsx').then((module) => module.ProblemsBadge), {
-  ssr: false,
-});
 
 /** Props of {@link BuildPanel}. */
 export interface BuildPanelProps {
@@ -85,19 +80,9 @@ export function BuildPanel({ ids, phase, progress, message, onBuild, onCancel }:
         )}
 
         {phase === 'built' && progress.fallback && (
-          <div role="alert">
-            <Stack gap="2">
-              <Inline gap="2">
-                <ProblemsBadge tree={progress.tree} />
-                <Text tone="danger">
-                  Some parts do not match the design system. They show as placeholders.
-                </Text>
-              </Inline>
-              <Inline>
-                <Button onClick={build}>Build again</Button>
-              </Inline>
-            </Stack>
-          </div>
+          <Inline>
+            <Button onClick={build}>Build again</Button>
+          </Inline>
         )}
 
         {showPreview && (
@@ -112,7 +97,14 @@ export function BuildPanel({ ids, phase, progress, message, onBuild, onCancel }:
         )}
 
         {phase === 'built' && (
-          <BuiltScreen key={builds} ids={ids} built={progress.tree} width={width} onWidthChange={setWidth} />
+          <BuiltScreen
+            key={builds}
+            ids={ids}
+            built={progress.tree}
+            fallback={progress.fallback}
+            width={width}
+            onWidthChange={setWidth}
+          />
         )}
       </Stack>
     </Panel>

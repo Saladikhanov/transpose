@@ -4,12 +4,13 @@ import { ApiError, saveComponentTree, type ScreenIds } from './api.ts';
 import { messageOf } from './errors.ts';
 import { canUndo, pushHistory, startHistory, undoHistory } from './history.ts';
 
-const NOT_SAVED =
-  'This earlier version has problems that the server does not save. It is shown here only, and the saved screen is the one before.';
+const UNDO_REFUSED =
+  'Undo stops here. The earlier version has problems, and the server does not save a screen with problems.';
 
 /**
- * The tree on show for one built screen, and the steps of Undo. Apply sends the new tree to the server first, and puts
- * it on show only when the server saved it. Undo does the same for the earlier tree. The steps are kept in memory.
+ * The tree on show for one built screen, and the steps of Undo. The tree on show is always the tree that the server saved:
+ * Apply and Undo send the tree to the server first, and put it on show only when the server saved it (decision
+ * `undo-in-the-browser`). Each returns whether the step happened. The steps are kept in memory.
  */
 export function useTreeHistory(ids: ScreenIds | undefined, built: unknown) {
   const [history, setHistory] = useState(() => startHistory(built));
@@ -39,25 +40,26 @@ export function useTreeHistory(ids: ScreenIds | undefined, built: unknown) {
     [history.present, ids],
   );
 
-  const undo = useCallback(async (): Promise<void> => {
+  const undo = useCallback(async (): Promise<boolean> => {
     const previous = undoHistory(history);
-    if (ids === undefined || previous === history) return;
+    if (ids === undefined || previous === history) return false;
     setSaving(true);
     setMessage(undefined);
     try {
       await saveComponentTree(ids, previous.present);
       setHistory(previous);
+      return true;
     } catch (error) {
-      if (error instanceof ApiError && error.status === 400) {
-        setHistory(previous);
-        setMessage(NOT_SAVED);
-      } else {
-        setMessage(messageOf(error));
-      }
+      setMessage(error instanceof ApiError && error.status === 400 ? UNDO_REFUSED : messageOf(error));
+      return false;
     } finally {
       setSaving(false);
     }
   }, [history, ids]);
 
-  return { tree: history.present, canUndo: canUndo(history), saving, message, apply, undo };
+  const clearMessage = useCallback(() => {
+    setMessage(undefined);
+  }, []);
+
+  return { tree: history.present, canUndo: canUndo(history), saving, message, apply, undo, clearMessage };
 }
