@@ -10,5 +10,5 @@ The reasoning is in [two-step-pipeline](../decisions/two-step-pipeline.md) and [
 6. Record every AI call in `ai_calls`: model, prompt version, tokens, cost, latency, repairs, tool calls, fallback.
 7. Set a timeout on every AI call. Stop the model call when the client disconnects.
 8. Do not send personal data to a model when you can remove it. Do not log image content.
-9. A change to a prompt or a model needs eval results in the PR.
+9. A change to a prompt or a model needs eval results in the PR. A test in `evals` checks this: it fails when the committed results do not match the prompts (see [evals-gate-reads-committed-results](../decisions/evals-gate-reads-committed-results.md)).
 10. Prompts tell the model not to invent content. Generated screens use the text read from the screenshot, or neutral placeholders. Never invented prices, names or facts.

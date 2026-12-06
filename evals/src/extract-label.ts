@@ -16,7 +16,7 @@ export async function extractLabel(page: Page): Promise<ExtractedLabel> {
     const naturalText = (element: Element): string => {
       if (element instanceof HTMLInputElement) return clean(element.value || element.placeholder);
       if (element instanceof HTMLSelectElement) return clean(element.selectedOptions[0]?.textContent);
-      return clean(element.textContent);
+      return clean(element instanceof HTMLElement ? element.innerText : element.textContent);
     };
     const textOf = (element: Element): string => {
       const explicit = element.getAttribute('data-text');

@@ -49,6 +49,13 @@ describe('extractLabel', () => {
     expect(label.regions[0]?.elements.map((element) => element.text)).toEqual(['one two', '']);
   });
 
+  it('reads text as the screenshot shows it, with the effect of CSS', async () => {
+    const label = await extract(
+      `<section data-region="content"><p data-el="heading" style="text-transform:uppercase">Messages</p></section>`,
+    );
+    expect(label.regions[0]?.elements[0]?.text).toBe('MESSAGES');
+  });
+
   it.each([
     [
       'text outside an element',

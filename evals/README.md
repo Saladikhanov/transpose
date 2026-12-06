@@ -29,8 +29,27 @@ All 20 screens are invented. They have no real product, no real person and no em
 ## Choices for the label
 
 - A row of a list is one `list-item`. Its text is the text of its cells, joined with single spaces. The header row of a table is one `text`.
-- A checkbox and a radio button carry the text beside them. A switch has an empty text, and the text beside it is a separate `text`.
-- A `heading` is the title of a screen or of a block, or a key figure in a card. A price in a line of text is a `text`.
+- A checkbox and a radio button carry the text beside them. A switch has an empty text, and the text beside it is a separate `text`: the text is not part of the control.
+- A `heading` is the title of a screen or of a block, or a key figure in a card. A small section title in a list (not bigger than the text) is a `text`. A price in a line of text is a `text`.
+
+## Run the eval
+
+```bash
+docker compose up -d db
+pnpm db:migrate
+pnpm --filter @transpose/evals eval
+pnpm --filter @transpose/evals eval:report
+```
+
+The command starts the API of this repository on port 4200 with the settings of `.env` (`AI_PROVIDER`, `AI_MODEL_ANALYZE`, `AI_MODEL_MAP` and the key), runs each screen one at a time, and writes `results/<date>-<provider>-<model>.json` after each screen. Analyze reads the screenshot. Map starts from the plan made from the label, so the two numbers do not depend on each other. A run that stops is continued by the same command. It repeats only the steps that never ran, and the steps that got "The model is busy". A step that failed for another reason stays in the results, as a real failure. Add `--fresh` to start again, or `--only login,checkout-mobile` for some screens.
+
+The free tier of Gemini allows 15 requests a minute. One Map step can use many requests. A step that gets "The model is busy" waits 30 seconds, and runs again. A step runs at most 4 times in one run. The results file counts the tries of each step (`attempts`), and `docs/evals.md` says how many steps ran more than once.
+
+`pnpm check` runs a test that reads the newest results file. It fails in four cases. A screen, its label, a prompt (the version or the text) or the manifest changed after the run. A number is below the floor in `thresholds.json`. `docs/evals.md` is not the report of that file. Commit the results file, `docs/evals.md` and, when you lower the floor, `thresholds.json` with the reason.
+
+The eval writes projects and `ai_calls` rows into the database of `.env`, about 40 projects for one full run. The API deletes the uploads after 24 hours. A run that goes on after midnight UTC keeps writing to the same file. One file is kept for each provider and Analyze model, and the gate reads the newest file by name.
+
+Model answers change from run to run. If a number is just under the floor, run the eval again before you look for a cause.
 
 ## Make the files
 

@@ -8,12 +8,15 @@
   },
   "scripts": {
     "dataset": "node src/build-dataset.ts",
+    "eval": "node src/run.ts",
+    "eval:report": "node src/write-report.ts",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
     "@playwright/test": "1.65.1",
+    "@transpose/ai": "workspace:*",
     "@transpose/events": "workspace:*",
     "@transpose/manifest": "workspace:*",
     "zod": "^4.6.7"

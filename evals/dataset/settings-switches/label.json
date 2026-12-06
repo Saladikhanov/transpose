@@ -6,7 +6,7 @@
     "width": 390,
     "height": 844
   },
-  "sourceHash": "bb316fe527e249d4b21b319701ca17c0288b3acb2185b67a80dc3a83dd35b452",
+  "sourceHash": "7d1f1dbbce9141f216b7cf428a533920dd39b4dcea246a7e4a53cb9faa3173bd",
   "regions": [
     {
       "role": "header",
@@ -23,7 +23,7 @@
       "label": "Messages",
       "elements": [
         {
-          "kind": "heading",
+          "kind": "text",
           "text": "Messages"
         },
         {
@@ -49,7 +49,7 @@
       "label": "Email",
       "elements": [
         {
-          "kind": "heading",
+          "kind": "text",
           "text": "Email"
         },
         {
