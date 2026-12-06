@@ -2,30 +2,30 @@
 
 - **Spec:** 000-mvp, F10 (evals), section 9 (Analyze, Map, Visual judge, Quality floor rows)
 - **Size:** Normal
-- **Status:** Draft 2026-12-06. Not agreed: the question ledger has open questions
+- **Status:** Agreed 2026-12-06 (questions 1 to 4). Questions 5 and 6 close during the work
 
 ## Behaviour
 
 When this work is done:
 
-1. `pnpm eval` runs Analyze and Map on **20 labelled screenshots** with the `anthropic` provider. It prints one table and writes `evals/results/<date>-<model>.json`.
+1. `pnpm eval` runs Analyze and Map on **20 labelled screenshots** with the provider that `AI_PROVIDER` names. The first runs use the free Gemini tier (question 1). The results file and `docs/evals.md` name the provider and the model. It prints one table and writes `evals/results/<date>-<model>.json`.
 2. The table shows: Analyze element recall and precision; Map validity (valid tree after repair, count of repairs, count of placeholders from `countPlaceholders`, count of `validateTree` errors per screen); visual judge score; quality floor (axe violations, touch targets); tokens, cost and latency per screen.
 3. `docs/evals.md` is **generated** from the latest results file by a script. A person does not edit it.
 4. CI fails when the committed results file is below the thresholds: Analyze recall below 0.85, precision below 0.80, or Map validity below 100%. CI **does not call a model** (see question 3).
-5. The `anthropic` provider works through the same `AiProvider` interface as `google`: JSON text, tools, streaming, retry on 429 and 503, `ai_calls` rows with a price.
+5. The runner works with any `AiProvider`. Gemini needs no new code. The `anthropic` provider (PR A) is optional and comes when the owner has a key.
 6. Each scorer is a pure function with unit tests. The scorers run in CI on fixed inputs, with no model.
 
 ## Approach
 
-Five PRs. Each one can be merged alone.
+Five PRs. Each one can be merged alone. The order is B, C, D, E. PR A waits for a key.
 
-| PR                       | Content                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A · Anthropic provider   | `packages/ai`: `AnthropicProvider` on `@anthropic-ai/sdk`. `ProviderName` gets `anthropic`. `selectProvider` accepts `AI_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`. Prices are already in `prices.ts`. Prompt caching for the manifest in the Map prompt. Unit tests with a stubbed client. A manual spike with the real key, written in the PR                                                         |
-| B · Dataset              | `evals/dataset/`: 20 screenshots (PNG) and 20 label files (`<id>.json`: the expected semantic tree, reduced to element kinds, text and grouping). Loader with zod. A README that says where each screenshot comes from                                                                                                                                                                                     |
-| C · Scorers              | `evals/scorers/`: element matching (kind and text), recall and precision; Map validity and DS rule count (reuse `validateTree`); quality floor (axe on the rendered tree, touch targets ≥ 44 px). Pure code with unit tests on small fixed examples                                                                                                                                                        |
-| D · Runner, report, gate | `evals/run.ts`: for each screenshot, call the real API in-process path (see "How the runner calls the model"), score, write the results file. `evals/report.ts` writes `docs/evals.md`. `evals/gate.ts` checks the results file against the thresholds. CI job `evals-gate`                                                                                                                                |
-| E · Visual judge         | Render the component tree to an image (Playwright and the `/preview` route; PR E first checks how the route receives a tree, and adds a small way to pass one in if it has none). A second model (a different model from the one that mapped) scores original vs result on a checklist: hierarchy, grouping, order, text kept. Judge prompt is a versioned file. Agreement check on 5 screens by the owner |
+| PR                                                 | Content                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A · Anthropic provider (optional, waits for a key) | `packages/ai`: `AnthropicProvider` on `@anthropic-ai/sdk`. `ProviderName` gets `anthropic`. `selectProvider` accepts `AI_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`. Prices are already in `prices.ts`. Prompt caching for the manifest in the Map prompt. Unit tests with a stubbed client. A manual spike with the real key, written in the PR                                                         |
+| B · Dataset                                        | `evals/dataset/`: 20 screenshots (PNG) and 20 label files (`<id>.json`: the expected semantic tree, reduced to element kinds, text and grouping). Loader with zod. A README that says where each screenshot comes from                                                                                                                                                                                     |
+| C · Scorers                                        | `evals/scorers/`: element matching (kind and text), recall and precision; Map validity and DS rule count (reuse `validateTree`); quality floor (axe on the rendered tree, touch targets ≥ 44 px). Pure code with unit tests on small fixed examples                                                                                                                                                        |
+| D · Runner, report, gate                           | `evals/run.ts`: for each screenshot, call the real API in-process path (see "How the runner calls the model"), score, write the results file. `evals/report.ts` writes `docs/evals.md`. `evals/gate.ts` checks the results file against the thresholds. CI job `evals-gate`                                                                                                                                |
+| E · Visual judge                                   | Render the component tree to an image (Playwright and the `/preview` route; PR E first checks how the route receives a tree, and adds a small way to pass one in if it has none). A second model (a different model from the one that mapped) scores original vs result on a checklist: hierarchy, grouping, order, text kept. Judge prompt is a versioned file. Agreement check on 5 screens by the owner |
 
 **The dataset (PR B).** Rule: the screenshots are our own. No real product, no employer screen, no personal data (the free tier of Gemini and the Claude API are both outside the repo). Two sources are possible (question 2). The recommended one: we **write each screen as a small HTML page**, take a screenshot with Playwright, and write the label from the same page. Then the label is exact, with no hand work on the picture. To avoid a test that only measures our own DS, the HTML does not use the DS: it uses plain HTML and a few different visual styles (flat, dense, card-based, dark). The 20 screens cover: login, signup, settings, list, table, dashboard, checkout, empty state, error state, modal, onboarding, search results, profile, form with validation, and some with text in more than one language.
 
@@ -39,11 +39,11 @@ Five PRs. Each one can be merged alone.
 
 **The visual judge (PR E).** The judge sees two images and a checklist, and answers JSON with a score 1 to 5 per item and one short reason per item. The judge model is not the same as the model that mapped (self-preference is a known bias). A judge is itself a model, so we check it: the owner scores 5 screens by hand, and we report how close the judge is. The judge score has a start target of 4 of 5 on average and is **not** in the gate until the check shows the judge is stable (question 5).
 
-**Cost.** One full run is 20 screens × (Analyze + Map + judge). With `claude-sonnet-5-5` for Analyze and Map and Haiku for the judge, the estimate is a few US dollars. PR A measures the real cost per screen and the plan ledger records it before PR D runs a full eval.
+**Cost.** On the free Gemini tier a run costs nothing, but it is slow and the model is often busy (503). The runner runs one screen at a time and uses the retry of `runStructured`. A run that hits the daily limit stops and keeps the screens it finished; the next run continues. For a paid model, one full run is 20 screens × (Analyze + Map + judge). With `claude-sonnet-5-5` for Analyze and Map and Haiku for the judge, the estimate is a few US dollars. PR A measures the real cost per screen and the plan ledger records it before PR D runs a full eval.
 
 ## Proof
 
-- PR A: unit tests for the provider with a stubbed client (text, tools, retry on 429, no retry after the first item, usage, price). One real call in the PR report with the `ai_calls` row.
+- PR A (when it runs): unit tests for the provider with a stubbed client (text, tools, retry on 429, no retry after the first item, usage, price). One real call in the PR report with the `ai_calls` row.
 - PR B: a test that loads all 20 labels with zod and checks each PNG exists, is a PNG, and is under 500 KB.
 - PR C: unit tests per scorer on small inputs, including: duplicate elements, text with different spacing, an element with no text, a found element that matches nothing, an empty found list (recall 0, precision defined as 0).
 - PR D: a test of the gate with three fixed results files (pass, below threshold, stale prompt version). One real full run; the numbers go in the PR and in `docs/evals.md`.
@@ -61,15 +61,15 @@ Five PRs. Each one can be merged alone.
 - `evals-gate-reads-committed-results`: CI checks a committed results file and never calls a model. Alternatives: live evals in CI (cost, secret, flaky numbers), no gate (rule 9 stays a promise).
 - `eval-dataset-is-written-html`: screens are made from our own HTML, with labels from the same source. Alternatives: hand-labelled real screenshots (privacy, labour), screens made with the DS (the test would measure itself).
 - `judge-model-differs-from-mapper`: the judge is a different model from the mapper. Alternative: same model (self-preference).
-- Update `ai-provider-per-environment` (Status and the table) when PR A lands.
+- Update `ai-provider-per-environment` now: evals may run on the free tier, and the numbers say which provider made them. Update it again when PR A lands.
 
 ## Question ledger
 
-| #   | Question                                                                                                                                            | Status                                                                                                                                       |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Money. The owner has no paid Anthropic key and wants no cost. Proposal: run the evals on the free Gemini tier now, and make PR A (Claude) optional. | **Open.** Needs the owner's yes. If yes: the evals are labelled "Gemini free tier" and decision `ai-provider-per-environment` gets an update |
-| 2   | Dataset source.                                                                                                                                     | Closed 2026-12-06: written HTML screens                                                                                                      |
-| 3   | Gate.                                                                                                                                               | Closed 2026-12-06: committed results file, no key in CI                                                                                      |
-| 4   | Runner.                                                                                                                                             | Closed 2026-12-06: through the real API with Postgres                                                                                        |
-| 5   | Is the judge in the gate? Plan says no, until the owner's check on 5 screens shows it is stable.                                                    | Open, closes in PR E                                                                                                                         |
-| 6   | Which model for Analyze and Map in the evals.                                                                                                       | Open, depends on question 1                                                                                                                  |
+| #   | Question                                                                                                                    | Status                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 1   | Money. The owner has no paid Anthropic key and wants no cost. Evals run on the free Gemini tier; PR A (Claude) is optional. | Closed 2026-12-06: yes                                  |
+| 2   | Dataset source.                                                                                                             | Closed 2026-12-06: written HTML screens                 |
+| 3   | Gate.                                                                                                                       | Closed 2026-12-06: committed results file, no key in CI |
+| 4   | Runner.                                                                                                                     | Closed 2026-12-06: through the real API with Postgres   |
+| 5   | Is the judge in the gate? Plan says no, until the owner's check on 5 screens shows it is stable.                            | Open, closes in PR E                                    |
+| 6   | Which Gemini model for the evals (the free tier changes often; `AI_MODEL_*` set it).                                        | Open, closes in PR D with the first run                 |
