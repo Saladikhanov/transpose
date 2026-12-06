@@ -12,14 +12,15 @@ Tests and CI must not spend money or depend on a network. The owner has no paid 
 
 `AI_PROVIDER` selects the provider:
 
-| Environment                  | Provider                    | Key                 |
-| ---------------------------- | --------------------------- | ------------------- |
-| Tests and CI                 | `fake`                      | none                |
-| Local development            | `google` (Gemini free tier) | `GEMINI_API_KEY`    |
-| Evals and demo (from week 4) | `anthropic` (Claude)        | `ANTHROPIC_API_KEY` |
+| Environment         | Provider                                    | Key                                     |
+| ------------------- | ------------------------------------------- | --------------------------------------- |
+| Tests and CI        | `fake`                                      | none                                    |
+| Local development   | `google` (Gemini free tier)                 | `GEMINI_API_KEY`                        |
+| Evals (from week 4) | `google` now, `anthropic` when a key exists | `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` |
+| Demo                | `anthropic` (Claude)                        | `ANTHROPIC_API_KEY`                     |
 
 - All providers implement one small `AiProvider` interface in `packages/ai`. Gemini uses `@ai-sdk/google`; Claude will use the official `@anthropic-ai/sdk`.
-- Results from Gemini free tier are never quality evidence. Quality numbers come from evals on the evals provider.
+- Results from Gemini free tier are not evidence for the demo model. Evals may run on the free tier while there is no paid key (plan 007). Every results file and `docs/evals.md` name the provider and the model that made the numbers. A Claude run is added when a key exists, and the two are compared.
 - On 429 or 503, a call retries twice (1 s, 4 s), and only before the first partial output. Then it fails with a retryable error. There is no silent switch to another model, so every trace row names the model that answered.
 - A model with no price in `packages/ai/src/prices.ts` records `cost_usd` as null, never a guess.
 
