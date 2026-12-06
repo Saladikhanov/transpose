@@ -6,7 +6,7 @@
     "width": 390,
     "height": 844
   },
-  "sourceHash": "45744b5953622bbe262e373bd7871f9819351fe280edc9b246db071e437d1f89",
+  "sourceHash": "3c2b65a17c262762a61212a6984182c5b54c1f0b7035cbe4e706cbabfbc88c2b",
   "regions": [
     {
       "role": "header",
@@ -28,17 +28,16 @@
       "elements": [
         {
           "kind": "text-input",
-          "text": "you@example.com",
-          "label": "Email"
+          "text": "you@example.com"
         },
         {
           "kind": "text-input",
-          "text": "Password",
-          "label": "Password"
+          "text": "Password"
         },
         {
           "kind": "button",
-          "text": "Sign in"
+          "text": "Sign in",
+          "emphasis": "primary"
         }
       ]
     },

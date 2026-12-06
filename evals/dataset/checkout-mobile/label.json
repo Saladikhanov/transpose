@@ -6,7 +6,7 @@
     "width": 390,
     "height": 844
   },
-  "sourceHash": "11bc3de6ac9dae4ff2ae65642b47c28b77b37b5e440446c9eac9465a9488e38b",
+  "sourceHash": "3d2954d2426f2e46471cc965efc07b0e0fa0a3031d3552440119b287fe2eb576",
   "regions": [
     {
       "role": "header",
@@ -44,8 +44,7 @@
         },
         {
           "kind": "select",
-          "text": "Portugal",
-          "label": "Country"
+          "text": "Portugal"
         }
       ]
     },
@@ -55,7 +54,8 @@
       "elements": [
         {
           "kind": "button",
-          "text": "Pay $48.00"
+          "text": "Pay $48.00",
+          "emphasis": "primary"
         }
       ]
     }

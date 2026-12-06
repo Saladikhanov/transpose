@@ -32,7 +32,8 @@
       "elements": [
         {
           "kind": "button",
-          "text": "Try again"
+          "text": "Try again",
+          "emphasis": "primary"
         },
         {
           "kind": "link",

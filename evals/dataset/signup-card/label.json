@@ -6,7 +6,7 @@
     "width": 1280,
     "height": 800
   },
-  "sourceHash": "0e4a07430d4df5d311b2618649f41e558f8c1f3d5a3ad0523f304090da17721e",
+  "sourceHash": "b4912cf6f9bd6d328f0a2eb45801092f54322c487c2c550fa489779ae837891b",
   "regions": [
     {
       "role": "header",
@@ -24,18 +24,15 @@
       "elements": [
         {
           "kind": "text-input",
-          "text": "Jane Doe",
-          "label": "Full name"
+          "text": "Jane Doe"
         },
         {
           "kind": "text-input",
-          "text": "jane@example.com",
-          "label": "Work email"
+          "text": "jane@example.com"
         },
         {
           "kind": "select",
-          "text": "Designer",
-          "label": "Role"
+          "text": "Designer"
         },
         {
           "kind": "checkbox",
@@ -53,7 +50,8 @@
         },
         {
           "kind": "button",
-          "text": "Create account"
+          "text": "Create account",
+          "emphasis": "primary"
         }
       ]
     }

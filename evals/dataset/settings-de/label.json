@@ -6,7 +6,7 @@
     "width": 1280,
     "height": 800
   },
-  "sourceHash": "a59291ffeefe7cf2ccc988d18f57798903ada5949f4c7d12f1ec513c3b929b9f",
+  "sourceHash": "4bdc0d5fccf733b6b60154158179ef2740fd16100a26d46022dad39103a351d9",
   "regions": [
     {
       "role": "header",
@@ -24,8 +24,7 @@
       "elements": [
         {
           "kind": "select",
-          "text": "Deutsch",
-          "label": "Sprache"
+          "text": "Deutsch"
         },
         {
           "kind": "checkbox",
@@ -37,7 +36,8 @@
         },
         {
           "kind": "button",
-          "text": "Speichern"
+          "text": "Speichern",
+          "emphasis": "primary"
         }
       ]
     }

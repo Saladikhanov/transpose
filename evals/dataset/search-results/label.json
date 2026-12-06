@@ -6,7 +6,7 @@
     "width": 1280,
     "height": 800
   },
-  "sourceHash": "66458902486a464fbc54890ca481419b522f7d3ee8062a708f2e7b57c77606d1",
+  "sourceHash": "a0e0d6cd063cb12123783b90d8d7add87d11adc6b324af795a91d1a098553534",
   "regions": [
     {
       "role": "header",
@@ -14,8 +14,7 @@
       "elements": [
         {
           "kind": "text-input",
-          "text": "best hiking boots",
-          "label": "Search"
+          "text": "best hiking boots"
         }
       ]
     },

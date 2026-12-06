@@ -12,6 +12,7 @@ const labelElementSchema = z.strictObject({
   kind: z.enum(ELEMENT_KINDS),
   text: z.string(),
   label: z.string().optional(),
+  emphasis: z.enum(['primary', 'secondary', 'none']).optional(),
 });
 
 /**

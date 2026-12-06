@@ -6,7 +6,7 @@
     "width": 390,
     "height": 844
   },
-  "sourceHash": "2da4fb7732ac91daa6f89b669cb7c3420f17b7fa1e5c544c57786bbd156da1d8",
+  "sourceHash": "816ac464107bcda072d238a83ef4d27b7a039d8e09804594cf9ef0a12b842f87",
   "regions": [
     {
       "role": "header",
@@ -24,17 +24,16 @@
       "elements": [
         {
           "kind": "text-input",
-          "text": "nome@exemplo.pt",
-          "label": "Correio eletrónico"
+          "text": "nome@example.com"
         },
         {
           "kind": "text-input",
-          "text": "Palavra-passe",
-          "label": "Palavra-passe"
+          "text": "Palavra-passe"
         },
         {
           "kind": "button",
-          "text": "Entrar"
+          "text": "Entrar",
+          "emphasis": "primary"
         }
       ]
     },

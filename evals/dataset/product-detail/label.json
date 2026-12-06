@@ -6,7 +6,7 @@
     "width": 1280,
     "height": 800
   },
-  "sourceHash": "6d83e80fec32e689506d255ff0f6accd3f2beb09068c7443b6e4055a5d61768b",
+  "sourceHash": "3c8b2a64e0b29682623ae5ca930f6cf1d56604087e2c396b667ed6a6a1e09a73",
   "regions": [
     {
       "role": "content",
@@ -40,12 +40,12 @@
         },
         {
           "kind": "select",
-          "text": "Medium",
-          "label": "Size"
+          "text": "Medium"
         },
         {
           "kind": "button",
-          "text": "Add to cart"
+          "text": "Add to cart",
+          "emphasis": "primary"
         }
       ]
     }

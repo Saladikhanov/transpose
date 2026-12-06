@@ -29,6 +29,15 @@ describe('the dataset', () => {
     },
   );
 
+  it('has at most one primary element on a screen', () => {
+    for (const entry of entries) {
+      const primary = entry.label.regions
+        .flatMap((r) => r.elements)
+        .filter((el) => el.emphasis === 'primary');
+      expect(primary.length, entry.label.id).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('covers the element kinds the plan needs', () => {
     const kinds = new Set(
       entries.flatMap((e) => e.label.regions.flatMap((r) => r.elements.map((el) => el.kind))),

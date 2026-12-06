@@ -42,7 +42,8 @@
       "elements": [
         {
           "kind": "button",
-          "text": "Continue"
+          "text": "Continue",
+          "emphasis": "primary"
         },
         {
           "kind": "link",

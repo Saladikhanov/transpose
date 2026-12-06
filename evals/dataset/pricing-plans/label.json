@@ -6,7 +6,7 @@
     "width": 1280,
     "height": 800
   },
-  "sourceHash": "da66159783ddc5fca483151b630b90f1634a6e4d29a2a21d981c77b466ba313f",
+  "sourceHash": "57a8a4a95887970729e965bf7cab40d58fc811735549dcedcca4f5943859c3da",
   "regions": [
     {
       "role": "header",
@@ -15,10 +15,6 @@
         {
           "kind": "heading",
           "text": "Simple pricing"
-        },
-        {
-          "kind": "badge",
-          "text": "Most popular: Team"
         }
       ]
     },
@@ -41,6 +37,10 @@
         {
           "kind": "button",
           "text": "Choose Solo"
+        },
+        {
+          "kind": "badge",
+          "text": "Most popular"
         },
         {
           "kind": "heading",

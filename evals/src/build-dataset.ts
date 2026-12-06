@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { DATASET_DIR, labelSchema, sourceHashOf } from './dataset.ts';
@@ -29,7 +29,6 @@ async function main(): Promise<void> {
       const extracted = await extractLabel(page);
       const label = labelSchema.parse({ id, ...extracted, viewport: size, sourceHash: sourceHashOf(html) });
       await page.screenshot({ path: join(folder, 'screenshot.png'), fullPage: true });
-      mkdirSync(folder, { recursive: true });
       writeFileSync(join(folder, 'label.json'), `${JSON.stringify(label, null, 2)}\n`);
       await context.close();
       const elementCount = label.regions.flatMap((region) => region.elements).length;

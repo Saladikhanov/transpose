@@ -6,7 +6,7 @@
     "width": 1280,
     "height": 800
   },
-  "sourceHash": "65c21930e6c6164f379382a637d728eebed03b420fb4dfcff573467e223a4890",
+  "sourceHash": "d57cbe6cc3a10cf86de8cc416e3f2d1c255f8d1c78c429f2952ec3d94f682644",
   "regions": [
     {
       "role": "header",
@@ -24,8 +24,7 @@
       "elements": [
         {
           "kind": "text-input",
-          "text": "",
-          "label": "Street"
+          "text": ""
         },
         {
           "kind": "text",
@@ -33,8 +32,7 @@
         },
         {
           "kind": "text-input",
-          "text": "12",
-          "label": "Postal code"
+          "text": "12"
         },
         {
           "kind": "text",

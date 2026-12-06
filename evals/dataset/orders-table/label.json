@@ -6,7 +6,7 @@
     "width": 1280,
     "height": 800
   },
-  "sourceHash": "a9d29265062598fa63a57c1c5226ffd9c427a91fc9e24ad05584b05d09f4e4b4",
+  "sourceHash": "6e1ae7fbcbce452e325d1623330c5971e01f5f1f13ae40ef229d56ebf015f8b4",
   "regions": [
     {
       "role": "header",
@@ -24,12 +24,12 @@
       "elements": [
         {
           "kind": "select",
-          "text": "All orders",
-          "label": "Status"
+          "text": "All orders"
         },
         {
           "kind": "button",
-          "text": "Export CSV"
+          "text": "Export CSV",
+          "emphasis": "primary"
         }
       ]
     },
@@ -38,7 +38,7 @@
       "label": "Order table",
       "elements": [
         {
-          "kind": "list-item",
+          "kind": "text",
           "text": "Order Customer Total"
         },
         {

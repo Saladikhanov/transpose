@@ -26,7 +26,8 @@
         },
         {
           "kind": "button",
-          "text": "Delete"
+          "text": "Delete",
+          "emphasis": "primary"
         }
       ]
     }

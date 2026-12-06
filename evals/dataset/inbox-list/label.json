@@ -6,7 +6,7 @@
     "width": 1280,
     "height": 800
   },
-  "sourceHash": "9580e82b3a5bf89524efbfa7bd72c23799068cc4aa5b1c9c3ed651a4e75e3608",
+  "sourceHash": "865b0ab22c4b38090ef02735c03498f4689dc65be5bc3841570863bd54338802",
   "regions": [
     {
       "role": "navigation",
@@ -40,8 +40,7 @@
         },
         {
           "kind": "text-input",
-          "text": "Search messages",
-          "label": "Search"
+          "text": "Search messages"
         }
       ]
     },

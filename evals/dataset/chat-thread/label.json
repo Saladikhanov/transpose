@@ -6,7 +6,7 @@
     "width": 390,
     "height": 844
   },
-  "sourceHash": "deb800797bc0a8f07679c0adb2ce37d665f3fefce72455662aec42ed7b7b8982",
+  "sourceHash": "64e3bbd8f24138764f180ed724bc23b14484c327a658d285d70ffab234fd8beb",
   "regions": [
     {
       "role": "header",
@@ -50,12 +50,12 @@
       "elements": [
         {
           "kind": "text-input",
-          "text": "Type a message",
-          "label": "Message"
+          "text": "Type a message"
         },
         {
           "kind": "button",
-          "text": "Send"
+          "text": "Send",
+          "emphasis": "primary"
         }
       ]
     }
