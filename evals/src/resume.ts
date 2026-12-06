@@ -4,7 +4,7 @@ import type { Results, ScreenResult } from './results.ts';
 /** What an earlier run must have in common with this run, so that its screens can be kept. */
 export interface RunInputs {
   readonly provider: string;
-  readonly models: { readonly analyze: string; readonly map: string };
+  readonly models: { readonly analyze: string; readonly map: string; readonly judge: string };
   readonly prompts: Readonly<Record<string, PromptRecord>>;
   readonly manifestHash: string;
 }
@@ -16,6 +16,7 @@ export function reusableScreens(earlier: Results | undefined, now: RunInputs): S
     earlier.provider === now.provider &&
     earlier.models.analyze === now.models.analyze &&
     earlier.models.map === now.models.map &&
+    earlier.models.judge === now.models.judge &&
     earlier.manifestHash === now.manifestHash &&
     JSON.stringify(earlier.prompts) === JSON.stringify(now.prompts);
   return same ? earlier.screens : [];

@@ -4,7 +4,8 @@
   "provider": "google",
   "models": {
     "analyze": "gemini-flash-lite-latest",
-    "map": "gemini-flash-lite-latest"
+    "map": "gemini-flash-lite-latest",
+    "judge": "gemini-3.1-flash-lite"
   },
   "prompts": {
     "analyze": {
@@ -30,6 +31,14 @@
     "map-repair": {
       "version": "1",
       "hash": "839514b94f241cc801440257792077dc25481d3bc2a2ce3416a436d6b80b2958"
+    },
+    "judge": {
+      "version": "1",
+      "hash": "bf04683f9f030446ab68973f7407b98aabff3aee919e32d16c4fee072aeb63aa"
+    },
+    "judge-request": {
+      "version": "1",
+      "hash": "3bcdff0dca29fd0f4a210055245e030d7c3dde6c4b09b274e0f9e13a2252438c"
     }
   },
   "manifestHash": "32382917c808589400dac4d2dc9b7c29e74a79f3e5259f57edea59a2bc750ca0",
@@ -41,9 +50,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 450,
+        "outputTokens": 442,
         "costUsd": null,
-        "modelMs": 3008,
+        "modelMs": 7201,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -67,17 +76,145 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 19618,
-        "outputTokens": 451,
+        "inputTokens": 10164,
+        "outputTokens": 456,
         "costUsd": null,
-        "modelMs": 4009,
+        "modelMs": 4362,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "4"
+              },
+              "children": [
+                {
+                  "component": "Inline",
+                  "props": {
+                    "align": "center",
+                    "gap": "3"
+                  },
+                  "children": [
+                    {
+                      "component": "Avatar",
+                      "props": {
+                        "name": "Mia Chen"
+                      }
+                    },
+                    {
+                      "component": "Heading",
+                      "props": {
+                        "level": 1
+                      },
+                      "children": [
+                        "Mia Chen"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "2"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Are you free today?"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Yes, after 5."
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Great, see you at the cafe."
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Perfect."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Inline",
+                  "props": {
+                    "gap": "2"
+                  },
+                  "children": [
+                    {
+                      "component": "Input",
+                      "props": {
+                        "aria-label": "Type a message",
+                        "placeholder": "Type a message"
+                      }
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "primary"
+                      },
+                      "children": [
+                        "Send"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 2,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 3,
+        "grouping": 2,
+        "order": 5,
+        "text": 5,
+        "mean": 3.75,
+        "reasons": {
+          "hierarchy": "The rebuilt version loses the distinct chat bubbles and the header bar, flattening the communication flow.",
+          "grouping": "The original shows distinct sender/receiver grouping via chat bubbles; the rebuilt version presents everything as a flat list.",
+          "order": "The chronological order of the conversation remains consistent from top to bottom.",
+          "text": "All original text content is correctly preserved in the rebuilt version."
+        },
+        "inputTokens": 1414,
+        "outputTokens": 161,
+        "costUsd": null,
+        "modelMs": 2317,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -89,7 +226,7 @@
         "inputTokens": 1327,
         "outputTokens": 396,
         "costUsd": null,
-        "modelMs": 1455,
+        "modelMs": 5260,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -121,17 +258,142 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 27179,
-        "outputTokens": 410,
+        "inputTokens": 9887,
+        "outputTokens": 323,
         "costUsd": null,
-        "modelMs": 8432,
+        "modelMs": 16815,
         "repairs": 0,
-        "retries": 0,
-        "attempts": 1,
+        "retries": 2,
+        "attempts": 2,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Heading",
+                  "props": {
+                    "level": 1
+                  },
+                  "children": [
+                    "Checkout"
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "Heading",
+                      "props": {
+                        "level": 2
+                      },
+                      "children": [
+                        "Delivery"
+                      ]
+                    },
+                    {
+                      "component": "Checkbox",
+                      "props": {
+                        "label": "Standard, 3 to 5 days"
+                      }
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Free"
+                      ]
+                    },
+                    {
+                      "component": "Checkbox",
+                      "props": {
+                        "label": "Express, next day"
+                      }
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "$9.00"
+                      ]
+                    },
+                    {
+                      "component": "Select",
+                      "props": {
+                        "aria-label": "Country",
+                        "defaultValue": "Portugal"
+                      },
+                      "children": [
+                        {
+                          "component": "SelectOption",
+                          "props": {
+                            "label": "Portugal",
+                            "value": "Portugal"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Button",
+                  "props": {
+                    "variant": "primary",
+                    "width": "full"
+                  },
+                  "children": [
+                    "Pay $48.00"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 4,
+        "smallTargets": 2,
+        "smallTargetNames": [
+          "button",
+          "button"
+        ]
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 2,
+        "order": 4,
+        "text": 5,
+        "mean": 4,
+        "reasons": {
+          "hierarchy": "The hierarchy of elements is preserved, with the title, section header, and call-to-action button maintaining their relative importance.",
+          "grouping": "The rebuilt version breaks the logical pairing of delivery options with their respective prices, separating the text labels from the cost indicators which were unified in the original.",
+          "order": "The overall sequence of elements is largely maintained, although the visual flow is slightly interrupted by the changed layout of the delivery options.",
+          "text": "All text content from the original is present in the rebuilt version without any missing or added text."
+        },
+        "inputTokens": 1414,
+        "outputTokens": 196,
+        "costUsd": null,
+        "modelMs": 9719,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -141,17 +403,17 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 514,
+        "outputTokens": 467,
         "costUsd": null,
-        "modelMs": 1735,
+        "modelMs": 13092,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "expected": 9,
         "found": 9,
-        "matched": 5,
-        "recall": 0.5555555555555556,
-        "precision": 0.5555555555555556,
+        "matched": 6,
+        "recall": 0.6666666666666666,
+        "precision": 0.6666666666666666,
         "missed": [
           {
             "kind": "heading",
@@ -164,10 +426,6 @@
           {
             "kind": "heading",
             "text": "2.7%"
-          },
-          {
-            "kind": "image",
-            "text": ""
           }
         ],
         "extra": [
@@ -182,26 +440,229 @@
           {
             "kind": "text",
             "text": "2.7%"
-          },
-          {
-            "kind": "other",
-            "text": ""
           }
         ]
       },
       "map": {
         "status": "ok",
-        "inputTokens": 5826,
-        "outputTokens": 739,
+        "inputTokens": 6203,
+        "outputTokens": 1052,
         "costUsd": null,
-        "modelMs": 8168,
+        "modelMs": 21752,
         "repairs": 0,
-        "retries": 2,
-        "attempts": 2,
+        "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "lg"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Inline",
+                  "props": {
+                    "justify": "between"
+                  },
+                  "children": [
+                    {
+                      "component": "Heading",
+                      "props": {
+                        "level": 1
+                      },
+                      "children": [
+                        "Overview"
+                      ]
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "primary"
+                      },
+                      "children": [
+                        "New report"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Inline",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "Panel",
+                      "props": {
+                        "title": "",
+                        "headingLevel": 2
+                      },
+                      "children": [
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": "2"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "size": "caption",
+                                "tone": "muted"
+                              },
+                              "children": [
+                                "Visitors"
+                              ]
+                            },
+                            {
+                              "component": "Heading",
+                              "props": {
+                                "level": 2
+                              },
+                              "children": [
+                                "12,480"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Panel",
+                      "props": {
+                        "title": "",
+                        "headingLevel": 2
+                      },
+                      "children": [
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": "2"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "size": "caption",
+                                "tone": "muted"
+                              },
+                              "children": [
+                                "Signups"
+                              ]
+                            },
+                            {
+                              "component": "Heading",
+                              "props": {
+                                "level": 2
+                              },
+                              "children": [
+                                "342"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Panel",
+                      "props": {
+                        "title": "",
+                        "headingLevel": 2
+                      },
+                      "children": [
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": "2"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "size": "caption",
+                                "tone": "muted"
+                              },
+                              "children": [
+                                "Conversion"
+                              ]
+                            },
+                            {
+                              "component": "Heading",
+                              "props": {
+                                "level": 2
+                              },
+                              "children": [
+                                "2.7%"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Panel",
+                  "props": {
+                    "title": "Traffic",
+                    "headingLevel": 2
+                  },
+                  "children": [
+                    {
+                      "component": "Image",
+                      "props": {
+                        "alt": "",
+                        "src": "",
+                        "width": 800,
+                        "height": 400
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 1,
+        "violations": [
+          "empty-heading (minor)",
+          "role-img-alt (serious)"
+        ],
+        "targets": 1,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 5,
+        "order": 5,
+        "text": 4,
+        "mean": 4.75,
+        "reasons": {
+          "hierarchy": "The hierarchy remains consistent with the title and action button positioned prominently above the data cards.",
+          "grouping": "The logical grouping of metrics and the placement of the large content area below them are preserved correctly.",
+          "order": "The reading order of elements from top to bottom and left to right is identical between both versions.",
+          "text": "The text content matches, though the rebuilt version adds a 'Traffic' label that was not present in the original screenshot."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 175,
+        "costUsd": null,
+        "modelMs": 11082,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -211,9 +672,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 237,
+        "outputTokens": 238,
         "costUsd": null,
-        "modelMs": 1287,
+        "modelMs": 10105,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -227,17 +688,78 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 4823,
-        "outputTokens": 187,
+        "inputTokens": 4775,
+        "outputTokens": 167,
         "costUsd": null,
-        "modelMs": 1679,
+        "modelMs": 2996,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Heading",
+              "props": {
+                "level": 1
+              },
+              "children": [
+                "No projects yet"
+              ]
+            },
+            {
+              "component": "Text",
+              "props": {},
+              "children": [
+                "Create a project to start. It will show up here."
+              ]
+            },
+            {
+              "component": "Button",
+              "props": {
+                "variant": "primary"
+              },
+              "children": [
+                "Create project"
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 1,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 5,
+        "order": 5,
+        "text": 5,
+        "mean": 5,
+        "reasons": {
+          "hierarchy": "The visual hierarchy remains identical, with the title, subtitle, and action button present in the same relative importance.",
+          "grouping": "The grouping of the text and the action element is maintained consistently.",
+          "order": "The reading order is perfectly preserved from top to bottom.",
+          "text": "The text content matches the original exactly."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 150,
+        "costUsd": null,
+        "modelMs": 10403,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -247,9 +769,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 303,
+        "outputTokens": 310,
         "costUsd": null,
-        "modelMs": 1204,
+        "modelMs": 15014,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -263,17 +785,129 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 19171,
-        "outputTokens": 272,
+        "inputTokens": 5179,
+        "outputTokens": 281,
         "costUsd": null,
-        "modelMs": 4860,
+        "modelMs": 17916,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6",
+                "align": "center"
+              },
+              "children": [
+                {
+                  "component": "Badge",
+                  "props": {
+                    "tone": "neutral"
+                  },
+                  "children": [
+                    "Offline"
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "2",
+                    "align": "center"
+                  },
+                  "children": [
+                    {
+                      "component": "Heading",
+                      "props": {
+                        "level": 1,
+                        "size": "title"
+                      },
+                      "children": [
+                        "No connection"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "body",
+                        "tone": "muted"
+                      },
+                      "children": [
+                        "Check your network and try again."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "3",
+                    "align": "stretch"
+                  },
+                  "children": [
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "primary",
+                        "width": "full"
+                      },
+                      "children": [
+                        "Try again"
+                      ]
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "ghost",
+                        "width": "full"
+                      },
+                      "children": [
+                        "Get help"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 2,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 5,
+        "order": 5,
+        "text": 5,
+        "mean": 5,
+        "reasons": {
+          "hierarchy": "The hierarchy of the elements is identical, starting with the tag, title, subtitle, button, and text link.",
+          "grouping": "All elements are grouped consistently between the original and the rebuilt version.",
+          "order": "The vertical sequence of all components is preserved correctly.",
+          "text": "All text content is accurate and matches the original design exactly."
+        },
+        "inputTokens": 1414,
+        "outputTokens": 154,
+        "costUsd": null,
+        "modelMs": 16157,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -285,7 +919,7 @@
         "inputTokens": 1341,
         "outputTokens": 348,
         "costUsd": null,
-        "modelMs": 1386,
+        "modelMs": 16730,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -299,17 +933,117 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 5045,
-        "outputTokens": 249,
+        "inputTokens": 6531,
+        "outputTokens": 621,
         "costUsd": null,
-        "modelMs": 1486,
-        "repairs": 0,
+        "modelMs": 21473,
+        "repairs": 1,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Heading",
+                  "props": {
+                    "level": 1
+                  },
+                  "children": [
+                    "Billing address"
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "FormField",
+                      "props": {
+                        "label": "Street",
+                        "error": "Enter a street name."
+                      },
+                      "children": [
+                        {
+                          "component": "Input",
+                          "props": {
+                            "invalid": true,
+                            "defaultValue": ""
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "FormField",
+                      "props": {
+                        "label": "Postal code",
+                        "error": "Postal code must have 5 digits."
+                      },
+                      "children": [
+                        {
+                          "component": "Input",
+                          "props": {
+                            "invalid": true,
+                            "defaultValue": "12"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Button",
+                  "props": {
+                    "disabled": true,
+                    "variant": "primary"
+                  },
+                  "children": [
+                    "Save address"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 3,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 5,
+        "order": 5,
+        "text": 4,
+        "mean": 4.75,
+        "reasons": {
+          "hierarchy": "The hierarchy of the elements is maintained correctly between both versions.",
+          "grouping": "The grouping of labels, input fields, and error messages remains consistent.",
+          "order": "The reading order of the form fields and action button is identical.",
+          "text": "The content is identical, but the rebuilt version includes explicit field labels that were implicit or absent in the original."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 157,
+        "costUsd": null,
+        "modelMs": 3304,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -319,9 +1053,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 757,
+        "outputTokens": 653,
         "costUsd": null,
-        "modelMs": 2558,
+        "modelMs": 13237,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -335,20 +1069,179 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 9667,
-        "outputTokens": 1325,
+        "inputTokens": 17601,
+        "outputTokens": 959,
         "costUsd": null,
-        "modelMs": 13486,
+        "modelMs": 38497,
         "repairs": 2,
         "retries": 0,
-        "attempts": 3,
-        "valid": false,
-        "errorCount": 2,
-        "errors": [
-          "slots.content: Unknown slot \"content\" on Split.",
-          "children: Split needs children."
+        "attempts": 1,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false,
+        "tree": {
+          "component": "Split",
+          "props": {
+            "mediaLabel": "Folders"
+          },
+          "slots": {
+            "media": [
+              {
+                "component": "Stack",
+                "props": {
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "weight": "medium"
+                    },
+                    "children": [
+                      "Inbox"
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "weight": "regular"
+                    },
+                    "children": [
+                      "Sent"
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "weight": "regular"
+                    },
+                    "children": [
+                      "Drafts"
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "weight": "regular"
+                    },
+                    "children": [
+                      "Archive"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "4"
+              },
+              "children": [
+                {
+                  "component": "Heading",
+                  "props": {
+                    "level": 1
+                  },
+                  "children": [
+                    "Inbox"
+                  ]
+                },
+                {
+                  "component": "Input",
+                  "props": {
+                    "aria-label": "Search messages",
+                    "type": "search",
+                    "placeholder": "Search messages"
+                  }
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "as": "ul",
+                    "gap": "2"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Mia Chen Lunch on Friday? 09:14"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Omar Haddad Invoice 2041 08:50"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Design team New icons are ready Yesterday"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Lena Fischer Re: contract Yesterday"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Tom Price Photos from the trip Mon"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "Sofia Rossi Meeting notes Mon"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 1,
+        "violations": [
+          "list (serious)"
         ],
-        "fallback": true
+        "targets": 1,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 3,
+        "grouping": 2,
+        "order": 4,
+        "text": 4,
+        "mean": 3.25,
+        "reasons": {
+          "hierarchy": "The main inbox list lacks the visual separation and hierarchy between sender, subject, and timestamp found in the original.",
+          "grouping": "The sidebar elements are now detached from their container, and the email rows are collapsed into a single block without the clear horizontal grouping of the original.",
+          "order": "The reading order is mostly preserved, though the layout of the email items is significantly different due to the lack of columns.",
+          "text": "The text content matches, but the formatting of the email list entries is compressed, merging separate data points into single lines."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 195,
+        "costUsd": null,
+        "modelMs": 8319,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -358,9 +1251,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 402,
+        "outputTokens": 399,
         "costUsd": null,
-        "modelMs": 1481,
+        "modelMs": 16792,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -374,17 +1267,150 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 5521,
-        "outputTokens": 334,
+        "inputTokens": 5788,
+        "outputTokens": 366,
         "costUsd": null,
-        "modelMs": 1642,
+        "modelMs": 9325,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "2"
+                  },
+                  "children": [
+                    {
+                      "component": "Heading",
+                      "props": {
+                        "level": 1,
+                        "size": "title"
+                      },
+                      "children": [
+                        "Welcome back"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "body"
+                      },
+                      "children": [
+                        "Sign in to see your projects."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "FormField",
+                      "props": {
+                        "label": "Email"
+                      },
+                      "children": [
+                        {
+                          "component": "Input",
+                          "props": {
+                            "type": "email",
+                            "defaultValue": "you@example.com",
+                            "autoComplete": "email",
+                            "required": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "FormField",
+                      "props": {
+                        "label": "Password"
+                      },
+                      "children": [
+                        {
+                          "component": "Input",
+                          "props": {
+                            "type": "password",
+                            "defaultValue": "Password",
+                            "autoComplete": "current-password",
+                            "required": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "primary",
+                        "width": "full",
+                        "type": "submit"
+                      },
+                      "children": [
+                        "Sign in"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "size": "body"
+                  },
+                  "children": [
+                    "Forgot your password?"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 3,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 5,
+        "order": 5,
+        "text": 4,
+        "mean": 4.75,
+        "reasons": {
+          "hierarchy": "The visual hierarchy remains consistent with the title and description at the top followed by the form elements.",
+          "grouping": "Elements are grouped logically in the same way, with input fields and the submit button kept together.",
+          "order": "The vertical order of elements is identical between the original and the rebuilt version.",
+          "text": "The text content matches, though the rebuilt version adds field labels ('Email', 'Password') that were not present in the original input placeholders."
+        },
+        "inputTokens": 1414,
+        "outputTokens": 177,
+        "costUsd": null,
+        "modelMs": 17249,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -394,9 +1420,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 330,
+        "outputTokens": 346,
         "costUsd": null,
-        "modelMs": 1381,
+        "modelMs": 8357,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -410,17 +1436,125 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 23928,
-        "outputTokens": 946,
+        "inputTokens": 9036,
+        "outputTokens": 381,
         "costUsd": null,
-        "modelMs": 5827,
-        "repairs": 1,
+        "modelMs": 10903,
+        "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Heading",
+                  "props": {
+                    "level": 1
+                  },
+                  "children": [
+                    "Bem-vindo de volta"
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "FormField",
+                      "props": {
+                        "label": "nome@example.com"
+                      },
+                      "children": [
+                        {
+                          "component": "Input",
+                          "props": {
+                            "type": "email",
+                            "autoComplete": "email",
+                            "defaultValue": "nome@example.com"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "FormField",
+                      "props": {
+                        "label": "Palavra-passe"
+                      },
+                      "children": [
+                        {
+                          "component": "Input",
+                          "props": {
+                            "type": "password",
+                            "autoComplete": "current-password",
+                            "defaultValue": "Palavra-passe"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "primary"
+                      },
+                      "children": [
+                        "Entrar"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "children": [
+                    "Esqueceu-se da palavra-passe?"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 3,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 5,
+        "order": 5,
+        "text": 5,
+        "mean": 5,
+        "reasons": {
+          "hierarchy": "The visual prominence of the main title, input fields, and call-to-action button is correctly maintained in the rebuilt version.",
+          "grouping": "All related elements such as labels and input fields are kept together correctly.",
+          "order": "The sequence of the title, inputs, button, and the link at the bottom is exactly the same as in the original.",
+          "text": "All text content is accurate, consistent with the original language, and correctly placed."
+        },
+        "inputTokens": 1414,
+        "outputTokens": 177,
+        "costUsd": null,
+        "modelMs": 6473,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -432,7 +1566,7 @@
         "inputTokens": 1341,
         "outputTokens": 253,
         "costUsd": null,
-        "modelMs": 1322,
+        "modelMs": 6079,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -446,17 +1580,117 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 6049,
-        "outputTokens": 405,
+        "inputTokens": 5337,
+        "outputTokens": 474,
         "costUsd": null,
-        "modelMs": 3804,
+        "modelMs": 8181,
         "repairs": 0,
         "retries": 0,
-        "attempts": 2,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "children": [
+            {
+              "component": "Dialog",
+              "props": {
+                "title": "Delete file",
+                "open": true
+              },
+              "slots": {
+                "actions": [
+                  {
+                    "component": "Inline",
+                    "props": {
+                      "gap": "2",
+                      "justify": "end"
+                    },
+                    "children": [
+                      {
+                        "component": "Button",
+                        "props": {
+                          "variant": "ghost"
+                        },
+                        "children": [
+                          "Keep file"
+                        ]
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "variant": "primary"
+                        },
+                        "children": [
+                          "Delete"
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "trigger": []
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "Heading",
+                      "props": {
+                        "level": 2
+                      },
+                      "children": [
+                        "Delete report.pdf?"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "This file will be removed for everyone. You cannot undo this."
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [
+          "page-has-heading-one (moderate)"
+        ],
+        "targets": 0,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 1,
+        "grouping": 1,
+        "order": 1,
+        "text": 1,
+        "mean": 1,
+        "reasons": {
+          "hierarchy": "The rebuilt version failed to render the dialog component entirely and shows an error message instead.",
+          "grouping": "The dialog box and its contents are missing in the rebuilt version.",
+          "order": "The elements of the dialog are not present to follow the expected order.",
+          "text": "All original text from the dialog is missing and replaced by an error message."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 155,
+        "costUsd": null,
+        "modelMs": 9501,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -466,9 +1700,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 396,
+        "outputTokens": 394,
         "costUsd": null,
-        "modelMs": 1869,
+        "modelMs": 12950,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -482,17 +1716,133 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 11719,
-        "outputTokens": 296,
+        "inputTokens": 13095,
+        "outputTokens": 493,
         "costUsd": null,
-        "modelMs": 3471,
-        "repairs": 0,
+        "modelMs": 15436,
+        "repairs": 1,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Text",
+                  "props": {
+                    "size": "caption",
+                    "tone": "muted"
+                  },
+                  "children": [
+                    "Step 2 of 3"
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "Image",
+                      "props": {
+                        "alt": "",
+                        "height": 200,
+                        "src": "",
+                        "width": 200
+                      }
+                    },
+                    {
+                      "component": "Heading",
+                      "props": {
+                        "level": 1,
+                        "size": "title"
+                      },
+                      "children": [
+                        "Pick your topics"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {},
+                      "children": [
+                        "We will show news that matches what you like."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "2"
+                  },
+                  "children": [
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "primary"
+                      },
+                      "children": [
+                        "Continue"
+                      ]
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "ghost"
+                      },
+                      "children": [
+                        "Skip for now"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 1,
+        "violations": [
+          "role-img-alt (serious)"
+        ],
+        "targets": 2,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 5,
+        "order": 5,
+        "text": 5,
+        "mean": 5,
+        "reasons": {
+          "hierarchy": "The visual hierarchy is maintained with the title, step indicator, description, and primary button all clearly distinguished.",
+          "grouping": "All elements are grouped consistently between the two versions, keeping related items together.",
+          "order": "The vertical reading order is identical across both layouts.",
+          "text": "All text labels, including the header and subtext, are accurate and present in both versions."
+        },
+        "inputTokens": 1414,
+        "outputTokens": 161,
+        "costUsd": null,
+        "modelMs": 6282,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -502,9 +1852,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 519,
+        "outputTokens": 518,
         "costUsd": null,
-        "modelMs": 1726,
+        "modelMs": 22183,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -557,16 +1907,134 @@
       "map": {
         "status": "ok",
         "inputTokens": 5343,
-        "outputTokens": 656,
+        "outputTokens": 327,
         "costUsd": null,
-        "modelMs": 2524,
+        "modelMs": 10874,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Inline",
+                  "props": {
+                    "justify": "between",
+                    "align": "center"
+                  },
+                  "children": [
+                    {
+                      "component": "Heading",
+                      "props": {
+                        "level": 1,
+                        "size": "heading"
+                      },
+                      "children": [
+                        "Замовлення №2041"
+                      ]
+                    },
+                    {
+                      "component": "Badge",
+                      "props": {},
+                      "children": [
+                        "У дорозі"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "as": "ul",
+                    "gap": "3"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {
+                        "as": "p"
+                      },
+                      "children": [
+                        "Оформлено 12 грудня, 10:20"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "as": "p"
+                      },
+                      "children": [
+                        "Передано кур'єру 13 грудня, 08:05"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "as": "p"
+                      },
+                      "children": [
+                        "Доставка Очікується 14 грудня"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Button",
+                  "props": {
+                    "variant": "ghost",
+                    "width": "full"
+                  },
+                  "children": [
+                    "Звернутися до підтримки"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 1,
+        "violations": [
+          "list (serious)"
+        ],
+        "targets": 1,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 3,
+        "grouping": 2,
+        "order": 5,
+        "text": 5,
+        "mean": 3.75,
+        "reasons": {
+          "hierarchy": "The header importance is preserved but the visual timeline and clear separation of tracking steps are lost in the rebuild.",
+          "grouping": "The vertical timeline grouping present on the left is missing, resulting in a flat list of text on the right.",
+          "order": "The sequence of information remains the same.",
+          "text": "All text content is accurate and correctly matches the original."
+        },
+        "inputTokens": 1414,
+        "outputTokens": 158,
+        "costUsd": null,
+        "modelMs": 6705,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -576,21 +2044,37 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 558,
+        "outputTokens": 796,
         "costUsd": null,
-        "modelMs": 1958,
+        "modelMs": 24049,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "expected": 8,
-        "found": 10,
-        "matched": 7,
-        "recall": 0.875,
-        "precision": 0.7,
+        "found": 18,
+        "matched": 3,
+        "recall": 0.375,
+        "precision": 0.16666666666666666,
         "missed": [
           {
             "kind": "text",
             "text": "Order Customer Total"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1041 Ana Silva $120.00"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1042 Ben Okafor $89.50"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1043 Chloe Martin $240.00"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1044 Dev Patel $15.00"
           }
         ],
         "extra": [
@@ -605,22 +2089,209 @@
           {
             "kind": "text",
             "text": "Total"
+          },
+          {
+            "kind": "text",
+            "text": "#1041"
+          },
+          {
+            "kind": "text",
+            "text": "Ana Silva"
+          },
+          {
+            "kind": "text",
+            "text": "$120.00"
+          },
+          {
+            "kind": "text",
+            "text": "#1042"
+          },
+          {
+            "kind": "text",
+            "text": "Ben Okafor"
+          },
+          {
+            "kind": "text",
+            "text": "$89.50"
+          },
+          {
+            "kind": "text",
+            "text": "#1043"
+          },
+          {
+            "kind": "text",
+            "text": "Chloe Martin"
+          },
+          {
+            "kind": "text",
+            "text": "$240.00"
+          },
+          {
+            "kind": "text",
+            "text": "#1044"
+          },
+          {
+            "kind": "text",
+            "text": "Dev Patel"
+          },
+          {
+            "kind": "text",
+            "text": "$15.00"
           }
         ]
       },
       "map": {
         "status": "ok",
-        "inputTokens": 11005,
-        "outputTokens": 783,
+        "inputTokens": 6289,
+        "outputTokens": 394,
         "costUsd": null,
-        "modelMs": 2996,
+        "modelMs": 11581,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "lg"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Inline",
+                  "props": {
+                    "justify": "between",
+                    "align": "center"
+                  },
+                  "children": [
+                    {
+                      "component": "Heading",
+                      "props": {
+                        "level": 1
+                      },
+                      "children": [
+                        "Orders"
+                      ]
+                    },
+                    {
+                      "component": "Inline",
+                      "props": {
+                        "gap": "2"
+                      },
+                      "children": [
+                        {
+                          "component": "Select",
+                          "props": {
+                            "aria-label": "All orders",
+                            "defaultValue": "All orders"
+                          },
+                          "children": [
+                            {
+                              "component": "SelectOption",
+                              "props": {
+                                "label": "All orders",
+                                "value": "all"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Button",
+                          "props": {
+                            "variant": "primary"
+                          },
+                          "children": [
+                            "Export CSV"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "as": "ul",
+                    "gap": "2"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {
+                        "weight": "medium"
+                      },
+                      "children": [
+                        "Order Customer Total"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "children": [
+                        "#1041 Ana Silva $120.00"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "children": [
+                        "#1042 Ben Okafor $89.50"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "children": [
+                        "#1043 Chloe Martin $240.00"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "children": [
+                        "#1044 Dev Patel $15.00"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 1,
+        "violations": [
+          "list (serious)"
+        ],
+        "targets": 2,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 3,
+        "grouping": 2,
+        "order": 4,
+        "text": 5,
+        "mean": 3.5,
+        "reasons": {
+          "hierarchy": "The hierarchy is degraded because the tabular data structure is lost and condensed into a single list.",
+          "grouping": "The data is no longer grouped in a table format and columns are merged, making it difficult to associate specific customers with their orders.",
+          "order": "The reading order is mostly preserved, though the loss of the table structure makes the flow less intuitive.",
+          "text": "All original text is present and matches the original."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 170,
+        "costUsd": null,
+        "modelMs": 13261,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -632,7 +2303,7 @@
         "inputTokens": 1341,
         "outputTokens": 617,
         "costUsd": null,
-        "modelMs": 1823,
+        "modelMs": 16435,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -673,16 +2344,213 @@
       "map": {
         "status": "ok",
         "inputTokens": 5773,
-        "outputTokens": 489,
+        "outputTokens": 998,
         "costUsd": null,
-        "modelMs": 2197,
+        "modelMs": 25043,
         "repairs": 0,
         "retries": 0,
-        "attempts": 3,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "lg"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "8"
+              },
+              "children": [
+                {
+                  "component": "Heading",
+                  "props": {
+                    "level": 1
+                  },
+                  "children": [
+                    "Simple pricing"
+                  ]
+                },
+                {
+                  "component": "Inline",
+                  "props": {
+                    "gap": "6",
+                    "wrap": true
+                  },
+                  "children": [
+                    {
+                      "component": "Panel",
+                      "props": {
+                        "headingLevel": 2,
+                        "title": "Solo"
+                      },
+                      "children": [
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": "4"
+                          },
+                          "children": [
+                            {
+                              "component": "Heading",
+                              "props": {
+                                "level": 3
+                              },
+                              "children": [
+                                "$9"
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {},
+                              "children": [
+                                "One user, 5 projects"
+                              ]
+                            },
+                            {
+                              "component": "Button",
+                              "props": {
+                                "variant": "secondary"
+                              },
+                              "children": [
+                                "Choose Solo"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Panel",
+                      "props": {
+                        "headingLevel": 2,
+                        "title": "Team"
+                      },
+                      "children": [
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": "4"
+                          },
+                          "children": [
+                            {
+                              "component": "Badge",
+                              "props": {
+                                "tone": "accent"
+                              },
+                              "children": [
+                                "Most popular"
+                              ]
+                            },
+                            {
+                              "component": "Heading",
+                              "props": {
+                                "level": 3
+                              },
+                              "children": [
+                                "$29"
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {},
+                              "children": [
+                                "Ten users, unlimited projects"
+                              ]
+                            },
+                            {
+                              "component": "Button",
+                              "props": {
+                                "variant": "primary"
+                              },
+                              "children": [
+                                "Choose Team"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Panel",
+                      "props": {
+                        "headingLevel": 2,
+                        "title": "Business"
+                      },
+                      "children": [
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": "4"
+                          },
+                          "children": [
+                            {
+                              "component": "Heading",
+                              "props": {
+                                "level": 3
+                              },
+                              "children": [
+                                "$99"
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {},
+                              "children": [
+                                "Single sign-on and audit log"
+                              ]
+                            },
+                            {
+                              "component": "Button",
+                              "props": {
+                                "variant": "secondary"
+                              },
+                              "children": [
+                                "Choose Business"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 3,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 3,
+        "order": 4,
+        "text": 5,
+        "mean": 4.25,
+        "reasons": {
+          "hierarchy": "The title and pricing tiers are clearly identifiable and share the same relative visual importance.",
+          "grouping": "The original shows three distinct cards side by side, whereas the rebuilt version stacks them in a different layout, disrupting the original horizontal association.",
+          "order": "The logical sequence of tiers is preserved, although the spatial arrangement shifts from a row to a stacked grid.",
+          "text": "All labels, prices, and descriptions are present and correct compared to the original."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 176,
+        "costUsd": null,
+        "modelMs": 6961,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -692,9 +2560,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 404,
+        "outputTokens": 399,
         "costUsd": null,
-        "modelMs": 1631,
+        "modelMs": 3673,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -708,17 +2576,137 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 15179,
-        "outputTokens": 454,
+        "inputTokens": 11646,
+        "outputTokens": 853,
         "costUsd": null,
-        "modelMs": 4847,
-        "repairs": 0,
+        "modelMs": 19493,
+        "repairs": 1,
         "retries": 0,
-        "attempts": 2,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Split",
+          "props": {
+            "mediaLabel": "Picture"
+          },
+          "slots": {
+            "media": [
+              {
+                "component": "Image",
+                "props": {
+                  "alt": "Trail backpack",
+                  "height": 600,
+                  "src": "",
+                  "width": 600
+                }
+              }
+            ]
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "4"
+              },
+              "children": [
+                {
+                  "component": "Badge",
+                  "props": {
+                    "tone": "neutral"
+                  },
+                  "children": [
+                    "Only 3 left"
+                  ]
+                },
+                {
+                  "component": "Heading",
+                  "props": {
+                    "level": 1
+                  },
+                  "children": [
+                    "Trail backpack 30L"
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "size": "body",
+                    "weight": "medium"
+                  },
+                  "children": [
+                    "$79.00"
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "size": "body",
+                    "tone": "muted"
+                  },
+                  "children": [
+                    "Light, water resistant, with a rain cover."
+                  ]
+                },
+                {
+                  "component": "Select",
+                  "props": {
+                    "aria-label": "Size",
+                    "defaultValue": "medium"
+                  },
+                  "children": [
+                    {
+                      "component": "SelectOption",
+                      "props": {
+                        "label": "Medium",
+                        "value": "medium"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "component": "Button",
+                  "props": {
+                    "variant": "primary"
+                  },
+                  "children": [
+                    "Add to cart"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 2,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 5,
+        "order": 5,
+        "text": 5,
+        "mean": 5,
+        "reasons": {
+          "hierarchy": "The hierarchy of the elements is well-maintained, with the product name and price as the primary focus.",
+          "grouping": "The logical grouping of product image, description, size selector, and action button is preserved.",
+          "order": "The vertical order of elements is identical between the original and the rebuilt version.",
+          "text": "All text labels, including the 'Only 3 left' indicator, product name, and price, match the original accurately."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 175,
+        "costUsd": null,
+        "modelMs": 7199,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -728,9 +2716,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 448,
+        "outputTokens": 404,
         "costUsd": null,
-        "modelMs": 1575,
+        "modelMs": 5774,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -771,16 +2759,172 @@
       "map": {
         "status": "ok",
         "inputTokens": 5662,
-        "outputTokens": 383,
+        "outputTokens": 388,
         "costUsd": null,
-        "modelMs": 2643,
+        "modelMs": 15474,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "align": "center",
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "align": "center",
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "Avatar",
+                      "props": {
+                        "name": "Ana Silva"
+                      }
+                    },
+                    {
+                      "component": "Heading",
+                      "props": {
+                        "level": 1,
+                        "size": "heading"
+                      },
+                      "children": [
+                        "Ana Silva"
+                      ]
+                    },
+                    {
+                      "component": "Badge",
+                      "props": {
+                        "tone": "neutral"
+                      },
+                      "children": [
+                        "Team admin"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Inline",
+                  "props": {
+                    "align": "center",
+                    "gap": "8",
+                    "justify": "center"
+                  },
+                  "children": [
+                    {
+                      "component": "Stack",
+                      "props": {
+                        "align": "center",
+                        "gap": "1"
+                      },
+                      "children": [
+                        {
+                          "component": "Heading",
+                          "props": {
+                            "level": 2,
+                            "size": "display"
+                          },
+                          "children": [
+                            "128"
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "caption",
+                            "tone": "muted"
+                          },
+                          "children": [
+                            "Posts"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Stack",
+                      "props": {
+                        "align": "center",
+                        "gap": "1"
+                      },
+                      "children": [
+                        {
+                          "component": "Heading",
+                          "props": {
+                            "level": 2,
+                            "size": "display"
+                          },
+                          "children": [
+                            "4.2k"
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "caption",
+                            "tone": "muted"
+                          },
+                          "children": [
+                            "Followers"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "Button",
+                  "props": {
+                    "variant": "primary"
+                  },
+                  "children": [
+                    "Edit profile"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 1,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 5,
+        "order": 5,
+        "text": 5,
+        "mean": 5,
+        "reasons": {
+          "hierarchy": "The main visual elements maintain the same relative importance and hierarchy.",
+          "grouping": "The profile info, stats, and button are all grouped logically in the same way as the original.",
+          "order": "The top-to-bottom reading order remains consistent between the two designs.",
+          "text": "All labels, names, and numerical values from the original are present and accurate."
+        },
+        "inputTokens": 1414,
+        "outputTokens": 159,
+        "costUsd": null,
+        "modelMs": 8880,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -790,9 +2934,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 781,
+        "outputTokens": 609,
         "costUsd": null,
-        "modelMs": 2077,
+        "modelMs": 7866,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -806,17 +2950,243 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 9073,
-        "outputTokens": 1053,
+        "inputTokens": 10663,
+        "outputTokens": 1416,
         "costUsd": null,
-        "modelMs": 4103,
-        "repairs": 1,
+        "modelMs": 15228,
+        "repairs": 2,
         "retries": 0,
         "attempts": 1,
-        "valid": true,
-        "errorCount": 0,
-        "errors": [],
-        "fallback": false
+        "valid": false,
+        "errorCount": 4,
+        "errors": [
+          "children[1].children[1].children[0].props.as: Prop \"as\": Invalid option: expected one of \"div\"|\"ol\"|\"section\"|\"ul\"",
+          "children[1].children[1].children[1].props.as: Prop \"as\": Invalid option: expected one of \"div\"|\"ol\"|\"section\"|\"ul\"",
+          "children[1].children[1].children[2].props.as: Prop \"as\": Invalid option: expected one of \"div\"|\"ol\"|\"section\"|\"ul\"",
+          "children[1].children[1].children[3].props.as: Prop \"as\": Invalid option: expected one of \"div\"|\"ol\"|\"section\"|\"ul\""
+        ],
+        "fallback": true,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "lg"
+          },
+          "children": [
+            {
+              "component": "Heading",
+              "props": {
+                "level": 1,
+                "size": "display"
+              },
+              "children": [
+                "Search results"
+              ]
+            },
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "4"
+              },
+              "children": [
+                {
+                  "component": "Input",
+                  "props": {
+                    "defaultValue": "best hiking boots",
+                    "type": "search",
+                    "aria-label": "best hiking boots"
+                  }
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "as": "ul",
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "Stack",
+                      "props": {
+                        "as": "li",
+                        "gap": "1"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "weight": "medium"
+                          },
+                          "children": [
+                            "Best hiking boots of the year"
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "caption",
+                            "tone": "muted"
+                          },
+                          "children": [
+                            "example.com/boots"
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "body"
+                          },
+                          "children": [
+                            "We tested 30 pairs on rocky trails."
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Stack",
+                      "props": {
+                        "as": "li",
+                        "gap": "1"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "weight": "medium"
+                          },
+                          "children": [
+                            "How to choose hiking boots"
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "caption",
+                            "tone": "muted"
+                          },
+                          "children": [
+                            "example.org/guide"
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "body"
+                          },
+                          "children": [
+                            "Fit, weight and grip, explained."
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Stack",
+                      "props": {
+                        "as": "li",
+                        "gap": "1"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "weight": "medium"
+                          },
+                          "children": [
+                            "Hiking boots for wide feet"
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "caption",
+                            "tone": "muted"
+                          },
+                          "children": [
+                            "example.net/wide"
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "body"
+                          },
+                          "children": [
+                            "Six models with extra room."
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Stack",
+                      "props": {
+                        "as": "li",
+                        "gap": "1"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "weight": "medium"
+                          },
+                          "children": [
+                            "Boot care in five steps"
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "caption",
+                            "tone": "muted"
+                          },
+                          "children": [
+                            "example.com/care"
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "body"
+                          },
+                          "children": [
+                            "Clean, dry and re-proof your boots."
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 1,
+        "violations": [
+          "list (serious)"
+        ],
+        "targets": 1,
+        "smallTargets": 0,
+        "smallTargetNames": []
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 1,
+        "grouping": 1,
+        "order": 1,
+        "text": 1,
+        "mean": 1,
+        "reasons": {
+          "hierarchy": "The rebuilt version is completely broken and fails to display the search results hierarchy.",
+          "grouping": "The search result items are missing and replaced by error messages, breaking the expected grouping.",
+          "order": "The order of items is lost because the actual content is not being rendered.",
+          "text": "The original search results text is entirely absent from the rebuilt version."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 156,
+        "costUsd": null,
+        "modelMs": 12477,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -826,9 +3196,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 307,
+        "outputTokens": 336,
         "costUsd": null,
-        "modelMs": 1498,
+        "modelMs": 2762,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -843,16 +3213,122 @@
       "map": {
         "status": "ok",
         "inputTokens": 9308,
-        "outputTokens": 521,
+        "outputTokens": 519,
         "costUsd": null,
-        "modelMs": 3007,
+        "modelMs": 6479,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Heading",
+                  "props": {
+                    "level": 1
+                  },
+                  "children": [
+                    "Einstellungen"
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "FormField",
+                      "props": {
+                        "label": "Allgemein"
+                      },
+                      "children": [
+                        {
+                          "component": "Select",
+                          "props": {},
+                          "children": [
+                            {
+                              "component": "SelectOption",
+                              "props": {
+                                "label": "Deutsch",
+                                "value": "de"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Checkbox",
+                      "props": {
+                        "label": "Benachrichtigungen per E-Mail"
+                      }
+                    },
+                    {
+                      "component": "Checkbox",
+                      "props": {
+                        "label": "Dunkles Design verwenden"
+                      }
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "primary"
+                      },
+                      "children": [
+                        "Speichern"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 4,
+        "smallTargets": 2,
+        "smallTargetNames": [
+          "button",
+          "button"
+        ]
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 4,
+        "order": 5,
+        "text": 4,
+        "mean": 4.5,
+        "reasons": {
+          "hierarchy": "The main heading and form elements maintain the same relative importance.",
+          "grouping": "The grouping is largely correct, though the rebuilt version adds an explicit 'Allgemein' label which was not present in the original layout.",
+          "order": "The logical reading order of the input fields and button is preserved.",
+          "text": "The original text is present, but the rebuilt version includes an extra label 'Allgemein' not found in the original."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 174,
+        "costUsd": null,
+        "modelMs": 5895,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -862,11 +3338,11 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 594,
+        "outputTokens": 590,
         "costUsd": null,
-        "modelMs": 7098,
+        "modelMs": 5810,
         "repairs": 0,
-        "retries": 2,
+        "retries": 0,
         "attempts": 1,
         "expected": 11,
         "found": 11,
@@ -912,17 +3388,157 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 8824,
-        "outputTokens": 385,
+        "inputTokens": 7267,
+        "outputTokens": 645,
         "costUsd": null,
-        "modelMs": 3694,
+        "modelMs": 3860,
         "repairs": 0,
         "retries": 0,
-        "attempts": 3,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "md"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Heading",
+                  "props": {
+                    "level": 1
+                  },
+                  "children": [
+                    "Notifications"
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {
+                        "weight": "medium"
+                      },
+                      "children": [
+                        "Messages"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "children": [
+                        "Direct messages"
+                      ]
+                    },
+                    {
+                      "component": "Checkbox",
+                      "props": {
+                        "label": "Direct messages"
+                      }
+                    },
+                    {
+                      "component": "Text",
+                      "children": [
+                        "Mentions"
+                      ]
+                    },
+                    {
+                      "component": "Checkbox",
+                      "props": {
+                        "label": "Mentions"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": {
+                        "weight": "medium"
+                      },
+                      "children": [
+                        "Email"
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "children": [
+                        "Weekly summary"
+                      ]
+                    },
+                    {
+                      "component": "Checkbox",
+                      "props": {
+                        "label": "Weekly summary"
+                      }
+                    },
+                    {
+                      "component": "Text",
+                      "children": [
+                        "Product news"
+                      ]
+                    },
+                    {
+                      "component": "Checkbox",
+                      "props": {
+                        "label": "Product news"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 4,
+        "smallTargets": 4,
+        "smallTargetNames": [
+          "button",
+          "button",
+          "button",
+          "button"
+        ]
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 3,
+        "grouping": 2,
+        "order": 4,
+        "text": 2,
+        "mean": 2.75,
+        "reasons": {
+          "hierarchy": "The main title is smaller on the right, and the overall visual importance of the categories has been diluted by adding extra header text.",
+          "grouping": "The original used clear card-based groupings for each category. The rebuilt version lists everything in a single flat column without visual segregation.",
+          "order": "The vertical reading order is mostly maintained, but the redundant inclusion of category titles as list labels disrupts the flow.",
+          "text": "The rebuilt version duplicates the text labels, creating redundant entries that were not present in the original design."
+        },
+        "inputTokens": 1414,
+        "outputTokens": 190,
+        "costUsd": null,
+        "modelMs": 4018,
+        "retries": 0,
+        "attempts": 1
       }
     },
     {
@@ -932,9 +3548,9 @@
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 416,
+        "outputTokens": 360,
         "costUsd": null,
-        "modelMs": 2072,
+        "modelMs": 2831,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
@@ -951,14 +3567,163 @@
         "inputTokens": 6761,
         "outputTokens": 784,
         "costUsd": null,
-        "modelMs": 2860,
+        "modelMs": 13265,
         "repairs": 0,
         "retries": 0,
         "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
-        "fallback": false
+        "fallback": false,
+        "tree": {
+          "component": "Centered",
+          "props": {
+            "width": "sm"
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": "6"
+              },
+              "children": [
+                {
+                  "component": "Heading",
+                  "props": {
+                    "level": 1
+                  },
+                  "children": [
+                    "Create your account"
+                  ]
+                },
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": "4"
+                  },
+                  "children": [
+                    {
+                      "component": "FormField",
+                      "props": {
+                        "label": "Full name"
+                      },
+                      "children": [
+                        {
+                          "component": "Input",
+                          "props": {
+                            "defaultValue": "Jane Doe",
+                            "type": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "FormField",
+                      "props": {
+                        "label": "Email address"
+                      },
+                      "children": [
+                        {
+                          "component": "Input",
+                          "props": {
+                            "defaultValue": "jane@example.com",
+                            "type": "email"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "FormField",
+                      "props": {
+                        "label": "Role"
+                      },
+                      "children": [
+                        {
+                          "component": "Select",
+                          "props": {
+                            "defaultValue": "Designer"
+                          },
+                          "children": [
+                            {
+                              "component": "SelectOption",
+                              "props": {
+                                "label": "Designer",
+                                "value": "Designer"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Checkbox",
+                      "props": {
+                        "label": "I accept the terms of service"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "component": "Inline",
+                  "props": {
+                    "gap": "2",
+                    "justify": "end"
+                  },
+                  "children": [
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "secondary"
+                      },
+                      "children": [
+                        "Cancel"
+                      ]
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "primary"
+                      },
+                      "children": [
+                        "Create account"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "quality": {
+        "status": "ok",
+        "seriousViolations": 0,
+        "violations": [],
+        "targets": 6,
+        "smallTargets": 1,
+        "smallTargetNames": [
+          "button"
+        ]
+      },
+      "judge": {
+        "status": "ok",
+        "hierarchy": 5,
+        "grouping": 5,
+        "order": 5,
+        "text": 5,
+        "mean": 5,
+        "reasons": {
+          "hierarchy": "The hierarchy is well maintained, with the title and form actions clearly prioritized in both versions.",
+          "grouping": "Elements are grouped logically in both versions, keeping inputs and their corresponding labels together.",
+          "order": "The reading order of the input fields and the final actions is identical in both versions.",
+          "text": "All text labels, placeholder content, and button labels are accurate and correspond exactly to the original."
+        },
+        "inputTokens": 1392,
+        "outputTokens": 166,
+        "costUsd": null,
+        "modelMs": 2174,
+        "retries": 0,
+        "attempts": 1
       }
     }
   ]

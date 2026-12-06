@@ -26,6 +26,19 @@ function gate(overrides: Partial<GateInput> = {}): string[] {
   });
 }
 
+describe('checkResults, quality and judge', () => {
+  it('fails when a screen with a tree has no quality or judge result', () => {
+    const skipped = { status: 'skipped', reason: 'No browser.' } as const;
+    const problems = gate({
+      results: results([screen('a', { quality: skipped }), screen('b', { judge: skipped })]),
+    });
+    expect(problems).toEqual([
+      'The screen "a" has no quality result. Run the eval again.',
+      'The screen "b" has no judge result. Run the eval again.',
+    ]);
+  });
+});
+
 describe('checkResults', () => {
   it('passes a file that is above the floor, with the same prompts, manifest and screens', () => {
     expect(gate()).toEqual([]);

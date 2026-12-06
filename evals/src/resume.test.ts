@@ -4,7 +4,7 @@ import { readOptions, reusableScreens, type RunInputs } from './resume.ts';
 
 const now: RunInputs = {
   provider: 'google',
-  models: { analyze: 'm1', map: 'm2' },
+  models: { analyze: 'm1', map: 'm2', judge: 'm3' },
   prompts: PROMPTS,
   manifestHash: 'm'.repeat(64),
 };
@@ -21,8 +21,9 @@ describe('reusableScreens', () => {
 
   it.each([
     ['provider', { ...now, provider: 'anthropic' }],
-    ['Analyze model', { ...now, models: { analyze: 'x', map: 'm2' } }],
-    ['Map model', { ...now, models: { analyze: 'm1', map: 'x' } }],
+    ['Analyze model', { ...now, models: { analyze: 'x', map: 'm2', judge: 'm3' } }],
+    ['Judge model', { ...now, models: { analyze: 'm1', map: 'm2', judge: 'x' } }],
+    ['Map model', { ...now, models: { analyze: 'm1', map: 'x', judge: 'm3' } }],
     ['prompt version', { ...now, prompts: { ...PROMPTS, map: { version: '3', hash: PROMPTS.map.hash } } }],
     ['prompt text', { ...now, prompts: { ...PROMPTS, map: { version: '2', hash: 'c'.repeat(64) } } }],
     ['manifest', { ...now, manifestHash: 'x'.repeat(64) }],

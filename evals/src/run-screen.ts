@@ -1,141 +1,136 @@
-import { semanticTreeSchema } from '@transpose/events';
+import { readFileSync } from 'node:fs';
 import type { Manifest } from '@transpose/manifest';
 import type { EvalApi } from './api-client.ts';
 import type { DatasetEntry } from './dataset.ts';
 import { labelHashOf } from './inputs.ts';
-import type { AnalyzeResult, MapResult, ScreenResult } from './results.ts';
-import { scoreAnalyze } from './scorers/analyze-score.ts';
-import { scoreMap } from './scorers/map-score.ts';
-import { foldEvents, type StepOutcome } from './step-outcome.ts';
-import { treeFromLabel } from './tree-from-label.ts';
+import type { JudgeOutcome } from './judge.ts';
+import { meanScore } from './judge.ts';
+import type { RenderedScreen } from './render.ts';
+import type { JudgeResult, QualityResult, ScreenResult } from './results.ts';
+import { scoreQuality } from './scorers/quality-score.ts';
+import {
+  analyzeStep,
+  isBusy,
+  mapStep,
+  messageOf,
+  needsRun,
+  untilNotBusy,
+  type StepTimeouts,
+} from './steps.ts';
 
-/** How long one step may run, in milliseconds. */
-export interface StepTimeouts {
-  readonly analyzeMs: number;
-  readonly mapMs: number;
-  /** How long to wait before a step is tried again after the model said it is busy. */
-  readonly busyWaitMs: number;
-  /** How many times a step is tried when the model says it is busy. */
-  readonly busyAttempts: number;
+export { needsRun, type StepTimeouts } from './steps.ts';
+
+/** What `runScreen` needs. `render`, `compare` and `judge` are missing when the run has no browser or no judge. */
+export interface RunContext {
+  readonly api: EvalApi;
+  readonly manifest: Manifest;
+  readonly timeouts: StepTimeouts;
+  /** Draws a component tree with the real renderer, at the viewport of the screen. */
+  readonly render?: (tree: unknown, viewport: { width: number; height: number }) => Promise<RenderedScreen>;
+  /** Puts the original and the rebuilt screen in one picture. */
+  readonly compare?: (original: Buffer, rebuilt: Buffer) => Promise<Buffer>;
+  /** Asks the judge to score a picture made by `compare`. */
+  readonly judge?: (image: Buffer) => Promise<JudgeOutcome>;
+  /** Called with each picture that the judge sees, so a person can check the judge (`evals/.judge-images`). */
+  readonly keepImage?: (id: string, image: Buffer) => void;
 }
 
-const usageOf = (outcome: StepOutcome) => ({
-  inputTokens: outcome.inputTokens,
-  outputTokens: outcome.outputTokens,
-  costUsd: outcome.costUsd,
-  modelMs: outcome.modelMs,
-  repairs: outcome.repairs,
-  retries: outcome.retries,
-  attempts: 1,
-});
+const SKIPPED_NO_TREE = { status: 'skipped', reason: 'Map gave no tree.' } as const;
 
-const NO_USAGE = {
-  inputTokens: null,
-  outputTokens: null,
-  costUsd: null,
-  modelMs: 0,
-  repairs: 0,
-  retries: 0,
-  attempts: 1,
-};
+async function qualityStep(
+  context: RunContext,
+  tree: unknown,
+  entry: DatasetEntry,
+): Promise<{ result: QualityResult; rendered: RenderedScreen | undefined }> {
+  if (context.render === undefined)
+    return { result: { status: 'skipped', reason: 'No browser.' }, rendered: undefined };
+  try {
+    const rendered = await context.render(tree, entry.label.viewport);
+    const score = scoreQuality(rendered.violations, rendered.targets);
+    return {
+      rendered,
+      result: {
+        status: 'ok',
+        seriousViolations: score.seriousViolations,
+        violations: rendered.violations.map(
+          (violation) => `${violation.id} (${violation.impact ?? 'unknown'})`,
+        ),
+        targets: rendered.targets.length,
+        smallTargets: score.smallTargets.length,
+        smallTargetNames: score.smallTargets.slice(0, 5).map((target) => target.name),
+      },
+    };
+  } catch (error) {
+    return { result: { status: 'error', message: messageOf(error) }, rendered: undefined };
+  }
+}
 
-/** The text that the API gives when the provider answers 429 or 503 (the free tier allows 15 requests a minute). */
-const BUSY_MESSAGE = 'The model is busy';
+/** The judge failed because the provider said 429 or 503. The message says so, so the run tries again. */
+const BUSY_JUDGE = 'The model is busy. The judge could not answer.';
 
-const isBusy = (result: AnalyzeResult | MapResult): boolean =>
-  result.status === 'error' && result.message.includes(BUSY_MESSAGE);
+async function judgeStep(
+  context: RunContext,
+  entry: DatasetEntry,
+  rendered: RenderedScreen,
+  before: number,
+): Promise<JudgeResult> {
+  const { compare, judge } = context;
+  if (compare === undefined || judge === undefined) return { status: 'skipped', reason: 'No judge.' };
+  const attempt = async (): Promise<JudgeResult> => {
+    try {
+      const picture = await compare(readFileSync(entry.imagePath), rendered.png);
+      context.keepImage?.(entry.label.id, picture);
+      const outcome = await judge(picture);
+      const { answer } = outcome;
+      return {
+        status: 'ok',
+        hierarchy: answer.hierarchy.score,
+        grouping: answer.grouping.score,
+        order: answer.order.score,
+        text: answer.text.score,
+        mean: meanScore(answer),
+        reasons: {
+          hierarchy: answer.hierarchy.reason,
+          grouping: answer.grouping.reason,
+          order: answer.order.reason,
+          text: answer.text.reason,
+        },
+        inputTokens: outcome.inputTokens,
+        outputTokens: outcome.outputTokens,
+        costUsd: outcome.costUsd,
+        modelMs: outcome.latencyMs,
+        retries: outcome.retries,
+        attempts: 1,
+      };
+    } catch (error) {
+      const retryable =
+        typeof error === 'object' && error !== null && 'retryable' in error && error.retryable === true;
+      return { status: 'error', message: retryable ? BUSY_JUDGE : messageOf(error), attempts: 1 };
+    }
+  };
+  const result = await untilNotBusyJudge(attempt, context.timeouts, before);
+  return result;
+}
 
-/** True when a step must run: it never ran, or it ended because the model was busy. A step with any other error is kept, so a real failure stays in the results. */
-export const needsRun = (step: AnalyzeResult | MapResult | undefined): boolean =>
-  step === undefined || isBusy(step);
-
-/**
- * Runs a step again, after a wait, while the model is busy. Returns the last result.
- * `attempts` counts every try of the step, also the tries of earlier runs (`before`).
- */
-async function untilNotBusy<Result extends AnalyzeResult | MapResult>(
-  attempt: () => Promise<Result>,
+async function untilNotBusyJudge(
+  attempt: () => Promise<JudgeResult>,
   timeouts: StepTimeouts,
   before: number,
-): Promise<Result> {
-  let tries = 1;
-  let result = await attempt();
-  while (tries < timeouts.busyAttempts && isBusy(result)) {
-    await new Promise((resolve) => setTimeout(resolve, timeouts.busyWaitMs));
-    tries += 1;
-    result = await attempt();
-  }
-  return { ...result, attempts: before + tries };
-}
-
-const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
-
-async function analyzeStep(entry: DatasetEntry, api: EvalApi, timeoutMs: number): Promise<AnalyzeResult> {
-  try {
-    const ids = await api.upload(entry.imagePath);
-    const outcome = foldEvents(await api.runStep(ids, 'analyze', timeoutMs), 'analyze');
-    const parsed = semanticTreeSchema.safeParse(outcome.tree);
-    if (!parsed.success)
-      return { status: 'error', ...usageOf(outcome), message: outcome.error ?? 'No valid tree.' };
-    const score = scoreAnalyze(entry.label, parsed.data);
-    return {
-      status: 'ok',
-      ...usageOf(outcome),
-      expected: score.expected,
-      found: score.found,
-      matched: score.matched,
-      recall: score.recall,
-      precision: score.precision,
-      missed: score.missed.map(({ kind, text }) => ({ kind, text })),
-      extra: score.extra.map(({ kind, text }) => ({ kind, text })),
-    };
-  } catch (error) {
-    return { status: 'error', ...NO_USAGE, message: messageOf(error) };
-  }
-}
-
-async function mapStep(
-  entry: DatasetEntry,
-  api: EvalApi,
-  manifest: Manifest,
-  timeoutMs: number,
-): Promise<MapResult> {
-  try {
-    const ids = await api.upload(entry.imagePath);
-    await api.approvePlan(ids, treeFromLabel(entry.label));
-    const outcome = foldEvents(await api.runStep(ids, 'map', timeoutMs), 'map');
-    if (outcome.tree === undefined)
-      return { status: 'error', ...usageOf(outcome), message: outcome.error ?? 'No tree.' };
-    const score = scoreMap({
-      tree: outcome.tree,
-      manifest,
-      repairs: outcome.repairs,
-      fallback: outcome.fallback,
-    });
-    return {
-      status: 'ok',
-      ...usageOf(outcome),
-      valid: score.valid,
-      errorCount: score.errorCount,
-      errors: score.errors.slice(0, 5).map((error) => `${error.path}: ${error.message}`),
-      fallback: score.fallback,
-    };
-  } catch (error) {
-    return { status: 'error', ...NO_USAGE, message: messageOf(error) };
-  }
+): Promise<JudgeResult> {
+  const result = await untilNotBusy(attempt, timeouts, before);
+  return result;
 }
 
 /**
- * Runs Analyze on the screenshot, and Map on the plan made from the label (see `treeFromLabel`), and scores both.
+ * Runs the steps of one screen and scores each: Analyze on the screenshot, Map on the plan made from the label (see `treeFromLabel`),
+ * the quality floor on the rendered tree, and the visual judge on the original next to the rendered tree.
  * A step that fails does not stop the run: its result says `error`.
- * A step of `previous` is kept, unless it ended because the model was busy. So a second run repeats only the steps that never ran or got "busy".
+ * A step of `previous` is kept, unless it never ran or ended because the model was busy.
  * `previous` is used only when the screen and its label are the same.
  */
 export async function runScreen(
   entry: DatasetEntry,
-  api: EvalApi,
-  manifest: Manifest,
-  timeouts: StepTimeouts,
+  context: RunContext,
   previous?: ScreenResult,
 ): Promise<ScreenResult> {
   const labelHash = labelHashOf(entry.label);
@@ -143,19 +138,45 @@ export async function runScreen(
     previous?.sourceHash === entry.label.sourceHash && previous.labelHash === labelHash
       ? previous
       : undefined;
-  const analyze = needsRun(keep?.analyze)
-    ? await untilNotBusy(
-        () => analyzeStep(entry, api, timeouts.analyzeMs),
-        timeouts,
-        keep?.analyze.attempts ?? 0,
-      )
-    : (keep?.analyze as AnalyzeResult);
-  const map = needsRun(keep?.map)
-    ? await untilNotBusy(
-        () => mapStep(entry, api, manifest, timeouts.mapMs),
-        timeouts,
-        keep?.map.attempts ?? 0,
-      )
-    : (keep?.map as MapResult);
-  return { id: entry.label.id, sourceHash: entry.label.sourceHash, labelHash, analyze, map };
+  const { api, manifest, timeouts } = context;
+  const analyze =
+    keep !== undefined && !needsRun(keep.analyze)
+      ? keep.analyze
+      : await untilNotBusy(
+          () => analyzeStep(entry, api, timeouts.analyzeMs),
+          timeouts,
+          keep?.analyze.attempts ?? 0,
+        );
+  const map =
+    keep !== undefined && !needsRun(keep.map)
+      ? keep.map
+      : await untilNotBusy(
+          () => mapStep(entry, api, manifest, timeouts.mapMs),
+          timeouts,
+          keep?.map.attempts ?? 0,
+        );
+
+  const tree = map.status === 'ok' ? map.tree : undefined;
+  const mapChanged = keep === undefined || keep.map !== map;
+  let quality: QualityResult = keep?.quality ?? SKIPPED_NO_TREE;
+  let rendered: RenderedScreen | undefined;
+  if (tree === undefined) quality = SKIPPED_NO_TREE;
+  else if (mapChanged || needsRun(quality)) {
+    ({ result: quality, rendered } = await qualityStep(context, tree, entry));
+  }
+  let judge: JudgeResult = keep?.judge ?? SKIPPED_NO_TREE;
+  if (tree === undefined) judge = SKIPPED_NO_TREE;
+  else if (mapChanged || needsRun(judge)) {
+    const before = keep?.judge.status === 'ok' || keep?.judge.status === 'error' ? keep.judge.attempts : 0;
+    if (rendered === undefined && quality.status === 'ok' && context.render !== undefined) {
+      rendered = (await qualityStep(context, tree, entry)).rendered;
+    }
+    judge =
+      rendered === undefined
+        ? { status: 'skipped', reason: 'The tree could not be drawn.' }
+        : await judgeStep(context, entry, rendered, before);
+  }
+  return { id: entry.label.id, sourceHash: entry.label.sourceHash, labelHash, analyze, map, quality, judge };
 }
+
+export { isBusy };

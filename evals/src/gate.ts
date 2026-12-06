@@ -62,6 +62,16 @@ export function checkResults(input: GateInput): string[] {
     problems.push('The manifest of the design system changed after the run. Run the eval again.');
   }
 
+  for (const result of results.screens) {
+    if (result.map.status === 'ok') {
+      for (const step of ['quality', 'judge'] as const) {
+        if (result[step].status === 'skipped') {
+          problems.push(`The screen "${result.id}" has no ${step} result. Run the eval again.`);
+        }
+      }
+    }
+  }
+
   const summary = summarize(results);
   const checks = [
     ['Analyze recall', summary.analyzeRecall, thresholds.floor.analyzeRecall],

@@ -11,3 +11,4 @@ storybook-static
 *storybook.log
 .data
 *.tsbuildinfo
+evals/.judge-images

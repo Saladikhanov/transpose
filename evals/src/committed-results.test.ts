@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadDataset } from './dataset.ts';
 import { checkResults } from './gate.ts';
 import { currentManifestHash, currentPrompts, labelHashOf } from './inputs.ts';
+import { readHumanScores } from './judge-agreement.ts';
 import { renderReport, REPORT_PATH } from './report.ts';
 import { latestResultsPath, readResults } from './results.ts';
 import { readThresholds } from './thresholds.ts';
@@ -32,7 +33,7 @@ describe('the committed results', () => {
 
   it('are the source of docs/evals.md', () => {
     if (path === undefined) return;
-    const expected = renderReport(readResults(path), readThresholds());
+    const expected = renderReport(readResults(path), readThresholds(), readHumanScores());
     expect(readFileSync(REPORT_PATH, 'utf8'), 'Run: pnpm --filter @transpose/evals eval:report').toBe(
       expected,
     );

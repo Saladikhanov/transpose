@@ -4,7 +4,7 @@ import type { Manifest } from '@transpose/manifest';
 import manifestJson from '@transpose/manifest/manifest.json' with { type: 'json' };
 import type { Label } from './dataset.ts';
 
-/** The prompts that the Analyze and Map steps use (including their repair and request prompts). */
+/** The prompts that the eval uses: Analyze and Map (with their repair and request prompts), and the visual judge. */
 export const EVAL_PROMPTS = [
   'analyze',
   'analyze-request',
@@ -12,6 +12,8 @@ export const EVAL_PROMPTS = [
   'map',
   'map-request',
   'map-repair',
+  'judge',
+  'judge-request',
 ] as const;
 
 /** The version and the hash of the text of one prompt. */
