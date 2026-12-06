@@ -57,6 +57,7 @@ export class EvalApi {
       }
     };
     for await (const chunk of response.body) take(parser.push(decoder.decode(chunk, { stream: true })));
+    take(parser.push(decoder.decode()));
     take(parser.flush());
     return events;
   }

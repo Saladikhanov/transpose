@@ -13,7 +13,8 @@ Rule ai-layer 9 says a change to a prompt or a model needs eval results in the P
 `pnpm --filter @transpose/evals eval` runs the eval and writes `evals/results/<date>-<provider>-<model>.json`. A test in `pnpm check` reads the newest results file and fails when:
 
 - a screen of the dataset is missing, or a screen changed after the run;
-- the version of a prompt that Analyze or Map uses is not the version that the run used;
+- the version or the text of a prompt that Analyze or Map uses is not what the run used, or the component manifest is not the same;
+- the label of a screen changed after the run (a hash of the label content, not only of the HTML);
 - Analyze recall, Analyze precision or Map validity is below the floor in `evals/thresholds.json`.
 
 `docs/evals.md` is made from the same file, and a test fails when it differs.
@@ -21,6 +22,8 @@ Rule ai-layer 9 says a change to a prompt or a model needs eval results in the P
 The floor and the target are two numbers. The target is the goal of the spec. The floor is what CI checks. It starts equal to the target, and it is lowered, with a reason in the file, only when the first run of a provider is below the target.
 
 CI has no model key. A person runs the eval and commits the file.
+
+The gate does not check the model name. A run may use any model, for example the one in a local `.env`, and the file and `docs/evals.md` say which. A reviewer reads the name. The gate also does not know the scorer code: a change to a scorer needs a new run by hand.
 
 ## Alternatives considered
 

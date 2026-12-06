@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { analyzeOk, mapOk, results, screen } from './result-fixtures.ts';
+import { analyzeOk, mapOk, results, screen, failedStep } from './result-fixtures.ts';
 import { latestResultsPath, readResults, resultsSchema, summarize, writeResults } from './results.ts';
 
 describe('summarize', () => {
@@ -26,16 +26,7 @@ describe('summarize', () => {
   });
 
   it('counts a step that ended with an error as 0 and not valid', () => {
-    const failed = {
-      status: 'error' as const,
-      inputTokens: null,
-      outputTokens: null,
-      costUsd: null,
-      modelMs: 0,
-      repairs: 0,
-      retries: 0,
-      message: 'The model is busy.',
-    };
+    const failed = failedStep('The model is busy.');
     const summary = summarize(results([screen('a'), screen('b', { analyze: failed, map: failed })]));
     expect(summary).toMatchObject({
       analyzeRecall: 0.5,

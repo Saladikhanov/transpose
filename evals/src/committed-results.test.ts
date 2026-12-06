@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadDataset } from './dataset.ts';
 import { checkResults } from './gate.ts';
-import { currentPromptVersions } from './prompt-versions.ts';
+import { currentManifestHash, currentPrompts, labelHashOf } from './inputs.ts';
 import { renderReport, REPORT_PATH } from './report.ts';
 import { latestResultsPath, readResults } from './results.ts';
 import { readThresholds } from './thresholds.ts';
@@ -19,8 +19,13 @@ describe('the committed results', () => {
     const problems = checkResults({
       results: readResults(path),
       thresholds: readThresholds(),
-      promptVersions: currentPromptVersions(),
-      dataset: loadDataset().map((entry) => ({ id: entry.label.id, sourceHash: entry.label.sourceHash })),
+      prompts: currentPrompts(),
+      manifestHash: currentManifestHash(),
+      dataset: loadDataset().map((entry) => ({
+        id: entry.label.id,
+        sourceHash: entry.label.sourceHash,
+        labelHash: labelHashOf(entry.label),
+      })),
     });
     expect(problems).toEqual([]);
   });

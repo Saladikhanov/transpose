@@ -41,6 +41,7 @@ export function renderReport(results: Results, thresholds: Thresholds): string {
     '| --- | --- |',
     `| Analyze steps that ended with an error | ${String(summary.analyzeErrors)} |`,
     `| Map steps that ended with an error | ${String(summary.mapErrors)} |`,
+    `| Steps that ran more than once, because the model was busy | ${String(summary.retriedSteps)} |`,
     `| Map errors for each screen (mean) | ${summary.mapMeanErrors.toFixed(2)} |`,
     `| Analyze repairs for each screen (mean) | ${summary.analyzeMeanRepairs.toFixed(2)} |`,
     `| Map repairs for each screen (mean) | ${summary.mapMeanRepairs.toFixed(2)} |`,

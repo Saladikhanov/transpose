@@ -2,6 +2,7 @@ import { semanticTreeSchema } from '@transpose/events';
 import type { Manifest } from '@transpose/manifest';
 import type { EvalApi } from './api-client.ts';
 import type { DatasetEntry } from './dataset.ts';
+import { labelHashOf } from './inputs.ts';
 import type { AnalyzeResult, MapResult, ScreenResult } from './results.ts';
 import { scoreAnalyze } from './scorers/analyze-score.ts';
 import { scoreMap } from './scorers/map-score.ts';
@@ -25,9 +26,18 @@ const usageOf = (outcome: StepOutcome) => ({
   modelMs: outcome.modelMs,
   repairs: outcome.repairs,
   retries: outcome.retries,
+  attempts: 1,
 });
 
-const NO_USAGE = { inputTokens: null, outputTokens: null, costUsd: null, modelMs: 0, repairs: 0, retries: 0 };
+const NO_USAGE = {
+  inputTokens: null,
+  outputTokens: null,
+  costUsd: null,
+  modelMs: 0,
+  repairs: 0,
+  retries: 0,
+  attempts: 1,
+};
 
 /** The text that the API gives when the provider answers 429 or 503 (the free tier allows 15 requests a minute). */
 const BUSY_MESSAGE = 'The model is busy';
@@ -35,17 +45,27 @@ const BUSY_MESSAGE = 'The model is busy';
 const isBusy = (result: AnalyzeResult | MapResult): boolean =>
   result.status === 'error' && result.message.includes(BUSY_MESSAGE);
 
-/** Runs a step again, after a wait, while the model is busy. Returns the last result. */
+/** True when a step must run: it never ran, or it ended because the model was busy. A step with any other error is kept, so a real failure stays in the results. */
+export const needsRun = (step: AnalyzeResult | MapResult | undefined): boolean =>
+  step === undefined || isBusy(step);
+
+/**
+ * Runs a step again, after a wait, while the model is busy. Returns the last result.
+ * `attempts` counts every try of the step, also the tries of earlier runs (`before`).
+ */
 async function untilNotBusy<Result extends AnalyzeResult | MapResult>(
   attempt: () => Promise<Result>,
   timeouts: StepTimeouts,
+  before: number,
 ): Promise<Result> {
+  let tries = 1;
   let result = await attempt();
-  for (let tries = 1; tries < timeouts.busyAttempts && isBusy(result); tries += 1) {
+  while (tries < timeouts.busyAttempts && isBusy(result)) {
     await new Promise((resolve) => setTimeout(resolve, timeouts.busyWaitMs));
+    tries += 1;
     result = await attempt();
   }
-  return result;
+  return { ...result, attempts: before + tries };
 }
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
@@ -108,7 +128,8 @@ async function mapStep(
 /**
  * Runs Analyze on the screenshot, and Map on the plan made from the label (see `treeFromLabel`), and scores both.
  * A step that fails does not stop the run: its result says `error`.
- * A step that is `ok` in `previous` is kept, so a second run only repeats the steps that failed, for example when the model was busy.
+ * A step of `previous` is kept, unless it ended because the model was busy. So a second run repeats only the steps that never ran or got "busy".
+ * `previous` is used only when the screen and its label are the same.
  */
 export async function runScreen(
   entry: DatasetEntry,
@@ -117,14 +138,24 @@ export async function runScreen(
   timeouts: StepTimeouts,
   previous?: ScreenResult,
 ): Promise<ScreenResult> {
-  const keep = previous?.sourceHash === entry.label.sourceHash ? previous : undefined;
-  const analyze =
-    keep?.analyze.status === 'ok'
-      ? keep.analyze
-      : await untilNotBusy(() => analyzeStep(entry, api, timeouts.analyzeMs), timeouts);
-  const map =
-    keep?.map.status === 'ok'
-      ? keep.map
-      : await untilNotBusy(() => mapStep(entry, api, manifest, timeouts.mapMs), timeouts);
-  return { id: entry.label.id, sourceHash: entry.label.sourceHash, analyze, map };
+  const labelHash = labelHashOf(entry.label);
+  const keep =
+    previous?.sourceHash === entry.label.sourceHash && previous.labelHash === labelHash
+      ? previous
+      : undefined;
+  const analyze = needsRun(keep?.analyze)
+    ? await untilNotBusy(
+        () => analyzeStep(entry, api, timeouts.analyzeMs),
+        timeouts,
+        keep?.analyze.attempts ?? 0,
+      )
+    : (keep?.analyze as AnalyzeResult);
+  const map = needsRun(keep?.map)
+    ? await untilNotBusy(
+        () => mapStep(entry, api, manifest, timeouts.mapMs),
+        timeouts,
+        keep?.map.attempts ?? 0,
+      )
+    : (keep?.map as MapResult);
+  return { id: entry.label.id, sourceHash: entry.label.sourceHash, labelHash, analyze, map };
 }

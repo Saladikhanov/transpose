@@ -57,9 +57,16 @@ Five PRs. Each one can be merged alone. The order is B, C, D, E. PR A waits for 
 
 ## Notes from PR D
 
-- The first complete run (Gemini free tier, `gemini-flash-lite-latest`, 20 screens) met the targets: recall 86.8%, precision 84.9%, Map validity 100%. The floor is equal to the target.
-- Two label choices were changed after the first runs, because the model answered in two different ways on the same screen: a switch has an empty text and the text beside it is separate, and a small section title is a `text`. The README says so. The numbers are a baseline for the labels as they are now.
-- The free tier limit of 15 requests a minute, not the quality of the model, caused most of the first errors. The runner waits and tries again.
+- The first complete run (Gemini free tier, `gemini-flash-lite-latest`, 20 screens) is in `docs/evals.md`. The floor is equal to the target.
+- Changes to the dataset after the first runs, listed in full: the label rule for a small section title (it is a `text`), the removal of `text-transform: uppercase` in `settings-switches` (the label said "Messages" and the screenshot showed "MESSAGES"), and the extractor, which now reads `innerText`. The rule for a switch did not change. Before these changes the first complete run had Analyze recall 84.0% and precision 82.4%, below the recall target. The numbers are a baseline for the labels as they are now.
+- Most of the first errors were the free tier limit (15 requests a minute). Others were not: one Map step ended with "did not answer within 12 steps" in the database log. A rerun repeats only the steps that got "busy", and a step that fails for another reason stays in the results. The results file counts the tries of each step.
+- The first clean run (all 20 screens, with the final runner) gave Analyze recall 87.4%, precision 86.7% and Map validity 95% (19 of 20; `inbox-list` was not valid, and was valid in an earlier run). The owner chose to lower the floor of Map validity to 95% and keep the target at 100%. The reason is in `evals/thresholds.json`.
+- The gate checks the prompt version and text, the manifest, and the HTML and label of each screen. It does not check the model name or the scorer code (decision `evals-gate-reads-committed-results`).
+
+## Known limits of the gate
+
+- A change to a scorer needs a new run by hand, because the gate does not know the scorer code.
+- The margin above the floor is small. Model answers change, so a prompt PR can fail the gate with no real loss of quality. Run the eval again before you look for a cause.
 
 ## Rules touched
 

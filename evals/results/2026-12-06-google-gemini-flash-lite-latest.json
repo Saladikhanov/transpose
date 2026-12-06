@@ -6,42 +6,74 @@
     "analyze": "gemini-flash-lite-latest",
     "map": "gemini-flash-lite-latest"
   },
-  "promptVersions": {
-    "analyze": "1",
-    "analyze-request": "1",
-    "analyze-repair": "1",
-    "map": "1",
-    "map-request": "1",
-    "map-repair": "1"
+  "prompts": {
+    "analyze": {
+      "version": "1",
+      "hash": "1d8c428e8c8694c2e416e37b196a3db5dbd59bb6100150f9f85ac4685b4a95d7"
+    },
+    "analyze-request": {
+      "version": "1",
+      "hash": "ab1cd8f18d60f14a5e01d4247467a3730f8d1497c3a0164efcd6519de894a974"
+    },
+    "analyze-repair": {
+      "version": "1",
+      "hash": "d07e38677f92e8e06ef734ab7f104aba6dc4fbaf2047900c699b447d7a76d0d5"
+    },
+    "map": {
+      "version": "1",
+      "hash": "024bebc0846d020323a4a439097674fdd39aa58ac7770d085d93a6b13aa8d1d6"
+    },
+    "map-request": {
+      "version": "1",
+      "hash": "0e85a4875fd08e944085ad9b35a0afa3c4de01b2d3cf0252cd44e8acc8ac58eb"
+    },
+    "map-repair": {
+      "version": "1",
+      "hash": "839514b94f241cc801440257792077dc25481d3bc2a2ce3416a436d6b80b2958"
+    }
   },
+  "manifestHash": "32382917c808589400dac4d2dc9b7c29e74a79f3e5259f57edea59a2bc750ca0",
   "screens": [
     {
       "id": "chat-thread",
       "sourceHash": "64e3bbd8f24138764f180ed724bc23b14484c327a658d285d70ffab234fd8beb",
+      "labelHash": "2bbc2860cac16b21a33e534502fda02270ae3c50e5e2257fe064ed39db3aacdd",
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 454,
+        "outputTokens": 450,
         "costUsd": null,
-        "modelMs": 2888,
+        "modelMs": 3008,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 8,
         "found": 8,
-        "matched": 8,
-        "recall": 1,
-        "precision": 1,
-        "missed": [],
-        "extra": []
+        "matched": 7,
+        "recall": 0.875,
+        "precision": 0.875,
+        "missed": [
+          {
+            "kind": "text-input",
+            "text": "Type a message"
+          }
+        ],
+        "extra": [
+          {
+            "kind": "text-input",
+            "text": ""
+          }
+        ]
       },
       "map": {
         "status": "ok",
-        "inputTokens": 9494,
-        "outputTokens": 810,
+        "inputTokens": 19618,
+        "outputTokens": 451,
         "costUsd": null,
-        "modelMs": 3127,
+        "modelMs": 4009,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -51,23 +83,33 @@
     {
       "id": "checkout-mobile",
       "sourceHash": "3d2954d2426f2e46471cc965efc07b0e0fa0a3031d3552440119b287fe2eb576",
+      "labelHash": "286e52f7df4a46ccb1632a9f9c584b129d72ea775776b97508f603f8e303ceaf",
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 476,
+        "outputTokens": 396,
         "costUsd": null,
-        "modelMs": 1897,
+        "modelMs": 1455,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 8,
-        "found": 8,
-        "matched": 7,
-        "recall": 0.875,
-        "precision": 0.875,
+        "found": 6,
+        "matched": 5,
+        "recall": 0.625,
+        "precision": 0.8333333333333334,
         "missed": [
           {
             "kind": "heading",
             "text": "Delivery"
+          },
+          {
+            "kind": "text",
+            "text": "Free"
+          },
+          {
+            "kind": "text",
+            "text": "$9.00"
           }
         ],
         "extra": [
@@ -79,12 +121,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 6259,
-        "outputTokens": 391,
+        "inputTokens": 27179,
+        "outputTokens": 410,
         "costUsd": null,
-        "modelMs": 2232,
+        "modelMs": 8432,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -94,14 +137,16 @@
     {
       "id": "dashboard-dark",
       "sourceHash": "0cf6244c87bb9de7f50355158b0b65936ba2b01fba3e4b0f3b47ab488cce4f45",
+      "labelHash": "cd5d151606559ec2a0cda39be49c6f1ef2c57a141d40b280809003730c48df8f",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 470,
+        "outputTokens": 514,
         "costUsd": null,
-        "modelMs": 13478,
+        "modelMs": 1735,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 9,
         "found": 9,
         "matched": 5,
@@ -146,12 +191,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 6203,
-        "outputTokens": 427,
+        "inputTokens": 5826,
+        "outputTokens": 739,
         "costUsd": null,
-        "modelMs": 4757,
+        "modelMs": 8168,
         "repairs": 0,
-        "retries": 0,
+        "retries": 2,
+        "attempts": 2,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -161,14 +207,16 @@
     {
       "id": "empty-projects",
       "sourceHash": "c13bed930d4e93f82bef7d990499214b67f9638f04a6809f869106649b0145e0",
+      "labelHash": "53d32d35ba40c7c90eaab672599f630bd9933d4dd690540fdc247b7770653b1f",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 233,
+        "outputTokens": 237,
         "costUsd": null,
-        "modelMs": 1144,
+        "modelMs": 1287,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 4,
         "found": 4,
         "matched": 4,
@@ -180,11 +228,12 @@
       "map": {
         "status": "ok",
         "inputTokens": 4823,
-        "outputTokens": 336,
+        "outputTokens": 187,
         "costUsd": null,
-        "modelMs": 1487,
+        "modelMs": 1679,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -194,14 +243,16 @@
     {
       "id": "error-offline",
       "sourceHash": "16c8d1e64e91d823011e38d7af42a5ecdce91f8e93f4184d75ddadb51090a503",
+      "labelHash": "bfc3866c0d9c4cb52262557f7f3f6bb3cab64777391f257c9b72df944cd3487f",
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
         "outputTokens": 303,
         "costUsd": null,
-        "modelMs": 1950,
+        "modelMs": 1204,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 5,
         "found": 5,
         "matched": 5,
@@ -212,12 +263,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 8285,
-        "outputTokens": 476,
+        "inputTokens": 19171,
+        "outputTokens": 272,
         "costUsd": null,
-        "modelMs": 2645,
+        "modelMs": 4860,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -227,14 +279,16 @@
     {
       "id": "form-errors",
       "sourceHash": "d57cbe6cc3a10cf86de8cc416e3f2d1c255f8d1c78c429f2952ec3d94f682644",
+      "labelHash": "1757684c35865361a722f386558200876077725f311cc85ba3ddfa5515f54510",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 369,
+        "outputTokens": 348,
         "costUsd": null,
-        "modelMs": 3160,
+        "modelMs": 1386,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 6,
         "found": 6,
         "matched": 6,
@@ -245,12 +299,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 5834,
-        "outputTokens": 287,
+        "inputTokens": 5045,
+        "outputTokens": 249,
         "costUsd": null,
-        "modelMs": 3216,
+        "modelMs": 1486,
         "repairs": 0,
-        "retries": 1,
+        "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -260,14 +315,16 @@
     {
       "id": "inbox-list",
       "sourceHash": "865b0ab22c4b38090ef02735c03498f4689dc65be5bc3841570863bd54338802",
+      "labelHash": "5378b9e9e4036430279f5c9ca62d53820bfe3d6dc2eb82e5cab43ebcd45e2176",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 713,
+        "outputTokens": 757,
         "costUsd": null,
-        "modelMs": 2564,
+        "modelMs": 2558,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 12,
         "found": 12,
         "matched": 12,
@@ -278,29 +335,35 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 15672,
-        "outputTokens": 443,
+        "inputTokens": 9667,
+        "outputTokens": 1325,
         "costUsd": null,
-        "modelMs": 4883,
-        "repairs": 0,
+        "modelMs": 13486,
+        "repairs": 2,
         "retries": 0,
-        "valid": true,
-        "errorCount": 0,
-        "errors": [],
-        "fallback": false
+        "attempts": 3,
+        "valid": false,
+        "errorCount": 2,
+        "errors": [
+          "slots.content: Unknown slot \"content\" on Split.",
+          "children: Split needs children."
+        ],
+        "fallback": true
       }
     },
     {
       "id": "login",
       "sourceHash": "3c2b65a17c262762a61212a6984182c5b54c1f0b7035cbe4e706cbabfbc88c2b",
+      "labelHash": "05aa70d07a621ae8aa0c181adb06ebd9112326761a3f3b66e28d1609c5494182",
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 371,
+        "outputTokens": 402,
         "costUsd": null,
-        "modelMs": 2854,
+        "modelMs": 1481,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 6,
         "found": 6,
         "matched": 6,
@@ -311,12 +374,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 9756,
-        "outputTokens": 365,
+        "inputTokens": 5521,
+        "outputTokens": 334,
         "costUsd": null,
-        "modelMs": 2794,
+        "modelMs": 1642,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -326,14 +390,16 @@
     {
       "id": "login-pt-dark",
       "sourceHash": "816ac464107bcda072d238a83ef4d27b7a039d8e09804594cf9ef0a12b842f87",
+      "labelHash": "decc092f6374f8e51ff3521055c63f8a5913a5b0c5de8626d6027cdff6ee9d64",
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 328,
+        "outputTokens": 330,
         "costUsd": null,
-        "modelMs": 6667,
+        "modelMs": 1381,
         "repairs": 0,
-        "retries": 2,
+        "retries": 0,
+        "attempts": 1,
         "expected": 5,
         "found": 5,
         "matched": 5,
@@ -344,12 +410,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 9238,
-        "outputTokens": 577,
+        "inputTokens": 23928,
+        "outputTokens": 946,
         "costUsd": null,
-        "modelMs": 3336,
-        "repairs": 0,
+        "modelMs": 5827,
+        "repairs": 1,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -359,14 +426,16 @@
     {
       "id": "modal-delete",
       "sourceHash": "d1a8c68283af636783fcefcb2a359d2e76ffaa9cb478269afa515e3e04e457b9",
+      "labelHash": "ec68df63d2ba82c4f3b2acc016539fd72d512ca4c454ac6c97e6aabf950d77cc",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 248,
+        "outputTokens": 253,
         "costUsd": null,
-        "modelMs": 3155,
+        "modelMs": 1322,
         "repairs": 0,
-        "retries": 1,
+        "retries": 0,
+        "attempts": 1,
         "expected": 4,
         "found": 4,
         "matched": 4,
@@ -377,12 +446,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 18276,
-        "outputTokens": 343,
+        "inputTokens": 6049,
+        "outputTokens": 405,
         "costUsd": null,
-        "modelMs": 5624,
-        "repairs": 1,
+        "modelMs": 3804,
+        "repairs": 0,
         "retries": 0,
+        "attempts": 2,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -392,14 +462,16 @@
     {
       "id": "onboarding-step",
       "sourceHash": "6e4d3c079c6643db1c7eb15d2e5a939add4cb351e6e2656a2b2c5d85b97e67e3",
+      "labelHash": "ed17feb300fd1f0e7e7cb72558fbf83c9702d792267174a1ee03280bcd8fc0b1",
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 387,
+        "outputTokens": 396,
         "costUsd": null,
-        "modelMs": 1728,
+        "modelMs": 1869,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 6,
         "found": 6,
         "matched": 6,
@@ -410,12 +482,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 8764,
-        "outputTokens": 274,
+        "inputTokens": 11719,
+        "outputTokens": 296,
         "costUsd": null,
-        "modelMs": 2114,
+        "modelMs": 3471,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -425,14 +498,16 @@
     {
       "id": "order-status-uk",
       "sourceHash": "9c1f9638515de7706c0d1fc31370eab7d058707d79135c64a9a8c936b6f1e52b",
+      "labelHash": "9dd6ab236a33c30a19e5b2a5d199d82da4269f93d7b72be180b7728b74d24a29",
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 521,
+        "outputTokens": 519,
         "costUsd": null,
-        "modelMs": 3168,
+        "modelMs": 1726,
         "repairs": 0,
-        "retries": 1,
+        "retries": 0,
+        "attempts": 1,
         "expected": 6,
         "found": 9,
         "matched": 3,
@@ -482,11 +557,12 @@
       "map": {
         "status": "ok",
         "inputTokens": 5343,
-        "outputTokens": 338,
+        "outputTokens": 656,
         "costUsd": null,
-        "modelMs": 7179,
+        "modelMs": 2524,
         "repairs": 0,
-        "retries": 2,
+        "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -496,39 +572,25 @@
     {
       "id": "orders-table",
       "sourceHash": "6e1ae7fbcbce452e325d1623330c5971e01f5f1f13ae40ef229d56ebf015f8b4",
+      "labelHash": "a199fde5787066269db97cc01ecebb572f7be1b5e324f3ef61aec6c752a5fc78",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 799,
+        "outputTokens": 558,
         "costUsd": null,
-        "modelMs": 2726,
+        "modelMs": 1958,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 8,
-        "found": 18,
-        "matched": 3,
-        "recall": 0.375,
-        "precision": 0.16666666666666666,
+        "found": 10,
+        "matched": 7,
+        "recall": 0.875,
+        "precision": 0.7,
         "missed": [
           {
             "kind": "text",
             "text": "Order Customer Total"
-          },
-          {
-            "kind": "list-item",
-            "text": "#1041 Ana Silva $120.00"
-          },
-          {
-            "kind": "list-item",
-            "text": "#1042 Ben Okafor $89.50"
-          },
-          {
-            "kind": "list-item",
-            "text": "#1043 Chloe Martin $240.00"
-          },
-          {
-            "kind": "list-item",
-            "text": "#1044 Dev Patel $15.00"
           }
         ],
         "extra": [
@@ -543,65 +605,18 @@
           {
             "kind": "text",
             "text": "Total"
-          },
-          {
-            "kind": "list-item",
-            "text": "#1041"
-          },
-          {
-            "kind": "text",
-            "text": "Ana Silva"
-          },
-          {
-            "kind": "text",
-            "text": "$120.00"
-          },
-          {
-            "kind": "list-item",
-            "text": "#1042"
-          },
-          {
-            "kind": "text",
-            "text": "Ben Okafor"
-          },
-          {
-            "kind": "text",
-            "text": "$89.50"
-          },
-          {
-            "kind": "list-item",
-            "text": "#1043"
-          },
-          {
-            "kind": "text",
-            "text": "Chloe Martin"
-          },
-          {
-            "kind": "text",
-            "text": "$240.00"
-          },
-          {
-            "kind": "list-item",
-            "text": "#1044"
-          },
-          {
-            "kind": "text",
-            "text": "Dev Patel"
-          },
-          {
-            "kind": "text",
-            "text": "$15.00"
           }
         ]
       },
       "map": {
         "status": "ok",
-        "inputTokens": 6333,
-        "outputTokens": 815,
+        "inputTokens": 11005,
+        "outputTokens": 783,
         "costUsd": null,
-        "modelMs": 3731,
+        "modelMs": 2996,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -611,14 +626,16 @@
     {
       "id": "pricing-plans",
       "sourceHash": "57a8a4a95887970729e965bf7cab40d58fc811735549dcedcca4f5943859c3da",
+      "labelHash": "9f805648681ff85f6e895f8eb2b981436f68ab6689b3ee651b1e466eef1af54b",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
         "outputTokens": 617,
         "costUsd": null,
-        "modelMs": 4196,
+        "modelMs": 1823,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 14,
         "found": 14,
         "matched": 11,
@@ -658,9 +675,10 @@
         "inputTokens": 5773,
         "outputTokens": 489,
         "costUsd": null,
-        "modelMs": 2038,
+        "modelMs": 2197,
         "repairs": 0,
         "retries": 0,
+        "attempts": 3,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -670,14 +688,16 @@
     {
       "id": "product-detail",
       "sourceHash": "3c8b2a64e0b29682623ae5ca930f6cf1d56604087e2c396b667ed6a6a1e09a73",
+      "labelHash": "27a55dd41810a45f9714e644e0742627ce81121598d24f8aac1f38a4b1d63975",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 399,
+        "outputTokens": 404,
         "costUsd": null,
-        "modelMs": 3523,
+        "modelMs": 1631,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 7,
         "found": 7,
         "matched": 7,
@@ -688,12 +708,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 16057,
-        "outputTokens": 689,
+        "inputTokens": 15179,
+        "outputTokens": 454,
         "costUsd": null,
-        "modelMs": 5233,
-        "repairs": 2,
+        "modelMs": 4847,
+        "repairs": 0,
         "retries": 0,
+        "attempts": 2,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -703,14 +724,16 @@
     {
       "id": "profile-mobile",
       "sourceHash": "10d356fe6248e9cea05ebf205be02463be71550948299b60608922453daf138c",
+      "labelHash": "c2df166d175a62b4b2aa937879dacd4a38411b0f5eccd64674cf2d3aeb258b66",
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 404,
+        "outputTokens": 448,
         "costUsd": null,
-        "modelMs": 3013,
+        "modelMs": 1575,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 8,
         "found": 8,
         "matched": 5,
@@ -747,12 +770,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 8127,
-        "outputTokens": 792,
+        "inputTokens": 5662,
+        "outputTokens": 383,
         "costUsd": null,
-        "modelMs": 3127,
+        "modelMs": 2643,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -762,14 +786,16 @@
     {
       "id": "search-results",
       "sourceHash": "a0e0d6cd063cb12123783b90d8d7add87d11adc6b324af795a91d1a098553534",
+      "labelHash": "1cbc2dc6af657c4693c4edf1b21b7007ad95ab1870d6936062fe55fd76193080",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 702,
+        "outputTokens": 781,
         "costUsd": null,
-        "modelMs": 3098,
+        "modelMs": 2077,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 13,
         "found": 13,
         "matched": 13,
@@ -780,12 +806,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 7140,
-        "outputTokens": 943,
+        "inputTokens": 9073,
+        "outputTokens": 1053,
         "costUsd": null,
-        "modelMs": 9560,
+        "modelMs": 4103,
         "repairs": 1,
-        "retries": 2,
+        "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -795,14 +822,16 @@
     {
       "id": "settings-de",
       "sourceHash": "4bdc0d5fccf733b6b60154158179ef2740fd16100a26d46022dad39103a351d9",
+      "labelHash": "a2358756b4b0f10c15861009297b55fc704dc196dc6116307b8a66e8ce4010f6",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 339,
+        "outputTokens": 307,
         "costUsd": null,
-        "modelMs": 3164,
+        "modelMs": 1498,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 5,
         "found": 5,
         "matched": 5,
@@ -813,12 +842,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 24354,
-        "outputTokens": 287,
+        "inputTokens": 9308,
+        "outputTokens": 521,
         "costUsd": null,
-        "modelMs": 5953,
+        "modelMs": 3007,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -828,14 +858,16 @@
     {
       "id": "settings-switches",
       "sourceHash": "7d1f1dbbce9141f216b7cf428a533920dd39b4dcea246a7e4a53cb9faa3173bd",
+      "labelHash": "f4a481f67914a07a7017284123475c23b78722571335463aa735dc2c9f7c3d2a",
       "analyze": {
         "status": "ok",
         "inputTokens": 1327,
-        "outputTokens": 632,
+        "outputTokens": 594,
         "costUsd": null,
-        "modelMs": 2080,
+        "modelMs": 7098,
         "repairs": 0,
-        "retries": 0,
+        "retries": 2,
+        "attempts": 1,
         "expected": 11,
         "found": 11,
         "matched": 7,
@@ -880,12 +912,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 7264,
-        "outputTokens": 319,
+        "inputTokens": 8824,
+        "outputTokens": 385,
         "costUsd": null,
-        "modelMs": 2345,
+        "modelMs": 3694,
         "repairs": 0,
         "retries": 0,
+        "attempts": 3,
         "valid": true,
         "errorCount": 0,
         "errors": [],
@@ -895,14 +928,16 @@
     {
       "id": "signup-card",
       "sourceHash": "b4912cf6f9bd6d328f0a2eb45801092f54322c487c2c550fa489779ae837891b",
+      "labelHash": "0b34e58692ac8caeaa1950589bafd4eef67df40ed69c53cf4960a9fc64671166",
       "analyze": {
         "status": "ok",
         "inputTokens": 1341,
-        "outputTokens": 380,
+        "outputTokens": 416,
         "costUsd": null,
-        "modelMs": 2109,
+        "modelMs": 2072,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "expected": 7,
         "found": 7,
         "matched": 7,
@@ -913,12 +948,13 @@
       },
       "map": {
         "status": "ok",
-        "inputTokens": 35437,
-        "outputTokens": 783,
+        "inputTokens": 6761,
+        "outputTokens": 784,
         "costUsd": null,
-        "modelMs": 9215,
+        "modelMs": 2860,
         "repairs": 0,
         "retries": 0,
+        "attempts": 1,
         "valid": true,
         "errorCount": 0,
         "errors": [],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderReport } from './report.ts';
-import { analyzeOk, mapOk, results, screen } from './result-fixtures.ts';
+import { analyzeOk, mapOk, results, screen, failedStep } from './result-fixtures.ts';
 import type { Thresholds } from './thresholds.ts';
 
 const thresholds: Thresholds = {
@@ -33,16 +33,7 @@ describe('renderReport', () => {
       missed: [{ kind: 'button', text: 'Go' }],
       extra: [{ kind: 'text', text: 'Hi' }],
     };
-    const failed = {
-      status: 'error' as const,
-      inputTokens: null,
-      outputTokens: null,
-      costUsd: null,
-      modelMs: 0,
-      repairs: 0,
-      retries: 0,
-      message: 'Busy.',
-    };
+    const failed = failedStep('Busy.');
     const text = renderReport(results([screen('a', { analyze: wrong, map: failed })]), thresholds);
     expect(text).toContain('- a: missed button "Go"');
     expect(text).toContain('- a: extra text "Hi"');

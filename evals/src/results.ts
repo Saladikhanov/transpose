@@ -14,6 +14,8 @@ const usageFields = {
   modelMs: z.number(),
   repairs: z.number().int(),
   retries: z.number().int(),
+  /** How many times the step ran until it ended, over all runs. A step that got "busy" and ran again has more than 1. */
+  attempts: z.number().int().min(1),
 };
 const elementNote = z.strictObject({ kind: z.string(), text: z.string() });
 
@@ -47,6 +49,7 @@ const mapResultSchema = z.discriminatedUnion('status', [
 const screenResultSchema = z.strictObject({
   id: z.string().min(1),
   sourceHash: z.string().length(64),
+  labelHash: z.string().length(64),
   analyze: analyzeResultSchema,
   map: mapResultSchema,
 });
@@ -57,7 +60,8 @@ export const resultsSchema = z.strictObject({
   date: z.iso.date(),
   provider: z.string().min(1),
   models: z.strictObject({ analyze: z.string().min(1), map: z.string().min(1) }),
-  promptVersions: z.record(z.string(), z.string()),
+  prompts: z.record(z.string(), z.strictObject({ version: z.string(), hash: z.string().length(64) })),
+  manifestHash: z.string().length(64),
   screens: z.array(screenResultSchema),
 });
 
@@ -72,6 +76,8 @@ export interface Summary {
   readonly analyzeRecall: number;
   readonly analyzePrecision: number;
   readonly analyzeErrors: number;
+  /** The number of steps that ran more than once, because the model was busy. */
+  readonly retriedSteps: number;
   readonly mapValidity: number;
   readonly mapMeanErrors: number;
   readonly mapErrors: number;
@@ -99,6 +105,7 @@ export function summarize(results: Results): Summary {
     analyzeRecall: mean(screens.map((s) => (s.analyze.status === 'ok' ? s.analyze.recall : 0))),
     analyzePrecision: mean(screens.map((s) => (s.analyze.status === 'ok' ? s.analyze.precision : 0))),
     analyzeErrors: screens.filter((s) => s.analyze.status === 'error').length,
+    retriedSteps: steps.filter((step) => step.attempts > 1).length,
     mapValidity: mean(screens.map((s) => (s.map.status === 'ok' && s.map.valid ? 1 : 0))),
     mapMeanErrors: mean(screens.map((s) => (s.map.status === 'ok' ? s.map.errorCount : 0))),
     mapErrors: screens.filter((s) => s.map.status === 'error').length,
@@ -121,6 +128,20 @@ export function readResults(path: string): Results {
 export function writeResults(path: string, results: Results): void {
   const sorted = { ...results, screens: [...results.screens].sort((a, b) => a.id.localeCompare(b.id)) };
   writeFileSync(path, `${JSON.stringify(sorted, null, 2)}\n`);
+}
+
+/** The path of the newest results file of a provider and an Analyze model, or undefined. A run that goes on after midnight keeps writing to this file. */
+export function earlierResultsPath(
+  provider: string,
+  model: string,
+  directory: string = RESULTS_DIR,
+): string | undefined {
+  if (!existsSync(directory)) return undefined;
+  const name = readdirSync(directory)
+    .filter((file) => file.endsWith(`-${provider}-${model}.json`))
+    .sort()
+    .at(-1);
+  return name === undefined ? undefined : join(directory, name);
 }
 
 /** The path of the newest results file (the last name, because names start with the date), or undefined when there is none. */
