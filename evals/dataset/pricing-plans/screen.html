@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pricing</title>
+    <meta
+      name="description"
+      content="A desktop pricing page with three plans in cards and one highlighted badge."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        padding: 60px 100px;
+        background: #f8fafc;
+        text-align: center;
+      }
+      h1 {
+        font-size: 36px;
+        margin-bottom: 40px;
+      }
+      .g {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+      .c {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 28px;
+      }
+      .c b {
+        display: block;
+        font-size: 34px;
+        margin: 12px 0;
+      }
+      .c p {
+        color: #64748b;
+        margin-bottom: 20px;
+      }
+      button {
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #fff;
+      }
+      .m {
+        background: #0ea5e9;
+        color: #fff;
+        font-size: 12px;
+        padding: 2px 10px;
+        border-radius: 99px;
+      }
+    </style>
+  </head>
+  <body data-viewport="1280x800">
+    <section data-region="header">
+      <h1 data-el="heading">Simple pricing</h1>
+    </section>
+    <section data-region="content" data-label="Plans">
+      <div class="g">
+        <div class="c">
+          <h2 data-el="heading">Solo</h2>
+          <b data-el="heading">$9</b>
+          <p data-el="text">One user, 5 projects</p>
+          <button data-el="button">Choose Solo</button>
+        </div>
+        <div class="c">
+          <span class="m" data-el="badge">Most popular</span>
+          <h2 data-el="heading">Team</h2>
+          <b data-el="heading">$29</b>
+          <p data-el="text">Ten users, unlimited projects</p>
+          <button data-el="button">Choose Team</button>
+        </div>
+        <div class="c">
+          <h2 data-el="heading">Business</h2>
+          <b data-el="heading">$99</b>
+          <p data-el="text">Single sign-on and audit log</p>
+          <button data-el="button">Choose Business</button>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

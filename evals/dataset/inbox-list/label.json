@@ -1,0 +1,78 @@
+{
+  "id": "inbox-list",
+  "title": "Inbox",
+  "summary": "A desktop inbox with a sidebar, a search field and six message rows.",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "sourceHash": "865b0ab22c4b38090ef02735c03498f4689dc65be5bc3841570863bd54338802",
+  "regions": [
+    {
+      "role": "navigation",
+      "label": "Folders",
+      "elements": [
+        {
+          "kind": "link",
+          "text": "Inbox"
+        },
+        {
+          "kind": "link",
+          "text": "Sent"
+        },
+        {
+          "kind": "link",
+          "text": "Drafts"
+        },
+        {
+          "kind": "link",
+          "text": "Archive"
+        }
+      ]
+    },
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Inbox"
+        },
+        {
+          "kind": "text-input",
+          "text": "Search messages"
+        }
+      ]
+    },
+    {
+      "role": "list",
+      "label": "Messages",
+      "elements": [
+        {
+          "kind": "list-item",
+          "text": "Mia Chen Lunch on Friday? 09:14"
+        },
+        {
+          "kind": "list-item",
+          "text": "Omar Haddad Invoice 2041 08:50"
+        },
+        {
+          "kind": "list-item",
+          "text": "Design team New icons are ready Yesterday"
+        },
+        {
+          "kind": "list-item",
+          "text": "Lena Fischer Re: contract Yesterday"
+        },
+        {
+          "kind": "list-item",
+          "text": "Tom Price Photos from the trip Mon"
+        },
+        {
+          "kind": "list-item",
+          "text": "Sofia Rossi Meeting notes Mon"
+        }
+      ]
+    }
+  ]
+}

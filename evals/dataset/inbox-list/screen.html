@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Inbox</title>
+    <meta name="description" content="A desktop inbox with a sidebar, a search field and six message rows." />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        min-height: 800px;
+      }
+      nav {
+        background: #1f2937;
+        color: #fff;
+        padding: 24px;
+      }
+      nav a {
+        display: block;
+        color: #cbd5e1;
+        padding: 8px 0;
+        text-decoration: none;
+      }
+      main {
+        padding: 24px 32px;
+      }
+      input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        margin: 16px 0;
+      }
+      .m {
+        display: grid;
+        grid-template-columns: 180px 1fr 80px;
+        padding: 14px 0;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      small {
+        color: #888;
+      }
+    </style>
+  </head>
+  <body data-viewport="1280x800">
+    <nav data-region="navigation" data-label="Folders">
+      <a data-el="link" href="#">Inbox</a><a data-el="link" href="#">Sent</a
+      ><a data-el="link" href="#">Drafts</a><a data-el="link" href="#">Archive</a>
+    </nav>
+    <main>
+      <section data-region="header">
+        <h1 data-el="heading">Inbox</h1>
+        <input data-el="text-input" placeholder="Search messages" />
+      </section>
+      <section data-region="list" data-label="Messages">
+        <div class="m" data-el="list-item" data-text="Mia Chen Lunch on Friday? 09:14">
+          <b>Mia Chen</b><span>Lunch on Friday?</span><small>09:14</small>
+        </div>
+        <div class="m" data-el="list-item" data-text="Omar Haddad Invoice 2041 08:50">
+          <b>Omar Haddad</b><span>Invoice 2041</span><small>08:50</small>
+        </div>
+        <div class="m" data-el="list-item" data-text="Design team New icons are ready Yesterday">
+          <b>Design team</b><span>New icons are ready</span><small>Yesterday</small>
+        </div>
+        <div class="m" data-el="list-item" data-text="Lena Fischer Re: contract Yesterday">
+          <b>Lena Fischer</b><span>Re: contract</span><small>Yesterday</small>
+        </div>
+        <div class="m" data-el="list-item" data-text="Tom Price Photos from the trip Mon">
+          <b>Tom Price</b><span>Photos from the trip</span><small>Mon</small>
+        </div>
+        <div class="m" data-el="list-item" data-text="Sofia Rossi Meeting notes Mon">
+          <b>Sofia Rossi</b><span>Meeting notes</span><small>Mon</small>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

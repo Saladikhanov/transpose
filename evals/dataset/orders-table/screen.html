@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Orders</title>
+    <meta name="description" content="A desktop table of orders with a filter select and an export button." />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        padding: 40px 60px;
+        font-family: Georgia, serif;
+        background: #fffdf8;
+      }
+      h1 {
+        font-size: 32px;
+      }
+      .bar {
+        display: flex;
+        justify-content: space-between;
+        margin: 24px 0;
+      }
+      select,
+      button {
+        padding: 8px 14px;
+        font-size: 15px;
+      }
+      .t {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        padding: 10px 0;
+        border-bottom: 1px solid #ddd;
+      }
+      .h {
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body data-viewport="1280x800">
+    <section data-region="header"><h1 data-el="heading">Orders</h1></section>
+    <section data-region="actions">
+      <div class="bar">
+        <select data-el="select">
+          <option>All orders</option></select
+        ><button data-el="button" data-emphasis="primary">Export CSV</button>
+      </div>
+    </section>
+    <section data-region="list" data-label="Order table">
+      <div class="t h" data-el="text" data-text="Order Customer Total">
+        <span>Order</span><span>Customer</span><span>Total</span>
+      </div>
+      <div class="t" data-el="list-item" data-text="#1041 Ana Silva $120.00">
+        <span>#1041</span><span>Ana Silva</span><span>$120.00</span>
+      </div>
+      <div class="t" data-el="list-item" data-text="#1042 Ben Okafor $89.50">
+        <span>#1042</span><span>Ben Okafor</span><span>$89.50</span>
+      </div>
+      <div class="t" data-el="list-item" data-text="#1043 Chloe Martin $240.00">
+        <span>#1043</span><span>Chloe Martin</span><span>$240.00</span>
+      </div>
+      <div class="t" data-el="list-item" data-text="#1044 Dev Patel $15.00">
+        <span>#1044</span><span>Dev Patel</span><span>$15.00</span>
+      </div>
+    </section>
+  </body>
+</html>

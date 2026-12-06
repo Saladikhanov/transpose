@@ -1,0 +1,35 @@
+{
+  "id": "modal-delete",
+  "title": "Delete file",
+  "summary": "A desktop modal dialog that asks to confirm deleting a file, over a dimmed page.",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "sourceHash": "d1a8c68283af636783fcefcb2a359d2e76ffaa9cb478269afa515e3e04e457b9",
+  "regions": [
+    {
+      "role": "dialog",
+      "label": "Delete file",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Delete report.pdf?"
+        },
+        {
+          "kind": "text",
+          "text": "This file will be removed for everyone. You cannot undo this."
+        },
+        {
+          "kind": "button",
+          "text": "Keep file"
+        },
+        {
+          "kind": "button",
+          "text": "Delete",
+          "emphasis": "primary"
+        }
+      ]
+    }
+  ]
+}

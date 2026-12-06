@@ -1,0 +1,74 @@
+{
+  "id": "settings-switches",
+  "title": "Notifications",
+  "summary": "A mobile settings list with four switches under two headings.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sourceHash": "bb316fe527e249d4b21b319701ca17c0288b3acb2185b67a80dc3a83dd35b452",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Notifications"
+        }
+      ]
+    },
+    {
+      "role": "list",
+      "label": "Messages",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Messages"
+        },
+        {
+          "kind": "text",
+          "text": "Direct messages"
+        },
+        {
+          "kind": "switch",
+          "text": ""
+        },
+        {
+          "kind": "text",
+          "text": "Mentions"
+        },
+        {
+          "kind": "switch",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "role": "list",
+      "label": "Email",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Email"
+        },
+        {
+          "kind": "text",
+          "text": "Weekly summary"
+        },
+        {
+          "kind": "switch",
+          "text": ""
+        },
+        {
+          "kind": "text",
+          "text": "Product news"
+        },
+        {
+          "kind": "switch",
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

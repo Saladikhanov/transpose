@@ -1,0 +1,63 @@
+{
+  "id": "orders-table",
+  "title": "Orders",
+  "summary": "A desktop table of orders with a filter select and an export button.",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "sourceHash": "6e1ae7fbcbce452e325d1623330c5971e01f5f1f13ae40ef229d56ebf015f8b4",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Orders"
+        }
+      ]
+    },
+    {
+      "role": "actions",
+      "label": "",
+      "elements": [
+        {
+          "kind": "select",
+          "text": "All orders"
+        },
+        {
+          "kind": "button",
+          "text": "Export CSV",
+          "emphasis": "primary"
+        }
+      ]
+    },
+    {
+      "role": "list",
+      "label": "Order table",
+      "elements": [
+        {
+          "kind": "text",
+          "text": "Order Customer Total"
+        },
+        {
+          "kind": "list-item",
+          "text": "#1041 Ana Silva $120.00"
+        },
+        {
+          "kind": "list-item",
+          "text": "#1042 Ben Okafor $89.50"
+        },
+        {
+          "kind": "list-item",
+          "text": "#1043 Chloe Martin $240.00"
+        },
+        {
+          "kind": "list-item",
+          "text": "#1044 Dev Patel $15.00"
+        }
+      ]
+    }
+  ]
+}

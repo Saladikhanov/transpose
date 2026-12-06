@@ -1,0 +1,76 @@
+{
+  "id": "search-results",
+  "title": "Search results",
+  "summary": "A desktop search page with a query field and four results, each with a title, address and snippet.",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "sourceHash": "a0e0d6cd063cb12123783b90d8d7add87d11adc6b324af795a91d1a098553534",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "text-input",
+          "text": "best hiking boots"
+        }
+      ]
+    },
+    {
+      "role": "list",
+      "label": "Results",
+      "elements": [
+        {
+          "kind": "link",
+          "text": "Best hiking boots of the year"
+        },
+        {
+          "kind": "text",
+          "text": "example.com/boots"
+        },
+        {
+          "kind": "text",
+          "text": "We tested 30 pairs on rocky trails."
+        },
+        {
+          "kind": "link",
+          "text": "How to choose hiking boots"
+        },
+        {
+          "kind": "text",
+          "text": "example.org/guide"
+        },
+        {
+          "kind": "text",
+          "text": "Fit, weight and grip, explained."
+        },
+        {
+          "kind": "link",
+          "text": "Hiking boots for wide feet"
+        },
+        {
+          "kind": "text",
+          "text": "example.net/wide"
+        },
+        {
+          "kind": "text",
+          "text": "Six models with extra room."
+        },
+        {
+          "kind": "link",
+          "text": "Boot care in five steps"
+        },
+        {
+          "kind": "text",
+          "text": "example.com/care"
+        },
+        {
+          "kind": "text",
+          "text": "Clean, dry and re-proof your boots."
+        }
+      ]
+    }
+  ]
+}

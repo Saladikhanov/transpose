@@ -1,0 +1,54 @@
+{
+  "id": "form-errors",
+  "title": "Billing address",
+  "summary": "A desktop form with two fields in an error state, with messages under them, and a disabled save button.",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "sourceHash": "d57cbe6cc3a10cf86de8cc416e3f2d1c255f8d1c78c429f2952ec3d94f682644",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Billing address"
+        }
+      ]
+    },
+    {
+      "role": "form",
+      "label": "Address",
+      "elements": [
+        {
+          "kind": "text-input",
+          "text": ""
+        },
+        {
+          "kind": "text",
+          "text": "Enter a street name."
+        },
+        {
+          "kind": "text-input",
+          "text": "12"
+        },
+        {
+          "kind": "text",
+          "text": "Postal code must have 5 digits."
+        }
+      ]
+    },
+    {
+      "role": "actions",
+      "label": "",
+      "elements": [
+        {
+          "kind": "button",
+          "text": "Save address"
+        }
+      ]
+    }
+  ]
+}

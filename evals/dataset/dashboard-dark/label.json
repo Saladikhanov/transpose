@@ -1,0 +1,67 @@
+{
+  "id": "dashboard-dark",
+  "title": "Overview",
+  "summary": "A dark desktop dashboard with a top bar, three metric cards and a chart image.",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "sourceHash": "0cf6244c87bb9de7f50355158b0b65936ba2b01fba3e4b0f3b47ab488cce4f45",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Overview"
+        },
+        {
+          "kind": "button",
+          "text": "New report",
+          "emphasis": "primary"
+        }
+      ]
+    },
+    {
+      "role": "content",
+      "label": "Metrics",
+      "elements": [
+        {
+          "kind": "text",
+          "text": "Visitors"
+        },
+        {
+          "kind": "heading",
+          "text": "12,480"
+        },
+        {
+          "kind": "text",
+          "text": "Signups"
+        },
+        {
+          "kind": "heading",
+          "text": "342"
+        },
+        {
+          "kind": "text",
+          "text": "Conversion"
+        },
+        {
+          "kind": "heading",
+          "text": "2.7%"
+        }
+      ]
+    },
+    {
+      "role": "content",
+      "label": "Traffic",
+      "elements": [
+        {
+          "kind": "image",
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

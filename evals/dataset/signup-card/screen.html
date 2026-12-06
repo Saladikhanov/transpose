@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Create account</title>
+    <meta
+      name="description"
+      content="A desktop sign-up card with name, email, a role select, a terms checkbox and two actions."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        background: #eef2f7;
+        display: grid;
+        place-items: center;
+        min-height: 800px;
+      }
+      .card {
+        background: #fff;
+        width: 440px;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px #0002;
+      }
+      h1 {
+        font-size: 24px;
+        margin-bottom: 24px;
+      }
+      input,
+      select {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 14px;
+        border: 1px solid #bbb;
+        border-radius: 6px;
+        font-size: 15px;
+      }
+      label {
+        display: flex;
+        gap: 8px;
+        margin: 8px 0 20px;
+        font-size: 14px;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+      }
+      button {
+        flex: 1;
+        padding: 12px;
+        border-radius: 6px;
+        border: 1px solid #333;
+        background: #fff;
+        font-size: 15px;
+      }
+      button.p {
+        background: #111;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body data-viewport="1280x800">
+    <div class="card">
+      <section data-region="header"><h1 data-el="heading">Create your account</h1></section>
+      <section data-region="form" data-label="Account details">
+        <input data-el="text-input" placeholder="Jane Doe" /><input
+          data-el="text-input"
+          placeholder="jane@example.com"
+        /><select data-el="select">
+          <option>Designer</option>
+          <option>Engineer</option>
+        </select>
+        <label
+          ><input type="checkbox" style="width: auto; margin: 0" /><span data-el="checkbox"
+            >I accept the terms of service</span
+          ></label
+        >
+      </section>
+      <section data-region="actions">
+        <div class="row">
+          <button data-el="button">Cancel</button
+          ><button class="p" data-el="button" data-emphasis="primary">Create account</button>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

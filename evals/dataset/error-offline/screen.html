@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Offline</title>
+    <meta
+      name="description"
+      content="A mobile error screen that says the connection is lost, with retry and a help link."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        background: #fff7ed;
+        padding: 120px 28px;
+        text-align: center;
+      }
+      .b {
+        display: inline-block;
+        padding: 4px 10px;
+        background: #fed7aa;
+        border-radius: 6px;
+        font-size: 13px;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: 26px;
+        margin-bottom: 10px;
+      }
+      p {
+        color: #7c4a1e;
+        margin-bottom: 28px;
+      }
+      button {
+        width: 100%;
+        padding: 14px;
+        background: #ea580c;
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        font-size: 16px;
+      }
+      a {
+        display: block;
+        margin-top: 18px;
+        color: #9a3412;
+      }
+    </style>
+  </head>
+  <body data-viewport="390x844">
+    <section data-region="content">
+      <span class="b" data-el="badge">Offline</span>
+      <h1 data-el="heading">No connection</h1>
+      <p data-el="text">Check your network and try again.</p>
+    </section>
+    <section data-region="actions">
+      <button data-el="button" data-emphasis="primary">Try again</button
+      ><a data-el="link" href="#">Get help</a>
+    </section>
+  </body>
+</html>

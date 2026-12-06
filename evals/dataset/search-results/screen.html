@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Search results</title>
+    <meta
+      name="description"
+      content="A desktop search page with a query field and four results, each with a title, address and snippet."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        padding: 32px 120px;
+        font-family: Arial, sans-serif;
+      }
+      input {
+        width: 100%;
+        padding: 14px 18px;
+        border: 1px solid #ccc;
+        border-radius: 999px;
+        font-size: 17px;
+        margin-bottom: 28px;
+      }
+      .s {
+        margin-bottom: 22px;
+        max-width: 640px;
+      }
+      a {
+        font-size: 19px;
+        color: #1a0dab;
+      }
+      small {
+        display: block;
+        color: #188038;
+      }
+      p {
+        color: #4d5156;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body data-viewport="1280x800">
+    <section data-region="header">
+      <input data-el="text-input" placeholder="Search the web" value="best hiking boots" />
+    </section>
+    <section data-region="list" data-label="Results">
+      <div class="s">
+        <a data-el="link" href="#">Best hiking boots of the year</a
+        ><small data-el="text">example.com/boots</small>
+        <p data-el="text">We tested 30 pairs on rocky trails.</p>
+      </div>
+      <div class="s">
+        <a data-el="link" href="#">How to choose hiking boots</a
+        ><small data-el="text">example.org/guide</small>
+        <p data-el="text">Fit, weight and grip, explained.</p>
+      </div>
+      <div class="s">
+        <a data-el="link" href="#">Hiking boots for wide feet</a
+        ><small data-el="text">example.net/wide</small>
+        <p data-el="text">Six models with extra room.</p>
+      </div>
+      <div class="s">
+        <a data-el="link" href="#">Boot care in five steps</a><small data-el="text">example.com/care</small>
+        <p data-el="text">Clean, dry and re-proof your boots.</p>
+      </div>
+    </section>
+  </body>
+</html>

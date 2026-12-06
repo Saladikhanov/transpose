@@ -1,0 +1,63 @@
+{
+  "id": "chat-thread",
+  "title": "Chat with Mia",
+  "summary": "A mobile chat thread with a header, four messages and a message input with a send button.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sourceHash": "64e3bbd8f24138764f180ed724bc23b14484c327a658d285d70ffab234fd8beb",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "avatar",
+          "text": ""
+        },
+        {
+          "kind": "heading",
+          "text": "Mia Chen"
+        }
+      ]
+    },
+    {
+      "role": "content",
+      "label": "Messages",
+      "elements": [
+        {
+          "kind": "text",
+          "text": "Are you free today?"
+        },
+        {
+          "kind": "text",
+          "text": "Yes, after 5."
+        },
+        {
+          "kind": "text",
+          "text": "Great, see you at the cafe."
+        },
+        {
+          "kind": "text",
+          "text": "Perfect."
+        }
+      ]
+    },
+    {
+      "role": "actions",
+      "label": "",
+      "elements": [
+        {
+          "kind": "text-input",
+          "text": "Type a message"
+        },
+        {
+          "kind": "button",
+          "text": "Send",
+          "emphasis": "primary"
+        }
+      ]
+    }
+  ]
+}

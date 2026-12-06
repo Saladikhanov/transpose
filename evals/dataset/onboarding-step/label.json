@@ -1,0 +1,55 @@
+{
+  "id": "onboarding-step",
+  "title": "Step 2 of 3",
+  "summary": "A mobile onboarding step with a progress label, a picture, a short text and two actions.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sourceHash": "6e4d3c079c6643db1c7eb15d2e5a939add4cb351e6e2656a2b2c5d85b97e67e3",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "text",
+          "text": "Step 2 of 3"
+        }
+      ]
+    },
+    {
+      "role": "content",
+      "label": "",
+      "elements": [
+        {
+          "kind": "image",
+          "text": ""
+        },
+        {
+          "kind": "heading",
+          "text": "Pick your topics"
+        },
+        {
+          "kind": "text",
+          "text": "We will show news that matches what you like."
+        }
+      ]
+    },
+    {
+      "role": "actions",
+      "label": "",
+      "elements": [
+        {
+          "kind": "button",
+          "text": "Continue",
+          "emphasis": "primary"
+        },
+        {
+          "kind": "link",
+          "text": "Skip for now"
+        }
+      ]
+    }
+  ]
+}
