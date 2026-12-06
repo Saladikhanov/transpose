@@ -55,7 +55,6 @@ export function renderReport(results: Results, thresholds: Thresholds, human?: H
     `| Analyze recall | ${percent(summary.analyzeRecall)} | ${percent(thresholds.target.analyzeRecall)} | ${percent(thresholds.floor.analyzeRecall)} | ${status(summary.analyzeRecall, thresholds.target.analyzeRecall, thresholds.floor.analyzeRecall)} |`,
     `| Analyze precision | ${percent(summary.analyzePrecision)} | ${percent(thresholds.target.analyzePrecision)} | ${percent(thresholds.floor.analyzePrecision)} | ${status(summary.analyzePrecision, thresholds.target.analyzePrecision, thresholds.floor.analyzePrecision)} |`,
     `| Map validity | ${percent(summary.mapValidity)} | ${percent(thresholds.target.mapValidity)} | ${percent(thresholds.floor.mapValidity)} | ${status(summary.mapValidity, thresholds.target.mapValidity, thresholds.floor.mapValidity)} |`,
-    '',
     `| Visual judge, mean of 1 to 5 | ${summary.judgeMean === null ? 'none' : summary.judgeMean.toFixed(2)} | ${String(JUDGE_TARGET)} | none | not in the gate |`,
     '',
     '| Other numbers | Value |',

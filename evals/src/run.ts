@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { chromium } from '@playwright/test';
+import { chromium, type Browser } from '@playwright/test';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { selectProvider } from '@transpose/ai';
@@ -16,7 +16,7 @@ import {
 } from './results.ts';
 import { readOptions, reusableScreens } from './resume.ts';
 import { needsRun, runScreen, type RunContext } from './run-screen.ts';
-import { startApi } from './start-api.ts';
+import { startApi, type RunningApi } from './start-api.ts';
 import { startWeb } from './start-web.ts';
 import { askJudge, DEFAULT_JUDGE_MODEL } from './judge.ts';
 import { composeComparison, renderTree } from './render.ts';
@@ -59,75 +59,83 @@ async function main(): Promise<void> {
   const earlierPath = options.fresh ? undefined : earlierResultsPath(provider.name, models.analyze);
   const path = earlierPath ?? join(RESULTS_DIR, `${today}-${provider.name}-${models.analyze}.json`);
   const results: Results = {
-    version: 1,
+    version: 2,
     date: today,
     ...inputs,
     screens: reusableScreens(earlierPath === undefined ? undefined : readResults(earlierPath), inputs),
   };
 
+  const runAll = async (web: RunningApi, browser: Browser): Promise<void> => {
+    const context: RunContext = {
+      api: new EvalApi(api.url),
+      manifest: MANIFEST,
+      timeouts: TIMEOUTS,
+      render: (tree, viewport) => renderTree(browser, web.url, tree, viewport),
+      compare: (original, rebuilt) => composeComparison(browser, original, rebuilt),
+      judge: (image) => askJudge({ provider, model: judgeModel, image, timeoutMs: JUDGE_TIMEOUT_MS }),
+      keepImage: (id, image) => {
+        writeFileSync(join(JUDGE_IMAGES, `${id}.png`), image);
+      },
+    };
+    console.log(
+      `Provider ${provider.name}. Analyze model ${models.analyze}. Map model ${models.map}. Judge model ${judgeModel}.`,
+    );
+    try {
+      for (const entry of dataset) {
+        const done = results.screens.find((screen) => screen.id === entry.label.id);
+        const sameScreen =
+          done?.sourceHash === entry.label.sourceHash && done.labelHash === labelHashOf(entry.label);
+        if (
+          sameScreen &&
+          !needsRun(done.analyze) &&
+          !needsRun(done.map) &&
+          !needsRun(done.quality) &&
+          !needsRun(done.judge)
+        ) {
+          console.log(`${entry.label.id}: kept from the earlier run.`);
+          continue;
+        }
+        const result = await runScreen(entry, context, done);
+        results.screens.splice(
+          0,
+          results.screens.length,
+          ...results.screens.filter((s) => s.id !== result.id),
+          result,
+        );
+        writeResults(path, results);
+        const { analyze, map } = result;
+        console.log(
+          `${result.id}: Analyze ${analyze.status}${analyze.status === 'ok' ? ` (recall ${analyze.recall.toFixed(2)}, precision ${analyze.precision.toFixed(2)})` : ''}, Map ${map.status}${map.status === 'ok' ? (map.valid ? ' (valid)' : ' (not valid)') : ''}.`,
+        );
+      }
+    } finally {
+      writeResults(path, results);
+    }
+    console.log(JSON.stringify(summarize(results), null, 2));
+    console.log(`Results: ${path}`);
+  };
+
   const api = await startApi(process.env, EVAL_API_PORT);
+  let web: RunningApi | undefined;
+  let browser: Browser | undefined;
+  const stopAll = async (): Promise<void> => {
+    await browser?.close().catch(() => undefined);
+    web?.stop();
+    api.stop();
+  };
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => {
-      api.stop();
-      web.stop();
-      process.exit(1);
+      void stopAll().finally(() => process.exit(1));
     });
   }
-  const web = await startWeb(EVAL_WEB_PORT).catch((error: unknown) => {
-    api.stop();
-    throw error;
-  });
-  const browser = await chromium.launch();
-  mkdirSync(JUDGE_IMAGES, { recursive: true });
-  const context: RunContext = {
-    api: new EvalApi(api.url),
-    manifest: MANIFEST,
-    timeouts: TIMEOUTS,
-    render: (tree, viewport) => renderTree(browser, web.url, tree, viewport),
-    compare: (original, rebuilt) => composeComparison(browser, original, rebuilt),
-    judge: (image) => askJudge({ provider, model: judgeModel, image, timeoutMs: JUDGE_TIMEOUT_MS }),
-    keepImage: (id, image) => {
-      writeFileSync(join(JUDGE_IMAGES, `${id}.png`), image);
-    },
-  };
-  console.log(
-    `Provider ${provider.name}. Analyze model ${models.analyze}. Map model ${models.map}. Judge model ${judgeModel}.`,
-  );
   try {
-    for (const entry of dataset) {
-      const done = results.screens.find((screen) => screen.id === entry.label.id);
-      const sameScreen =
-        done?.sourceHash === entry.label.sourceHash && done.labelHash === labelHashOf(entry.label);
-      if (
-        sameScreen &&
-        !needsRun(done.analyze) &&
-        !needsRun(done.map) &&
-        !needsRun(done.quality) &&
-        !needsRun(done.judge)
-      ) {
-        console.log(`${entry.label.id}: kept from the earlier run.`);
-        continue;
-      }
-      const result = await runScreen(entry, context, done);
-      results.screens.splice(
-        0,
-        results.screens.length,
-        ...results.screens.filter((s) => s.id !== result.id),
-        result,
-      );
-      writeResults(path, results);
-      const { analyze, map } = result;
-      console.log(
-        `${result.id}: Analyze ${analyze.status}${analyze.status === 'ok' ? ` (recall ${analyze.recall.toFixed(2)}, precision ${analyze.precision.toFixed(2)})` : ''}, Map ${map.status}${map.status === 'ok' ? (map.valid ? ' (valid)' : ' (not valid)') : ''}.`,
-      );
-    }
+    web = await startWeb(EVAL_WEB_PORT);
+    browser = await chromium.launch();
+    mkdirSync(JUDGE_IMAGES, { recursive: true });
+    await runAll(web, browser);
   } finally {
-    await browser.close();
-    web.stop();
-    api.stop();
+    await stopAll();
   }
-  console.log(JSON.stringify(summarize(results), null, 2));
-  console.log(`Results: ${path}`);
 }
 
 await main();

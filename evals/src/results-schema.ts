@@ -96,7 +96,7 @@ const screenResultSchema = z.strictObject({
 
 /** One run of the eval: what ran, and the result for each screen. Numbers for the whole run come from {@link summarize}. */
 export const resultsSchema = z.strictObject({
-  version: z.literal(1),
+  version: z.literal(2),
   date: z.iso.date(),
   provider: z.string().min(1),
   models: z.strictObject({ analyze: z.string().min(1), map: z.string().min(1), judge: z.string().min(1) }),

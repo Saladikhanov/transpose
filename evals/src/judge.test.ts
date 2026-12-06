@@ -27,6 +27,26 @@ describe('meanScore', () => {
   });
 });
 
+describe('askJudge, two pairs', () => {
+  const pairs = [
+    { name: 'a faithful rebuild', scores: [5, 5, 5, 5], mean: 5 },
+    { name: 'a broken rebuild', scores: [1, 1, 1, 1], mean: 1 },
+  ];
+  it.each(pairs)('scores $name', async ({ scores, mean }) => {
+    const [hierarchy = 1, grouping = 1, order = 1, text = 1] = scores;
+    const reply = {
+      hierarchy: item(hierarchy),
+      grouping: item(grouping),
+      order: item(order),
+      text: item(text),
+    };
+    const provider = new FakeProvider(() => ({ kind: 'object', partials: [], object: reply }));
+    const outcome = await askJudge({ provider, model: 'm', image, timeoutMs: 5000 });
+    expect(meanScore(outcome.answer)).toBe(mean);
+    expect(outcome.answer.text.reason).toBe('Short reason.');
+  });
+});
+
 describe('askJudge', () => {
   it('sends the picture and the judge prompt, and returns the parsed answer', async () => {
     const seen: { model: string; system: string | undefined; hasImage: boolean }[] = [];

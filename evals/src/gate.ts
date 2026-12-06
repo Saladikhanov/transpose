@@ -1,3 +1,4 @@
+import { needsRun } from './steps.ts';
 import type { PromptRecord } from './inputs.ts';
 import type { Results } from './results.ts';
 import { summarize } from './results.ts';
@@ -65,8 +66,10 @@ export function checkResults(input: GateInput): string[] {
   for (const result of results.screens) {
     if (result.map.status === 'ok') {
       for (const step of ['quality', 'judge'] as const) {
-        if (result[step].status === 'skipped') {
-          problems.push(`The screen "${result.id}" has no ${step} result. Run the eval again.`);
+        if (needsRun(result[step])) {
+          problems.push(
+            `The screen "${result.id}" has no ${step} result, or it ended because the model was busy. Run the eval again.`,
+          );
         }
       }
     }

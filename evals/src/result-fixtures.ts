@@ -100,7 +100,7 @@ export function screen(id: string, overrides: Partial<ScreenResult> = {}): Scree
 /** A results file for the given screens. For tests. */
 export function results(screens: readonly ScreenResult[], overrides: Partial<Results> = {}): Results {
   return {
-    version: 1,
+    version: 2,
     date: '2026-12-06',
     provider: 'google',
     models: { analyze: 'm1', map: 'm2', judge: 'm3' },

@@ -68,6 +68,13 @@ describe('results files', () => {
     expect(readResults(path).screens.map((s) => s.id)).toEqual(['a', 'b']);
   });
 
+  it('says clearly that a file of an old format must be made again', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'results-'));
+    const path = join(directory, '2026-12-06-p-m.json');
+    writeFileSync(path, JSON.stringify({ version: 1 }));
+    expect(() => readResults(path)).toThrow('old format');
+  });
+
   it('rejects a file with a field that the schema does not know', () => {
     expect(() => resultsSchema.parse({ ...results([]), extra: 1 })).toThrow();
   });

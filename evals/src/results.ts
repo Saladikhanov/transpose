@@ -88,7 +88,12 @@ export function summarize(results: Results): Summary {
 
 /** Reads and checks one results file. */
 export function readResults(path: string): Results {
-  return resultsSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+  const data: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  const version = typeof data === 'object' && data !== null && 'version' in data ? data.version : undefined;
+  if (version !== 2) {
+    throw new Error(`The results file ${path} has an old format. Run the eval again with --fresh.`);
+  }
+  return resultsSchema.parse(data);
 }
 
 /** Writes a results file with the screens in the order of their ids. */

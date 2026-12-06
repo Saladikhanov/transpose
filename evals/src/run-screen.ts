@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { AiCallError } from '@transpose/ai';
 import type { Manifest } from '@transpose/manifest';
 import type { EvalApi } from './api-client.ts';
 import type { DatasetEntry } from './dataset.ts';
@@ -8,15 +9,7 @@ import { meanScore } from './judge.ts';
 import type { RenderedScreen } from './render.ts';
 import type { JudgeResult, QualityResult, ScreenResult } from './results.ts';
 import { scoreQuality } from './scorers/quality-score.ts';
-import {
-  analyzeStep,
-  isBusy,
-  mapStep,
-  messageOf,
-  needsRun,
-  untilNotBusy,
-  type StepTimeouts,
-} from './steps.ts';
+import { analyzeStep, mapStep, messageOf, needsRun, untilNotBusy, type StepTimeouts } from './steps.ts';
 
 export { needsRun, type StepTimeouts } from './steps.ts';
 
@@ -103,22 +96,11 @@ async function judgeStep(
         attempts: 1,
       };
     } catch (error) {
-      const retryable =
-        typeof error === 'object' && error !== null && 'retryable' in error && error.retryable === true;
-      return { status: 'error', message: retryable ? BUSY_JUDGE : messageOf(error), attempts: 1 };
+      const busy = error instanceof AiCallError && error.status === 'error' && error.retryable;
+      return { status: 'error', message: busy ? BUSY_JUDGE : messageOf(error), attempts: 1 };
     }
   };
-  const result = await untilNotBusyJudge(attempt, context.timeouts, before);
-  return result;
-}
-
-async function untilNotBusyJudge(
-  attempt: () => Promise<JudgeResult>,
-  timeouts: StepTimeouts,
-  before: number,
-): Promise<JudgeResult> {
-  const result = await untilNotBusy(attempt, timeouts, before);
-  return result;
+  return untilNotBusy(attempt, context.timeouts, before);
 }
 
 /**
@@ -178,5 +160,3 @@ export async function runScreen(
   }
   return { id: entry.label.id, sourceHash: entry.label.sourceHash, labelHash, analyze, map, quality, judge };
 }
-
-export { isBusy };

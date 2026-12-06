@@ -69,10 +69,13 @@ Five PRs. Each one can be merged alone. The order is B, C, D, E. PR A waits for 
 - The runner draws each tree with the real web app (`next start`, port 4300) in Chromium, runs axe, measures controls, and gives the judge one picture with the original and the drawing.
 - Two full runs on the free tier: the first gave Analyze recall 84.7% and Map validity 90%, below the floors. The second gave 85.4% and 95%. The second is committed. This is the noise that the gate limits describe.
 - The judge found a real fault: for `modal-delete` the Map tree is valid, but the page shows "Cannot render Dialog" (Radix `asChild` slot with no single child). `validateTree` does not see it. It is outside plan 007 and needs its own fix.
-- The gate asks that each screen with a tree has a quality result and a judge result. It does not check their scores.
+- The gate asks that each screen with a tree has a quality result and a judge result, and that neither ended because the model was busy. It does not check their scores.
+- The results file is now version 2 (it holds the tree, the quality result and the judge result). A file of version 1 gives a clear error: run the eval again with `--fresh`.
+- Review fixes: the runner now fails the quality step when the preview page still shows its empty text, and a timeout of the judge is no longer marked as "busy".
 
 ## Known limits of the gate
 
+- The runner draws the trees with the web app that is built in `apps/web/.next`. The gate does not know if that build is current. Build the web app before a run (`pnpm --filter @transpose/web build`).
 - A change to a scorer needs a new run by hand, because the gate does not know the scorer code.
 - The margin above the floor is small. Model answers change, so a prompt PR can fail the gate with no real loss of quality. Run the eval again before you look for a cause.
 
@@ -82,7 +85,7 @@ Five PRs. Each one can be merged alone. The order is B, C, D, E. PR A waits for 
 - **code-organisation** (the package table). `evals` is a new workspace and gets a row.
 - **ai-layer 1** (a provider SDK only in `packages/ai`). The `@anthropic-ai/sdk` import is inside `packages/ai`. The judge calls the model through `packages/ai` too.
 - **ai-layer 8** (no personal data, no image content in logs). The runner does not log images. The dataset has no personal data.
-- No exception.
+- **ai-layer 6** (record every AI call in `ai_calls`). Exception from PR E, written in the rule: the judge calls are in the results file, because the eval has no API route for them. No end date: it ends only if the judge gets a route.
 
 ## Decisions
 

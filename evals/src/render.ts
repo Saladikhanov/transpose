@@ -5,6 +5,9 @@ import type { AxeViolation, TargetBox } from './scorers/quality-score.ts';
 /** The message that the preview page accepts (`PREVIEW_TREE` in `apps/web/src/lib/preview-messages.ts`). */
 const PREVIEW_TREE_TYPE = 'transpose:preview-tree';
 
+/** The text that the preview page shows before it gets a tree (`apps/web/src/components/preview-screen.tsx`). */
+const PLACEHOLDER_TEXT = 'The screen appears here when the model starts to build it.';
+
 /** The controls that a person taps or clicks. */
 const TARGET_SELECTOR = [
   'a[href]',
@@ -62,19 +65,22 @@ export async function renderTree(
   try {
     const page = await context.newPage();
     await page.goto(`${webUrl}/preview`, { waitUntil: 'networkidle' });
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    let drawn = false;
+    for (let attempt = 0; attempt < 3 && !drawn; attempt += 1) {
       await page.evaluate(
         ([type, value]) => {
           window.postMessage({ type, tree: value }, window.location.origin);
         },
         [PREVIEW_TREE_TYPE, tree] as const,
       );
-      const drawn = await page
-        .waitForFunction(() => document.body.innerText.trim().length > 0, undefined, { timeout: 3000 })
+      drawn = await page
+        .waitForFunction((placeholder) => !document.body.innerText.includes(placeholder), PLACEHOLDER_TEXT, {
+          timeout: 3000,
+        })
         .then(() => true)
         .catch(() => false);
-      if (drawn) break;
     }
+    if (!drawn) throw new Error('The preview page did not draw the tree.');
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(250);
     const png = await page.screenshot({ fullPage: true });

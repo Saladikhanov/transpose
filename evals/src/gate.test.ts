@@ -33,8 +33,8 @@ describe('checkResults, quality and judge', () => {
       results: results([screen('a', { quality: skipped }), screen('b', { judge: skipped })]),
     });
     expect(problems).toEqual([
-      'The screen "a" has no quality result. Run the eval again.',
-      'The screen "b" has no judge result. Run the eval again.',
+      'The screen "a" has no quality result, or it ended because the model was busy. Run the eval again.',
+      'The screen "b" has no judge result, or it ended because the model was busy. Run the eval again.',
     ]);
   });
 });

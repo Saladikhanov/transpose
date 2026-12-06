@@ -1,3 +1,4 @@
+import { AiCallError } from '@transpose/ai';
 import type { StreamEvent } from '@transpose/events';
 import { describe, expect, it } from 'vitest';
 import type { EvalApi, ScreenIds } from './api-client.ts';
@@ -184,7 +185,7 @@ describe('quality and judge steps', () => {
 
   it('records an error of the judge, and marks a busy provider as busy', async () => {
     const { api } = stubApi({ analyze: [analyzeDone], map: [mapDone] });
-    const busyError = Object.assign(new Error('429'), { retryable: true });
+    const busyError = new AiCallError('error', true, '429');
     const result = await runScreen(
       entry,
       contextOf(api, {
@@ -195,6 +196,20 @@ describe('quality and judge steps', () => {
     );
     expect(result.judge).toMatchObject({ status: 'error', attempts: 3 });
     expect(needsRun(result.judge)).toBe(true);
+  });
+
+  it('does not mark a timeout of the judge as busy', async () => {
+    const { api } = stubApi({ analyze: [analyzeDone], map: [mapDone] });
+    const result = await runScreen(
+      entry,
+      contextOf(api, {
+        render: () => Promise.resolve(rendered),
+        compare: () => Promise.resolve(png),
+        judge: () => Promise.reject(new AiCallError('timeout', true, 'The model took too long.')),
+      }),
+    );
+    expect(result.judge).toMatchObject({ status: 'error', message: 'The model took too long.', attempts: 1 });
+    expect(needsRun(result.judge)).toBe(false);
   });
 
   it('records an error when the browser fails', async () => {
