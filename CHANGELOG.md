@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.3.0](https://github.com/Saladikhanov/transpose/compare/v0.2.0...v0.3.0) (2026-12-06)
+
+
+### Features
+
+* **ai:** add tool calling and a JSON text mode to the AI layer ([#22](https://github.com/Saladikhanov/transpose/issues/22)) ([afc78a1](https://github.com/Saladikhanov/transpose/commit/afc78a1d7003f4f8142d143ac90a180becf98532))
+* **api:** add the edit endpoints for chat edits on one element ([#27](https://github.com/Saladikhanov/transpose/issues/27)) ([4c7223b](https://github.com/Saladikhanov/transpose/commit/4c7223b148c7e6c65b61dc50eb5ce04a73dff0ff))
+* **api:** add the Map endpoint with tools, partial trees, repair and fallback ([#23](https://github.com/Saladikhanov/transpose/issues/23)) ([b641ec9](https://github.com/Saladikhanov/transpose/commit/b641ec92437ed49881a9a786df90fd3946762936))
+* **edit:** add the patch core for chat edits ([#26](https://github.com/Saladikhanov/transpose/issues/26)) ([af1b6b2](https://github.com/Saladikhanov/transpose/commit/af1b6b2d45a780205f518d5d118a3159e5d43f0b))
+* **map:** add Map foundations: component lookup, prompts, events and migration ([#20](https://github.com/Saladikhanov/transpose/issues/20)) ([60e964e](https://github.com/Saladikhanov/transpose/commit/60e964ecbcde478a8cabf03bb00bfe254f7670a2))
+* **web:** add Build screen and a live preview of the screen in Acme DS ([#24](https://github.com/Saladikhanov/transpose/issues/24)) ([6f099bb](https://github.com/Saladikhanov/transpose/commit/6f099bb6a7d757edae7a5ae4aee6975158fa1d34))
+* **web:** add chat edits for the selected element with a diff card, Apply and Undo ([#29](https://github.com/Saladikhanov/transpose/issues/29)) ([d26143f](https://github.com/Saladikhanov/transpose/commit/d26143f311da3b28f52a416dfb5a154d001d4e69))
+* **web:** select an element in the preview for a chat edit ([#28](https://github.com/Saladikhanov/transpose/issues/28)) ([e47e66e](https://github.com/Saladikhanov/transpose/commit/e47e66e473f836822b3492c83d24c4cfea821f9f))
+
+
+### Evals
+
+* **dataset:** add 20 labelled screens written as HTML ([#31](https://github.com/Saladikhanov/transpose/issues/31)) ([5bfb109](https://github.com/Saladikhanov/transpose/commit/5bfb1098c27153cbc196e4cdbd0849989bd8e10a))
+* **runner:** add the runner, the results file, the report and the CI gate ([#33](https://github.com/Saladikhanov/transpose/issues/33)) ([c3bd777](https://github.com/Saladikhanov/transpose/commit/c3bd777fc611fb43a6254e947638c61dfb3b3586))
+* **scorers:** add the scorers for Analyze, Map and the quality floor ([#32](https://github.com/Saladikhanov/transpose/issues/32)) ([3b1d0e7](https://github.com/Saladikhanov/transpose/commit/3b1d0e70ffb3b74dada5e9c18e05bf28d320a055))
+
 ## [0.2.0](https://github.com/Saladikhanov/transpose/compare/v0.1.0...v0.2.0) (2026-12-01)
 
 
