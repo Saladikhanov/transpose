@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Checkout</title>
+    <meta
+      name="description"
+      content="A mobile checkout with two shipping radio options, a country select and a pay button."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        padding: 20px;
+        background: #fafafa;
+      }
+      h1 {
+        font-size: 24px;
+        margin-bottom: 16px;
+      }
+      .o {
+        display: flex;
+        gap: 10px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 10px;
+        justify-content: space-between;
+      }
+      select {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0 20px;
+      }
+      button {
+        position: sticky;
+        width: 100%;
+        padding: 16px;
+        background: #16a34a;
+        color: #fff;
+        border: 0;
+        border-radius: 10px;
+        font-size: 17px;
+      }
+    </style>
+  </head>
+  <body data-viewport="390x844">
+    <section data-region="header"><h1 data-el="heading">Checkout</h1></section>
+    <section data-region="form" data-label="Shipping">
+      <h2 data-el="heading" style="font-size: 16px">Delivery</h2>
+      <div class="o">
+        <span><input type="radio" name="d" /> <span data-el="radio">Standard, 3 to 5 days</span></span
+        ><b data-el="text">Free</b>
+      </div>
+      <div class="o">
+        <span><input type="radio" name="d" /> <span data-el="radio">Express, next day</span></span
+        ><b data-el="text">$9.00</b>
+      </div>
+      <select data-el="select" data-label="Country">
+        <option>Portugal</option>
+      </select>
+    </section>
+    <section data-region="actions">
+      <button data-el="button" data-emphasis="primary">Pay $48.00</button>
+    </section>
+  </body>
+</html>

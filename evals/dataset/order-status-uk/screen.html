@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Стан замовлення</title>
+    <meta
+      name="description"
+      content="A mobile order status screen in Ukrainian with a badge, three steps and a support link."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        padding: 28px 20px;
+        background: #fff;
+      }
+      h1 {
+        font-size: 24px;
+        margin-bottom: 10px;
+      }
+      .b {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 3px 12px;
+        border-radius: 99px;
+        font-size: 13px;
+        margin-bottom: 24px;
+      }
+      .st {
+        padding: 14px 0 14px 18px;
+        border-left: 3px solid #3b82f6;
+        margin-left: 6px;
+      }
+      .st b {
+        display: block;
+      }
+      .st span {
+        color: #666;
+        font-size: 14px;
+      }
+      a {
+        display: block;
+        margin-top: 30px;
+        color: #2563eb;
+      }
+    </style>
+  </head>
+  <body data-viewport="390x844">
+    <section data-region="header">
+      <h1 data-el="heading">Замовлення №2041</h1>
+      <span class="b" data-el="badge">У дорозі</span>
+    </section>
+    <section data-region="list" data-label="Кроки">
+      <div class="st" data-el="list-item" data-text="Оформлено 12 грудня, 10:20">
+        <b>Оформлено</b><span>12 грудня, 10:20</span>
+      </div>
+      <div class="st" data-el="list-item" data-text="Передано кур'єру 13 грудня, 08:05">
+        <b>Передано кур'єру</b><span>13 грудня, 08:05</span>
+      </div>
+      <div class="st" data-el="list-item" data-text="Доставка Очікується 14 грудня">
+        <b>Доставка</b><span>Очікується 14 грудня</span>
+      </div>
+    </section>
+    <section data-region="footer"><a data-el="link" href="#">Звернутися до підтримки</a></section>
+  </body>
+</html>

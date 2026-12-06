@@ -1,0 +1,56 @@
+{
+  "id": "login",
+  "title": "Sign in",
+  "summary": "A mobile sign-in form with email, password and a primary button.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sourceHash": "45744b5953622bbe262e373bd7871f9819351fe280edc9b246db071e437d1f89",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Welcome back"
+        },
+        {
+          "kind": "text",
+          "text": "Sign in to see your projects."
+        }
+      ]
+    },
+    {
+      "role": "form",
+      "label": "Sign in form",
+      "elements": [
+        {
+          "kind": "text-input",
+          "text": "you@example.com",
+          "label": "Email"
+        },
+        {
+          "kind": "text-input",
+          "text": "Password",
+          "label": "Password"
+        },
+        {
+          "kind": "button",
+          "text": "Sign in"
+        }
+      ]
+    },
+    {
+      "role": "footer",
+      "label": "",
+      "elements": [
+        {
+          "kind": "link",
+          "text": "Forgot your password?"
+        }
+      ]
+    }
+  ]
+}

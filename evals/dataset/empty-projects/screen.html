@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Projects</title>
+    <meta
+      name="description"
+      content="A desktop empty state with an illustration, a message and one action."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 800px;
+        text-align: center;
+        background: #fff;
+      }
+      .i {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: #e0e7ff;
+        margin: 0 auto 24px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      p {
+        color: #667;
+        margin: 8px 0 24px;
+        max-width: 340px;
+      }
+      button {
+        padding: 12px 22px;
+        background: #4f46e5;
+        color: #fff;
+        border: 0;
+        border-radius: 999px;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body data-viewport="1280x800">
+    <section data-region="content">
+      <div class="i" data-el="image" data-text=""></div>
+      <h1 data-el="heading">No projects yet</h1>
+      <p data-el="text">Create a project to start. It will show up here.</p>
+      <button data-el="button" data-emphasis="primary">Create project</button>
+    </section>
+  </body>
+</html>

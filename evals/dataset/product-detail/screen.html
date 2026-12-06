@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Trail backpack</title>
+    <meta
+      name="description"
+      content="A desktop product page with a large picture, a name, a price, a size select and an add button."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        padding: 60px 100px;
+      }
+      .p {
+        height: 560px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #fde68a, #f59e0b);
+      }
+      h1 {
+        font-size: 34px;
+      }
+      .pr {
+        font-size: 26px;
+        margin: 12px 0 20px;
+      }
+      .t {
+        display: inline-block;
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 2px 10px;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      select {
+        width: 100%;
+        padding: 12px;
+        margin: 24px 0;
+      }
+      button {
+        width: 100%;
+        padding: 16px;
+        background: #111;
+        color: #fff;
+        border: 0;
+        border-radius: 10px;
+        font-size: 17px;
+      }
+    </style>
+  </head>
+  <body data-viewport="1280x800">
+    <section data-region="content" data-label="Picture">
+      <div class="p" data-el="image" data-text=""></div>
+    </section>
+    <section data-region="form" data-label="Buy">
+      <span class="t" data-el="badge">Only 3 left</span>
+      <h1 data-el="heading">Trail backpack 30L</h1>
+      <p class="pr" data-el="text">$79.00</p>
+      <p data-el="text">Light, water resistant, with a rain cover.</p>
+      <select data-el="select" data-label="Size">
+        <option>Medium</option></select
+      ><button data-el="button" data-emphasis="primary">Add to cart</button>
+    </section>
+  </body>
+</html>

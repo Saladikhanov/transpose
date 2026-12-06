@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Profile</title>
+    <meta
+      name="description"
+      content="A mobile profile with an avatar, a name, a role badge, two stats and an edit button."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        background: #fff;
+        text-align: center;
+        padding: 48px 24px;
+      }
+      .a {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: #fbbf24;
+        margin: 0 auto 14px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      .b {
+        display: inline-block;
+        margin: 8px 0 24px;
+        padding: 3px 12px;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 13px;
+      }
+      .s {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 32px;
+      }
+      .s b {
+        display: block;
+        font-size: 22px;
+      }
+      button {
+        width: 100%;
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid #111;
+        background: #fff;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body data-viewport="390x844">
+    <section data-region="header">
+      <div class="a" data-el="avatar" data-text=""></div>
+      <h1 data-el="heading">Ana Silva</h1>
+      <span class="b" data-el="badge">Team admin</span>
+    </section>
+    <section data-region="content" data-label="Stats">
+      <div class="s">
+        <div><b data-el="heading">128</b><span data-el="text">Posts</span></div>
+        <div><b data-el="heading">4.2k</b><span data-el="text">Followers</span></div>
+      </div>
+    </section>
+    <section data-region="actions"><button data-el="button">Edit profile</button></section>
+  </body>
+</html>

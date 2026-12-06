@@ -1,0 +1,61 @@
+{
+  "id": "signup-card",
+  "title": "Create account",
+  "summary": "A desktop sign-up card with name, email, a role select, a terms checkbox and two actions.",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "sourceHash": "0e4a07430d4df5d311b2618649f41e558f8c1f3d5a3ad0523f304090da17721e",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Create your account"
+        }
+      ]
+    },
+    {
+      "role": "form",
+      "label": "Account details",
+      "elements": [
+        {
+          "kind": "text-input",
+          "text": "Jane Doe",
+          "label": "Full name"
+        },
+        {
+          "kind": "text-input",
+          "text": "jane@example.com",
+          "label": "Work email"
+        },
+        {
+          "kind": "select",
+          "text": "Designer",
+          "label": "Role"
+        },
+        {
+          "kind": "checkbox",
+          "text": "I accept the terms of service"
+        }
+      ]
+    },
+    {
+      "role": "actions",
+      "label": "",
+      "elements": [
+        {
+          "kind": "button",
+          "text": "Cancel"
+        },
+        {
+          "kind": "button",
+          "text": "Create account"
+        }
+      ]
+    }
+  ]
+}

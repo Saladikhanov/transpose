@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Chat with Mia</title>
+    <meta
+      name="description"
+      content="A mobile chat thread with a header, four messages and a message input with a send button."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        background: #e5ddd5;
+        min-height: 844px;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        background: #075e54;
+        color: #fff;
+        padding: 16px;
+        display: flex;
+        gap: 10px;
+      }
+      main {
+        flex: 1;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .i,
+      .o {
+        padding: 10px 14px;
+        border-radius: 12px;
+        max-width: 75%;
+      }
+      .i {
+        background: #fff;
+      }
+      .o {
+        background: #dcf8c6;
+        align-self: flex-end;
+      }
+      footer {
+        display: flex;
+        gap: 8px;
+        padding: 10px;
+        background: #f0f0f0;
+      }
+      input {
+        flex: 1;
+        padding: 12px;
+        border-radius: 99px;
+        border: 0;
+      }
+      button {
+        border: 0;
+        background: #075e54;
+        color: #fff;
+        border-radius: 99px;
+        padding: 0 18px;
+      }
+    </style>
+  </head>
+  <body data-viewport="390x844">
+    <header data-region="header">
+      <span
+        data-el="avatar"
+        data-text=""
+        style="width: 32px; height: 32px; border-radius: 50%; background: #aaa"
+      ></span
+      ><b data-el="heading">Mia Chen</b>
+    </header>
+    <main data-region="content" data-label="Messages">
+      <div class="i" data-el="text">Are you free today?</div>
+      <div class="o" data-el="text">Yes, after 5.</div>
+      <div class="i" data-el="text">Great, see you at the cafe.</div>
+      <div class="o" data-el="text">Perfect.</div>
+    </main>
+    <footer data-region="actions">
+      <input data-el="text-input" data-label="Message" placeholder="Type a message" /><button
+        data-el="button"
+        data-emphasis="primary"
+      >
+        Send
+      </button>
+    </footer>
+  </body>
+</html>

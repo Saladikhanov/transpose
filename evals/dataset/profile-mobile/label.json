@@ -1,0 +1,62 @@
+{
+  "id": "profile-mobile",
+  "title": "Profile",
+  "summary": "A mobile profile with an avatar, a name, a role badge, two stats and an edit button.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sourceHash": "10d356fe6248e9cea05ebf205be02463be71550948299b60608922453daf138c",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "avatar",
+          "text": ""
+        },
+        {
+          "kind": "heading",
+          "text": "Ana Silva"
+        },
+        {
+          "kind": "badge",
+          "text": "Team admin"
+        }
+      ]
+    },
+    {
+      "role": "content",
+      "label": "Stats",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "128"
+        },
+        {
+          "kind": "text",
+          "text": "Posts"
+        },
+        {
+          "kind": "heading",
+          "text": "4.2k"
+        },
+        {
+          "kind": "text",
+          "text": "Followers"
+        }
+      ]
+    },
+    {
+      "role": "actions",
+      "label": "",
+      "elements": [
+        {
+          "kind": "button",
+          "text": "Edit profile"
+        }
+      ]
+    }
+  ]
+}

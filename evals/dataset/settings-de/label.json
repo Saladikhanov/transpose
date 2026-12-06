@@ -1,0 +1,45 @@
+{
+  "id": "settings-de",
+  "title": "Einstellungen",
+  "summary": "A dense desktop settings page in German with a language select, two checkboxes and a save button.",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "sourceHash": "a59291ffeefe7cf2ccc988d18f57798903ada5949f4c7d12f1ec513c3b929b9f",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Einstellungen"
+        }
+      ]
+    },
+    {
+      "role": "form",
+      "label": "Allgemein",
+      "elements": [
+        {
+          "kind": "select",
+          "text": "Deutsch",
+          "label": "Sprache"
+        },
+        {
+          "kind": "checkbox",
+          "text": "Benachrichtigungen per E-Mail"
+        },
+        {
+          "kind": "checkbox",
+          "text": "Dunkles Design verwenden"
+        },
+        {
+          "kind": "button",
+          "text": "Speichern"
+        }
+      ]
+    }
+  ]
+}

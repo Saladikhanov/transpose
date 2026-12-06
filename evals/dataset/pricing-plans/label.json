@@ -1,0 +1,80 @@
+{
+  "id": "pricing-plans",
+  "title": "Pricing",
+  "summary": "A desktop pricing page with three plans in cards and one highlighted badge.",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "sourceHash": "da66159783ddc5fca483151b630b90f1634a6e4d29a2a21d981c77b466ba313f",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Simple pricing"
+        },
+        {
+          "kind": "badge",
+          "text": "Most popular: Team"
+        }
+      ]
+    },
+    {
+      "role": "content",
+      "label": "Plans",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Solo"
+        },
+        {
+          "kind": "heading",
+          "text": "$9"
+        },
+        {
+          "kind": "text",
+          "text": "One user, 5 projects"
+        },
+        {
+          "kind": "button",
+          "text": "Choose Solo"
+        },
+        {
+          "kind": "heading",
+          "text": "Team"
+        },
+        {
+          "kind": "heading",
+          "text": "$29"
+        },
+        {
+          "kind": "text",
+          "text": "Ten users, unlimited projects"
+        },
+        {
+          "kind": "button",
+          "text": "Choose Team"
+        },
+        {
+          "kind": "heading",
+          "text": "Business"
+        },
+        {
+          "kind": "heading",
+          "text": "$99"
+        },
+        {
+          "kind": "text",
+          "text": "Single sign-on and audit log"
+        },
+        {
+          "kind": "button",
+          "text": "Choose Business"
+        }
+      ]
+    }
+  ]
+}

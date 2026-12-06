@@ -1,0 +1,53 @@
+{
+  "id": "product-detail",
+  "title": "Trail backpack",
+  "summary": "A desktop product page with a large picture, a name, a price, a size select and an add button.",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "sourceHash": "6d83e80fec32e689506d255ff0f6accd3f2beb09068c7443b6e4055a5d61768b",
+  "regions": [
+    {
+      "role": "content",
+      "label": "Picture",
+      "elements": [
+        {
+          "kind": "image",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "role": "form",
+      "label": "Buy",
+      "elements": [
+        {
+          "kind": "badge",
+          "text": "Only 3 left"
+        },
+        {
+          "kind": "heading",
+          "text": "Trail backpack 30L"
+        },
+        {
+          "kind": "text",
+          "text": "$79.00"
+        },
+        {
+          "kind": "text",
+          "text": "Light, water resistant, with a rain cover."
+        },
+        {
+          "kind": "select",
+          "text": "Medium",
+          "label": "Size"
+        },
+        {
+          "kind": "button",
+          "text": "Add to cart"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "login-pt-dark",
+  "title": "Entrar",
+  "summary": "A mobile sign-in screen in Portuguese on a dark background.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sourceHash": "2da4fb7732ac91daa6f89b669cb7c3420f17b7fa1e5c544c57786bbd156da1d8",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Bem-vindo de volta"
+        }
+      ]
+    },
+    {
+      "role": "form",
+      "label": "Entrar",
+      "elements": [
+        {
+          "kind": "text-input",
+          "text": "nome@exemplo.pt",
+          "label": "Correio eletrónico"
+        },
+        {
+          "kind": "text-input",
+          "text": "Palavra-passe",
+          "label": "Palavra-passe"
+        },
+        {
+          "kind": "button",
+          "text": "Entrar"
+        }
+      ]
+    },
+    {
+      "role": "footer",
+      "label": "",
+      "elements": [
+        {
+          "kind": "link",
+          "text": "Esqueceu-se da palavra-passe?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "order-status-uk",
+  "title": "Стан замовлення",
+  "summary": "A mobile order status screen in Ukrainian with a badge, three steps and a support link.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sourceHash": "9c1f9638515de7706c0d1fc31370eab7d058707d79135c64a9a8c936b6f1e52b",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Замовлення №2041"
+        },
+        {
+          "kind": "badge",
+          "text": "У дорозі"
+        }
+      ]
+    },
+    {
+      "role": "list",
+      "label": "Кроки",
+      "elements": [
+        {
+          "kind": "list-item",
+          "text": "Оформлено 12 грудня, 10:20"
+        },
+        {
+          "kind": "list-item",
+          "text": "Передано кур'єру 13 грудня, 08:05"
+        },
+        {
+          "kind": "list-item",
+          "text": "Доставка Очікується 14 грудня"
+        }
+      ]
+    },
+    {
+      "role": "footer",
+      "label": "",
+      "elements": [
+        {
+          "kind": "link",
+          "text": "Звернутися до підтримки"
+        }
+      ]
+    }
+  ]
+}

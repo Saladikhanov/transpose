@@ -1,0 +1,63 @@
+{
+  "id": "checkout-mobile",
+  "title": "Checkout",
+  "summary": "A mobile checkout with two shipping radio options, a country select and a pay button.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sourceHash": "11bc3de6ac9dae4ff2ae65642b47c28b77b37b5e440446c9eac9465a9488e38b",
+  "regions": [
+    {
+      "role": "header",
+      "label": "",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Checkout"
+        }
+      ]
+    },
+    {
+      "role": "form",
+      "label": "Shipping",
+      "elements": [
+        {
+          "kind": "heading",
+          "text": "Delivery"
+        },
+        {
+          "kind": "radio",
+          "text": "Standard, 3 to 5 days"
+        },
+        {
+          "kind": "text",
+          "text": "Free"
+        },
+        {
+          "kind": "radio",
+          "text": "Express, next day"
+        },
+        {
+          "kind": "text",
+          "text": "$9.00"
+        },
+        {
+          "kind": "select",
+          "text": "Portugal",
+          "label": "Country"
+        }
+      ]
+    },
+    {
+      "role": "actions",
+      "label": "",
+      "elements": [
+        {
+          "kind": "button",
+          "text": "Pay $48.00"
+        }
+      ]
+    }
+  ]
+}

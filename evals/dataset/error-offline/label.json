@@ -1,0 +1,44 @@
+{
+  "id": "error-offline",
+  "title": "Offline",
+  "summary": "A mobile error screen that says the connection is lost, with retry and a help link.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sourceHash": "16c8d1e64e91d823011e38d7af42a5ecdce91f8e93f4184d75ddadb51090a503",
+  "regions": [
+    {
+      "role": "content",
+      "label": "",
+      "elements": [
+        {
+          "kind": "badge",
+          "text": "Offline"
+        },
+        {
+          "kind": "heading",
+          "text": "No connection"
+        },
+        {
+          "kind": "text",
+          "text": "Check your network and try again."
+        }
+      ]
+    },
+    {
+      "role": "actions",
+      "label": "",
+      "elements": [
+        {
+          "kind": "button",
+          "text": "Try again"
+        },
+        {
+          "kind": "link",
+          "text": "Get help"
+        }
+      ]
+    }
+  ]
+}

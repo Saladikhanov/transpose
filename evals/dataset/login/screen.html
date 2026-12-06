@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sign in</title>
+    <meta name="description" content="A mobile sign-in form with email, password and a primary button." />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        background: #fff;
+        padding: 48px 24px;
+      }
+      h1 {
+        font-size: 28px;
+        margin-bottom: 8px;
+      }
+      p {
+        color: #666;
+        margin-bottom: 32px;
+      }
+      input {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        font-size: 16px;
+      }
+      button {
+        width: 100%;
+        padding: 14px;
+        background: #2563eb;
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        font-size: 16px;
+      }
+      a {
+        display: block;
+        text-align: center;
+        margin-top: 20px;
+        color: #2563eb;
+      }
+    </style>
+  </head>
+  <body data-viewport="390x844">
+    <section data-region="header">
+      <h1 data-el="heading">Welcome back</h1>
+      <p data-el="text">Sign in to see your projects.</p>
+    </section>
+    <section data-region="form" data-label="Sign in form">
+      <input data-el="text-input" data-label="Email" placeholder="you@example.com" /><input
+        data-el="text-input"
+        data-label="Password"
+        type="password"
+        placeholder="Password"
+      /><button data-el="button" data-emphasis="primary">Sign in</button>
+    </section>
+    <section data-region="footer"><a data-el="link" href="#">Forgot your password?</a></section>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Step 2 of 3</title>
+    <meta
+      name="description"
+      content="A mobile onboarding step with a progress label, a picture, a short text and two actions."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        background: linear-gradient(#ede9fe, #fff);
+        padding: 32px 24px;
+        text-align: center;
+      }
+      small {
+        color: #6d28d9;
+      }
+      .p {
+        height: 240px;
+        border-radius: 24px;
+        background: #c4b5fd;
+        margin: 24px 0;
+      }
+      h1 {
+        font-size: 26px;
+        margin-bottom: 10px;
+      }
+      p {
+        color: #555;
+        margin-bottom: 36px;
+      }
+      button {
+        width: 100%;
+        padding: 15px;
+        border-radius: 12px;
+        border: 0;
+        background: #6d28d9;
+        color: #fff;
+        font-size: 16px;
+      }
+      a {
+        display: block;
+        margin-top: 16px;
+        color: #6d28d9;
+      }
+    </style>
+  </head>
+  <body data-viewport="390x844">
+    <section data-region="header"><small data-el="text">Step 2 of 3</small></section>
+    <section data-region="content">
+      <div class="p" data-el="image" data-text=""></div>
+      <h1 data-el="heading">Pick your topics</h1>
+      <p data-el="text">We will show news that matches what you like.</p>
+    </section>
+    <section data-region="actions">
+      <button data-el="button" data-emphasis="primary">Continue</button
+      ><a data-el="link" href="#">Skip for now</a>
+    </section>
+  </body>
+</html>
