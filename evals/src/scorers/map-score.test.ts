@@ -49,9 +49,12 @@ describe('scoreMap', () => {
     });
   });
 
-  it('is not valid for something that is not a tree', () => {
-    expect(scoreMap({ tree: 'text', manifest, repairs: 0, fallback: false }).valid).toBe(true);
-    expect(scoreMap({ tree: null, manifest, repairs: 0, fallback: false })).toMatchObject({
+  it.each([
+    ['a string', 'text'],
+    ['null', null],
+    ['an array', [validTree]],
+  ])('is not valid for %s', (_name, tree) => {
+    expect(scoreMap({ tree, manifest, repairs: 0, fallback: false })).toMatchObject({
       valid: false,
       errorCount: 1,
     });

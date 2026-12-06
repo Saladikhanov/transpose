@@ -24,6 +24,17 @@ describe('scoreQuality', () => {
     expect(score).toMatchObject({ seriousViolations: 2, pass: false });
   });
 
+  it('counts a rule once when it appears twice', () => {
+    const score = scoreQuality(
+      [
+        { id: 'color-contrast', impact: 'serious' },
+        { id: 'color-contrast', impact: 'serious' },
+      ],
+      [],
+    );
+    expect(score.seriousViolations).toBe(1);
+  });
+
   it('lists a target that is too narrow or too short', () => {
     const score = scoreQuality(
       [],

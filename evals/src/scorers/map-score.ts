@@ -19,9 +19,18 @@ export interface MapScore {
   readonly fallback: boolean;
 }
 
-/** Checks a component tree against the manifest (plan 007, Map row of spec section 9). */
+/**
+ * Checks a component tree against the manifest (plan 007, Map row of spec section 9).
+ * Like the API, it accepts only one component node as a JSON object. A string, an array or null is not valid.
+ */
 export function scoreMap(input: MapScoreInput): MapScore {
-  const result = validateTree(input.tree, input.manifest);
+  const isObject = typeof input.tree === 'object' && input.tree !== null && !Array.isArray(input.tree);
+  const result = isObject
+    ? validateTree(input.tree, input.manifest)
+    : {
+        ok: false as const,
+        errors: [{ path: 'root', message: 'The answer must be one component node, as a JSON object.' }],
+      };
   const errors = result.ok ? [] : result.errors;
   return {
     valid: result.ok && !input.fallback,

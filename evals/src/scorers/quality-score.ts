@@ -16,7 +16,7 @@ export interface TargetBox {
 
 /** The result of the quality floor for one rendered screen. */
 export interface QualityScore {
-  /** Rules with impact `serious` or `critical`. Each rule counts once. */
+  /** The number of different rules with impact `serious` or `critical`. A rule that appears twice counts once. */
   readonly seriousViolations: number;
   readonly smallTargets: readonly TargetBox[];
   readonly pass: boolean;
@@ -27,9 +27,11 @@ export function scoreQuality(
   violations: readonly AxeViolation[],
   targets: readonly TargetBox[],
 ): QualityScore {
-  const seriousViolations = violations.filter(
-    (violation) => violation.impact === 'serious' || violation.impact === 'critical',
-  ).length;
+  const seriousViolations = new Set(
+    violations
+      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+      .map((violation) => violation.id),
+  ).size;
   const smallTargets = targets.filter(
     (target) => target.width < MIN_TOUCH_TARGET_PX || target.height < MIN_TOUCH_TARGET_PX,
   );

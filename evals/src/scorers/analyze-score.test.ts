@@ -43,6 +43,12 @@ describe('normalizeText', () => {
     expect(normalizeText('  Sign   IN\n')).toBe('sign in');
   });
 
+  it('treats apostrophes, quotes, dashes and the ellipsis as the same', () => {
+    expect(normalizeText('Передано кур\u2019єру')).toBe(normalizeText("Передано кур'єру"));
+    expect(normalizeText('Передано кур\u02bcєру')).toBe(normalizeText("Передано кур'єру"));
+    expect(normalizeText('\u201cHi\u201d \u2013 wait\u2026')).toBe('"hi" - wait...');
+  });
+
   it('treats composed and decomposed letters as the same', () => {
     expect(normalizeText('Café')).toBe(normalizeText('Café'));
   });
