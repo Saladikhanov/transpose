@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { judgeAgreement, type HumanScores } from './judge-agreement.ts';
 import type { Results } from './results.ts';
 import { summarize } from './results.ts';
 import type { Thresholds } from './thresholds.ts';
@@ -15,8 +16,25 @@ function status(value: number, target: number, floor: number): string {
   return value >= floor ? 'below the target, above the floor' : 'below the floor';
 }
 
+/** The start target of the visual judge, as a mean from 1 to 5. */
+const JUDGE_TARGET = 4;
+
+function judgeCheckLines(results: Results, human: HumanScores | undefined): string[] {
+  const agreement = human === undefined ? undefined : judgeAgreement(results, human);
+  if (agreement === undefined) {
+    return [
+      'The owner has not scored the 5 check screens yet, so we do not know if the judge is stable. The judge stays out of the gate.',
+    ];
+  }
+  return [
+    `A person scored ${String(agreement.screens)} screens (${String(agreement.items)} items).`,
+    `- Mean difference between the person and the judge: ${agreement.meanDifference.toFixed(2)} points.`,
+    `- Items where they are at most 1 point apart: ${percent(agreement.withinOne)}.`,
+  ];
+}
+
 /** Writes `docs/evals.md` from a results file. A script writes this file. A person does not edit it. */
-export function renderReport(results: Results, thresholds: Thresholds): string {
+export function renderReport(results: Results, thresholds: Thresholds, human?: HumanScores): string {
   const summary = summarize(results);
   const lines: string[] = [
     '# Eval results',
@@ -27,6 +45,7 @@ export function renderReport(results: Results, thresholds: Thresholds): string {
     `- **Provider:** ${results.provider}`,
     `- **Analyze model:** ${results.models.analyze}`,
     `- **Map model:** ${results.models.map}`,
+    `- **Judge model:** ${results.models.judge}`,
     `- **Screens:** ${String(summary.screens)}`,
     '',
     '## Summary',
@@ -36,11 +55,15 @@ export function renderReport(results: Results, thresholds: Thresholds): string {
     `| Analyze recall | ${percent(summary.analyzeRecall)} | ${percent(thresholds.target.analyzeRecall)} | ${percent(thresholds.floor.analyzeRecall)} | ${status(summary.analyzeRecall, thresholds.target.analyzeRecall, thresholds.floor.analyzeRecall)} |`,
     `| Analyze precision | ${percent(summary.analyzePrecision)} | ${percent(thresholds.target.analyzePrecision)} | ${percent(thresholds.floor.analyzePrecision)} | ${status(summary.analyzePrecision, thresholds.target.analyzePrecision, thresholds.floor.analyzePrecision)} |`,
     `| Map validity | ${percent(summary.mapValidity)} | ${percent(thresholds.target.mapValidity)} | ${percent(thresholds.floor.mapValidity)} | ${status(summary.mapValidity, thresholds.target.mapValidity, thresholds.floor.mapValidity)} |`,
+    `| Visual judge, mean of 1 to 5 | ${summary.judgeMean === null ? 'none' : summary.judgeMean.toFixed(2)} | ${String(JUDGE_TARGET)} | none | not in the gate |`,
     '',
     '| Other numbers | Value |',
     '| --- | --- |',
     `| Analyze steps that ended with an error | ${String(summary.analyzeErrors)} |`,
     `| Map steps that ended with an error | ${String(summary.mapErrors)} |`,
+    `| Judge steps that ended with an error | ${String(summary.judgeErrors)} |`,
+    `| Serious axe violations, on ${String(summary.renderedScreens)} drawn screens | ${String(summary.seriousViolations)} |`,
+    `| Screens with a touch target under 44 px | ${String(summary.screensWithSmallTargets)} (${String(summary.smallTargets)} targets) |`,
     `| Steps that ran more than once, because the model was busy | ${String(summary.retriedSteps)} |`,
     `| Map errors for each screen (mean) | ${summary.mapMeanErrors.toFixed(2)} |`,
     `| Analyze repairs for each screen (mean) | ${summary.analyzeMeanRepairs.toFixed(2)} |`,
@@ -52,17 +75,20 @@ export function renderReport(results: Results, thresholds: Thresholds): string {
     '',
     '## Each screen',
     '',
-    '| Screen | Recall | Precision | Map valid | Map errors | Repairs (Analyze, Map) |',
-    '| --- | --- | --- | --- | --- | --- |',
+    '| Screen | Recall | Precision | Map valid | Map errors | Repairs (Analyze, Map) | Judge | Axe serious | Small targets |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const screen of results.screens) {
-    const { analyze, map } = screen;
+    const { analyze, map, quality } = screen;
+    const judge = screen.judge.status === 'ok' ? screen.judge.mean.toFixed(2) : screen.judge.status;
+    const axe = quality.status === 'ok' ? String(quality.seriousViolations) : quality.status;
+    const small = quality.status === 'ok' ? String(quality.smallTargets) : quality.status;
     const recall = analyze.status === 'ok' ? percent(analyze.recall) : 'error';
     const precision = analyze.status === 'ok' ? percent(analyze.precision) : 'error';
     const valid = map.status === 'ok' ? (map.valid ? 'yes' : 'no') : 'error';
     const errors = map.status === 'ok' ? String(map.errorCount) : 'error';
     lines.push(
-      `| ${screen.id} | ${recall} | ${precision} | ${valid} | ${errors} | ${String(analyze.repairs)}, ${String(map.repairs)} |`,
+      `| ${screen.id} | ${recall} | ${precision} | ${valid} | ${errors} | ${String(analyze.repairs)}, ${String(map.repairs)} | ${judge} | ${axe} | ${small} |`,
     );
   }
 
@@ -70,6 +96,8 @@ export function renderReport(results: Results, thresholds: Thresholds): string {
     const found: string[] = [];
     if (screen.analyze.status === 'error') found.push(`- ${screen.id}, Analyze: ${screen.analyze.message}`);
     if (screen.map.status === 'error') found.push(`- ${screen.id}, Map: ${screen.map.message}`);
+    if (screen.quality.status === 'error') found.push(`- ${screen.id}, quality: ${screen.quality.message}`);
+    if (screen.judge.status === 'error') found.push(`- ${screen.id}, judge: ${screen.judge.message}`);
     if (screen.map.status === 'ok')
       for (const error of screen.map.errors) found.push(`- ${screen.id}, Map: ${error}`);
     return found;
@@ -86,6 +114,16 @@ export function renderReport(results: Results, thresholds: Thresholds): string {
   );
   if (misses.length > 0) lines.push('', '## What Analyze got wrong', '', ...misses);
 
+  const small = results.screens.flatMap((screen) =>
+    screen.quality.status === 'ok' && screen.quality.smallTargets > 0
+      ? [`- ${screen.id}: ${screen.quality.smallTargetNames.join(', ')}`]
+      : [],
+  );
+  if (small.length > 0)
+    lines.push('', '## Touch targets under 44 px (first five of each screen)', '', ...small);
+
+  lines.push('', '## Judge check', '', ...judgeCheckLines(results, human));
+
   lines.push(
     '',
     '## How to read this',
@@ -93,6 +131,7 @@ export function renderReport(results: Results, thresholds: Thresholds): string {
     '- Recall and precision are the mean over screens. Each screen counts the same. A step that ended with an error counts as 0.',
     '- Analyze reads the screenshot. Map starts from the plan made from the label, so the Map number does not depend on Analyze.',
     '- The provider and model above made the numbers. A result from the free tier of a model is not a result for another model.',
+    '- The judge is a model, so it is not in the gate until the check above shows it agrees with a person. It never uses the Map model.',
     '- The target is the goal of the spec. The floor is what CI checks, and `evals/thresholds.json` says why.',
     '',
   );

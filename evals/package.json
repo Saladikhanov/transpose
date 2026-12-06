@@ -10,11 +10,13 @@
     "dataset": "node src/build-dataset.ts",
     "eval": "node src/run.ts",
     "eval:report": "node src/write-report.ts",
+    "eval:judge-check": "node src/judge-check.ts",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.65.1",
     "@transpose/ai": "workspace:*",
     "@transpose/events": "workspace:*",

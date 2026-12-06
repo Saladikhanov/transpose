@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { analyzeOk, mapOk, results, screen, failedStep } from './result-fixtures.ts';
+import { analyzeOk, judgeOk, mapOk, results, screen, failedStep } from './result-fixtures.ts';
 import { latestResultsPath, readResults, resultsSchema, summarize, writeResults } from './results.ts';
 
 describe('summarize', () => {
@@ -19,10 +19,14 @@ describe('summarize', () => {
       analyzePrecision: 0.875,
       mapValidity: 0.5,
       mapMeanErrors: 1.5,
-      inputTokens: 400,
-      outputTokens: 40,
+      inputTokens: 600,
+      outputTokens: 60,
+      judgeMean: 4,
+      judgeScreens: 2,
+      seriousViolations: 0,
+      renderedScreens: 2,
     });
-    expect(summary.costUsd).toBeCloseTo(0.04);
+    expect(summary.costUsd).toBeCloseTo(0.06);
   });
 
   it('counts a step that ended with an error as 0 and not valid', () => {
@@ -40,7 +44,13 @@ describe('summarize', () => {
   it('gives a null cost when no call has a price', () => {
     const noPrice = { ...mapOk(true), costUsd: null };
     const summary = summarize(
-      results([screen('a', { analyze: { ...analyzeOk(1, 1), costUsd: null }, map: noPrice })]),
+      results([
+        screen('a', {
+          analyze: { ...analyzeOk(1, 1), costUsd: null },
+          map: noPrice,
+          judge: { ...judgeOk, costUsd: null },
+        }),
+      ]),
     );
     expect(summary.costUsd).toBeNull();
   });
@@ -56,6 +66,13 @@ describe('results files', () => {
     const path = join(directory, '2026-12-06-p-m.json');
     writeResults(path, results([screen('b'), screen('a')]));
     expect(readResults(path).screens.map((s) => s.id)).toEqual(['a', 'b']);
+  });
+
+  it('says clearly that a file of an old format must be made again', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'results-'));
+    const path = join(directory, '2026-12-06-p-m.json');
+    writeFileSync(path, JSON.stringify({ version: 1 }));
+    expect(() => readResults(path)).toThrow('old format');
   });
 
   it('rejects a file with a field that the schema does not know', () => {

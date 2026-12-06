@@ -1,0 +1,35 @@
+{
+  "note": "Look at each picture (original on the left, rebuilt on the right). Score hierarchy, grouping, order and text from 1 to 5, the same way as evals/README.md says. Do not look at the judge scores first.",
+  "screens": {
+    "login": {
+      "hierarchy": null,
+      "grouping": null,
+      "order": null,
+      "text": null
+    },
+    "dashboard-dark": {
+      "hierarchy": null,
+      "grouping": null,
+      "order": null,
+      "text": null
+    },
+    "orders-table": {
+      "hierarchy": null,
+      "grouping": null,
+      "order": null,
+      "text": null
+    },
+    "settings-switches": {
+      "hierarchy": null,
+      "grouping": null,
+      "order": null,
+      "text": null
+    },
+    "profile-mobile": {
+      "hierarchy": null,
+      "grouping": null,
+      "order": null,
+      "text": null
+    }
+  }
+}

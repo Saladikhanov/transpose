@@ -1,3 +1,4 @@
+import { needsRun } from './steps.ts';
 import type { PromptRecord } from './inputs.ts';
 import type { Results } from './results.ts';
 import { summarize } from './results.ts';
@@ -60,6 +61,18 @@ export function checkResults(input: GateInput): string[] {
   }
   if (input.manifestHash !== results.manifestHash) {
     problems.push('The manifest of the design system changed after the run. Run the eval again.');
+  }
+
+  for (const result of results.screens) {
+    if (result.map.status === 'ok') {
+      for (const step of ['quality', 'judge'] as const) {
+        if (needsRun(result[step])) {
+          problems.push(
+            `The screen "${result.id}" has no ${step} result, or it ended because the model was busy. Run the eval again.`,
+          );
+        }
+      }
+    }
   }
 
   const summary = summarize(results);
