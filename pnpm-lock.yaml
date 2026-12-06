@@ -346,6 +346,9 @@ importers:
       '@transpose/events':
         specifier: workspace:*
         version: link:../packages/events
+      '@transpose/manifest':
+        specifier: workspace:*
+        version: link:../packages/manifest
       zod:
         specifier: ^4.6.7
         version: 4.6.7
