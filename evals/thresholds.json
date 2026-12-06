@@ -1,0 +1,5 @@
+{
+  "note": "The target is the goal of spec section 9. The floor is what CI checks.",
+  "target": { "analyzeRecall": 0.85, "analyzePrecision": 0.8, "mapValidity": 1 },
+  "floor": { "analyzeRecall": 0.85, "analyzePrecision": 0.8, "mapValidity": 1 }
+}

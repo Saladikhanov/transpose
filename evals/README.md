@@ -29,8 +29,23 @@ All 20 screens are invented. They have no real product, no real person and no em
 ## Choices for the label
 
 - A row of a list is one `list-item`. Its text is the text of its cells, joined with single spaces. The header row of a table is one `text`.
-- A checkbox and a radio button carry the text beside them. A switch has an empty text, and the text beside it is a separate `text`.
-- A `heading` is the title of a screen or of a block, or a key figure in a card. A price in a line of text is a `text`.
+- A checkbox and a radio button carry the text beside them. A switch has an empty text, and the text beside it is a separate `text`: the text is not part of the control.
+- A `heading` is the title of a screen or of a block, or a key figure in a card. A small section title in a list (not bigger than the text) is a `text`. A price in a line of text is a `text`.
+
+## Run the eval
+
+```bash
+docker compose up -d db
+pnpm db:migrate
+pnpm --filter @transpose/evals eval
+pnpm --filter @transpose/evals eval:report
+```
+
+The command starts the API of this repository on port 4200 with the settings of `.env` (`AI_PROVIDER`, `AI_MODEL_ANALYZE`, `AI_MODEL_MAP` and the key), runs each screen one at a time, and writes `results/<date>-<provider>-<model>.json` after each screen. Analyze reads the screenshot. Map starts from the plan made from the label, so the two numbers do not depend on each other. A run that stops, or a step that fails, is continued by the same command: it repeats only the steps that failed. Add `--fresh` to start again, or `--only login,checkout-mobile` for some screens.
+
+The free tier of Gemini allows 15 requests a minute, and one Map step can use many requests. A step that gets "The model is busy" is tried again after 30 seconds, up to 4 times.
+
+`pnpm check` runs a test that reads the newest results file. It fails when a screen or a prompt changed after the run, or when a number is below the floor in `thresholds.json`. It also fails when `docs/evals.md` is not the report of that file. Commit the results file, `docs/evals.md` and, when you lower the floor, `thresholds.json` with the reason.
 
 ## Make the files
 

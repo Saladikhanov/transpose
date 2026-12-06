@@ -1,0 +1,929 @@
+{
+  "version": 1,
+  "date": "2026-12-06",
+  "provider": "google",
+  "models": {
+    "analyze": "gemini-flash-lite-latest",
+    "map": "gemini-flash-lite-latest"
+  },
+  "promptVersions": {
+    "analyze": "1",
+    "analyze-request": "1",
+    "analyze-repair": "1",
+    "map": "1",
+    "map-request": "1",
+    "map-repair": "1"
+  },
+  "screens": [
+    {
+      "id": "chat-thread",
+      "sourceHash": "64e3bbd8f24138764f180ed724bc23b14484c327a658d285d70ffab234fd8beb",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1327,
+        "outputTokens": 454,
+        "costUsd": null,
+        "modelMs": 2888,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 8,
+        "found": 8,
+        "matched": 8,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 9494,
+        "outputTokens": 810,
+        "costUsd": null,
+        "modelMs": 3127,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "checkout-mobile",
+      "sourceHash": "3d2954d2426f2e46471cc965efc07b0e0fa0a3031d3552440119b287fe2eb576",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1327,
+        "outputTokens": 476,
+        "costUsd": null,
+        "modelMs": 1897,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 8,
+        "found": 8,
+        "matched": 7,
+        "recall": 0.875,
+        "precision": 0.875,
+        "missed": [
+          {
+            "kind": "heading",
+            "text": "Delivery"
+          }
+        ],
+        "extra": [
+          {
+            "kind": "text",
+            "text": "Delivery"
+          }
+        ]
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 6259,
+        "outputTokens": 391,
+        "costUsd": null,
+        "modelMs": 2232,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "dashboard-dark",
+      "sourceHash": "0cf6244c87bb9de7f50355158b0b65936ba2b01fba3e4b0f3b47ab488cce4f45",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 470,
+        "costUsd": null,
+        "modelMs": 13478,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 9,
+        "found": 9,
+        "matched": 5,
+        "recall": 0.5555555555555556,
+        "precision": 0.5555555555555556,
+        "missed": [
+          {
+            "kind": "heading",
+            "text": "12,480"
+          },
+          {
+            "kind": "heading",
+            "text": "342"
+          },
+          {
+            "kind": "heading",
+            "text": "2.7%"
+          },
+          {
+            "kind": "image",
+            "text": ""
+          }
+        ],
+        "extra": [
+          {
+            "kind": "text",
+            "text": "12,480"
+          },
+          {
+            "kind": "text",
+            "text": "342"
+          },
+          {
+            "kind": "text",
+            "text": "2.7%"
+          },
+          {
+            "kind": "other",
+            "text": ""
+          }
+        ]
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 6203,
+        "outputTokens": 427,
+        "costUsd": null,
+        "modelMs": 4757,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "empty-projects",
+      "sourceHash": "c13bed930d4e93f82bef7d990499214b67f9638f04a6809f869106649b0145e0",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 233,
+        "costUsd": null,
+        "modelMs": 1144,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 4,
+        "found": 4,
+        "matched": 4,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 4823,
+        "outputTokens": 336,
+        "costUsd": null,
+        "modelMs": 1487,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "error-offline",
+      "sourceHash": "16c8d1e64e91d823011e38d7af42a5ecdce91f8e93f4184d75ddadb51090a503",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1327,
+        "outputTokens": 303,
+        "costUsd": null,
+        "modelMs": 1950,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 5,
+        "found": 5,
+        "matched": 5,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 8285,
+        "outputTokens": 476,
+        "costUsd": null,
+        "modelMs": 2645,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "form-errors",
+      "sourceHash": "d57cbe6cc3a10cf86de8cc416e3f2d1c255f8d1c78c429f2952ec3d94f682644",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 369,
+        "costUsd": null,
+        "modelMs": 3160,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 6,
+        "found": 6,
+        "matched": 6,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 5834,
+        "outputTokens": 287,
+        "costUsd": null,
+        "modelMs": 3216,
+        "repairs": 0,
+        "retries": 1,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "inbox-list",
+      "sourceHash": "865b0ab22c4b38090ef02735c03498f4689dc65be5bc3841570863bd54338802",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 713,
+        "costUsd": null,
+        "modelMs": 2564,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 12,
+        "found": 12,
+        "matched": 12,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 15672,
+        "outputTokens": 443,
+        "costUsd": null,
+        "modelMs": 4883,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "login",
+      "sourceHash": "3c2b65a17c262762a61212a6984182c5b54c1f0b7035cbe4e706cbabfbc88c2b",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1327,
+        "outputTokens": 371,
+        "costUsd": null,
+        "modelMs": 2854,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 6,
+        "found": 6,
+        "matched": 6,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 9756,
+        "outputTokens": 365,
+        "costUsd": null,
+        "modelMs": 2794,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "login-pt-dark",
+      "sourceHash": "816ac464107bcda072d238a83ef4d27b7a039d8e09804594cf9ef0a12b842f87",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1327,
+        "outputTokens": 328,
+        "costUsd": null,
+        "modelMs": 6667,
+        "repairs": 0,
+        "retries": 2,
+        "expected": 5,
+        "found": 5,
+        "matched": 5,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 9238,
+        "outputTokens": 577,
+        "costUsd": null,
+        "modelMs": 3336,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "modal-delete",
+      "sourceHash": "d1a8c68283af636783fcefcb2a359d2e76ffaa9cb478269afa515e3e04e457b9",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 248,
+        "costUsd": null,
+        "modelMs": 3155,
+        "repairs": 0,
+        "retries": 1,
+        "expected": 4,
+        "found": 4,
+        "matched": 4,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 18276,
+        "outputTokens": 343,
+        "costUsd": null,
+        "modelMs": 5624,
+        "repairs": 1,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "onboarding-step",
+      "sourceHash": "6e4d3c079c6643db1c7eb15d2e5a939add4cb351e6e2656a2b2c5d85b97e67e3",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1327,
+        "outputTokens": 387,
+        "costUsd": null,
+        "modelMs": 1728,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 6,
+        "found": 6,
+        "matched": 6,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 8764,
+        "outputTokens": 274,
+        "costUsd": null,
+        "modelMs": 2114,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "order-status-uk",
+      "sourceHash": "9c1f9638515de7706c0d1fc31370eab7d058707d79135c64a9a8c936b6f1e52b",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1327,
+        "outputTokens": 521,
+        "costUsd": null,
+        "modelMs": 3168,
+        "repairs": 0,
+        "retries": 1,
+        "expected": 6,
+        "found": 9,
+        "matched": 3,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "missed": [
+          {
+            "kind": "list-item",
+            "text": "Оформлено 12 грудня, 10:20"
+          },
+          {
+            "kind": "list-item",
+            "text": "Передано кур'єру 13 грудня, 08:05"
+          },
+          {
+            "kind": "list-item",
+            "text": "Доставка Очікується 14 грудня"
+          }
+        ],
+        "extra": [
+          {
+            "kind": "text",
+            "text": "Оформлено"
+          },
+          {
+            "kind": "text",
+            "text": "12 грудня, 10:20"
+          },
+          {
+            "kind": "text",
+            "text": "Передано кур'єру"
+          },
+          {
+            "kind": "text",
+            "text": "13 грудня, 08:05"
+          },
+          {
+            "kind": "text",
+            "text": "Доставка"
+          },
+          {
+            "kind": "text",
+            "text": "Очікується 14 грудня"
+          }
+        ]
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 5343,
+        "outputTokens": 338,
+        "costUsd": null,
+        "modelMs": 7179,
+        "repairs": 0,
+        "retries": 2,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "orders-table",
+      "sourceHash": "6e1ae7fbcbce452e325d1623330c5971e01f5f1f13ae40ef229d56ebf015f8b4",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 799,
+        "costUsd": null,
+        "modelMs": 2726,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 8,
+        "found": 18,
+        "matched": 3,
+        "recall": 0.375,
+        "precision": 0.16666666666666666,
+        "missed": [
+          {
+            "kind": "text",
+            "text": "Order Customer Total"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1041 Ana Silva $120.00"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1042 Ben Okafor $89.50"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1043 Chloe Martin $240.00"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1044 Dev Patel $15.00"
+          }
+        ],
+        "extra": [
+          {
+            "kind": "text",
+            "text": "Order"
+          },
+          {
+            "kind": "text",
+            "text": "Customer"
+          },
+          {
+            "kind": "text",
+            "text": "Total"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1041"
+          },
+          {
+            "kind": "text",
+            "text": "Ana Silva"
+          },
+          {
+            "kind": "text",
+            "text": "$120.00"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1042"
+          },
+          {
+            "kind": "text",
+            "text": "Ben Okafor"
+          },
+          {
+            "kind": "text",
+            "text": "$89.50"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1043"
+          },
+          {
+            "kind": "text",
+            "text": "Chloe Martin"
+          },
+          {
+            "kind": "text",
+            "text": "$240.00"
+          },
+          {
+            "kind": "list-item",
+            "text": "#1044"
+          },
+          {
+            "kind": "text",
+            "text": "Dev Patel"
+          },
+          {
+            "kind": "text",
+            "text": "$15.00"
+          }
+        ]
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 6333,
+        "outputTokens": 815,
+        "costUsd": null,
+        "modelMs": 3731,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "pricing-plans",
+      "sourceHash": "57a8a4a95887970729e965bf7cab40d58fc811735549dcedcca4f5943859c3da",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 617,
+        "costUsd": null,
+        "modelMs": 4196,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 14,
+        "found": 14,
+        "matched": 11,
+        "recall": 0.7857142857142857,
+        "precision": 0.7857142857142857,
+        "missed": [
+          {
+            "kind": "heading",
+            "text": "$9"
+          },
+          {
+            "kind": "heading",
+            "text": "$29"
+          },
+          {
+            "kind": "heading",
+            "text": "$99"
+          }
+        ],
+        "extra": [
+          {
+            "kind": "text",
+            "text": "$9"
+          },
+          {
+            "kind": "text",
+            "text": "$29"
+          },
+          {
+            "kind": "text",
+            "text": "$99"
+          }
+        ]
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 5773,
+        "outputTokens": 489,
+        "costUsd": null,
+        "modelMs": 2038,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "product-detail",
+      "sourceHash": "3c8b2a64e0b29682623ae5ca930f6cf1d56604087e2c396b667ed6a6a1e09a73",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 399,
+        "costUsd": null,
+        "modelMs": 3523,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 7,
+        "found": 7,
+        "matched": 7,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 16057,
+        "outputTokens": 689,
+        "costUsd": null,
+        "modelMs": 5233,
+        "repairs": 2,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "profile-mobile",
+      "sourceHash": "10d356fe6248e9cea05ebf205be02463be71550948299b60608922453daf138c",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1327,
+        "outputTokens": 404,
+        "costUsd": null,
+        "modelMs": 3013,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 8,
+        "found": 8,
+        "matched": 5,
+        "recall": 0.625,
+        "precision": 0.625,
+        "missed": [
+          {
+            "kind": "avatar",
+            "text": ""
+          },
+          {
+            "kind": "heading",
+            "text": "128"
+          },
+          {
+            "kind": "heading",
+            "text": "4.2k"
+          }
+        ],
+        "extra": [
+          {
+            "kind": "avatar",
+            "text": ""
+          },
+          {
+            "kind": "text",
+            "text": "128"
+          },
+          {
+            "kind": "text",
+            "text": "4.2k"
+          }
+        ]
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 8127,
+        "outputTokens": 792,
+        "costUsd": null,
+        "modelMs": 3127,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "search-results",
+      "sourceHash": "a0e0d6cd063cb12123783b90d8d7add87d11adc6b324af795a91d1a098553534",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 702,
+        "costUsd": null,
+        "modelMs": 3098,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 13,
+        "found": 13,
+        "matched": 13,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 7140,
+        "outputTokens": 943,
+        "costUsd": null,
+        "modelMs": 9560,
+        "repairs": 1,
+        "retries": 2,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "settings-de",
+      "sourceHash": "4bdc0d5fccf733b6b60154158179ef2740fd16100a26d46022dad39103a351d9",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 339,
+        "costUsd": null,
+        "modelMs": 3164,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 5,
+        "found": 5,
+        "matched": 5,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 24354,
+        "outputTokens": 287,
+        "costUsd": null,
+        "modelMs": 5953,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "settings-switches",
+      "sourceHash": "7d1f1dbbce9141f216b7cf428a533920dd39b4dcea246a7e4a53cb9faa3173bd",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1327,
+        "outputTokens": 632,
+        "costUsd": null,
+        "modelMs": 2080,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 11,
+        "found": 11,
+        "matched": 7,
+        "recall": 0.6363636363636364,
+        "precision": 0.6363636363636364,
+        "missed": [
+          {
+            "kind": "switch",
+            "text": ""
+          },
+          {
+            "kind": "switch",
+            "text": ""
+          },
+          {
+            "kind": "switch",
+            "text": ""
+          },
+          {
+            "kind": "switch",
+            "text": ""
+          }
+        ],
+        "extra": [
+          {
+            "kind": "switch",
+            "text": ""
+          },
+          {
+            "kind": "switch",
+            "text": ""
+          },
+          {
+            "kind": "switch",
+            "text": ""
+          },
+          {
+            "kind": "switch",
+            "text": ""
+          }
+        ]
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 7264,
+        "outputTokens": 319,
+        "costUsd": null,
+        "modelMs": 2345,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    },
+    {
+      "id": "signup-card",
+      "sourceHash": "b4912cf6f9bd6d328f0a2eb45801092f54322c487c2c550fa489779ae837891b",
+      "analyze": {
+        "status": "ok",
+        "inputTokens": 1341,
+        "outputTokens": 380,
+        "costUsd": null,
+        "modelMs": 2109,
+        "repairs": 0,
+        "retries": 0,
+        "expected": 7,
+        "found": 7,
+        "matched": 7,
+        "recall": 1,
+        "precision": 1,
+        "missed": [],
+        "extra": []
+      },
+      "map": {
+        "status": "ok",
+        "inputTokens": 35437,
+        "outputTokens": 783,
+        "costUsd": null,
+        "modelMs": 9215,
+        "repairs": 0,
+        "retries": 0,
+        "valid": true,
+        "errorCount": 0,
+        "errors": [],
+        "fallback": false
+      }
+    }
+  ]
+}

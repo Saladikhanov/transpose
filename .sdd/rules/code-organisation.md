@@ -13,7 +13,7 @@
 | `packages/events`        | SSE event schemas shared by API and web                         | nothing internal                    |
 | `packages/eslint-plugin` | Project ESLint rules (`no-comments`)                            | nothing internal                    |
 | `packages/db`            | Schema, migrations, seed                                        | nothing internal                    |
-| `evals`                  | Datasets, scorers and the eval runner (not shipped)             | `events`, `manifest`, `renderer`    |
+| `evals`                  | Datasets, scorers and the eval runner (not shipped)             | `ai`, `events`, `manifest`          |
 | `apps/api`               | NestJS                                                          | any package except `ds`, `renderer` |
 | `apps/web`               | Next.js                                                         | any package except `ai`, `db`       |
 
