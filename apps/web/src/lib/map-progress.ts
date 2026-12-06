@@ -20,7 +20,7 @@ export const emptyMapProgress: MapProgress = {
   finished: false,
 };
 
-function lookupNote(name: string, input: string): string {
+export function lookupNote(name: string, input: string): string {
   return name === 'searchComponents' ? `Searching for “${input}”…` : `Looking up ${input}…`;
 }
 

@@ -37,6 +37,7 @@ export function Workspace() {
       onCancel={analysis.cancel}
       onRetry={() => void analysis.retry()}
       build={{
+        ids: analysis.ids,
         phase: build.phase,
         progress: build.progress,
         message: build.message,

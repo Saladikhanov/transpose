@@ -2,7 +2,7 @@
 
 - **Spec:** 000-mvp, F8 (chat edits), first increment; F11 (tracing)
 - **Size:** Normal
-- **Status:** Agreed 2026-12-05, after the owner's answers to questions 1 to 3
+- **Status:** Done 2026-12-05 (PRs #25 to #28 and this one). Agreed 2026-12-05, after the owner's answers to questions 1 to 3
 
 ## Behaviour
 
@@ -25,7 +25,7 @@ Four PRs. Each one can be deployed alone.
 | A · Patch core (done 2026-12-05, PR `feat/chat-edit-foundations`) | `packages/manifest`: `patchSchema`, `applyPatch`, `describePatch`, `outlineOf` (pure functions, no dependency). `packages/events`: step `edit`, event `patch.proposed`. `packages/ai`: prompts `edit`, `edit-request`, `edit-repair`. Glossary, decisions                           |
 | B · Edit endpoints (done 2026-12-05, PR `feat/edit-endpoints`)    | `POST /projects/:id/screens/:id/edit` → SSE: loads the saved tree, calls the model (with the Map tools), checks the patch, repairs up to 2 times, sends `patch.proposed`. `PUT /projects/:id/screens/:id/component-tree`: saves a tree after the server checks it. Fake edit script |
 | C · Selection (done 2026-12-05, PR `feat/edit-selection`)         | `packages/renderer`: `selectable` mode that marks each node. `apps/web`: the frame reports a click, draws an outline around the selected node, and the outline list is the keyboard way to select. End-to-end tests                                                                 |
-| D · Edit panel                                                    | Instruction form, diff card with **Apply** and **Discard**, **Undo**, end-to-end tests with axe in light and dark mode                                                                                                                                                              |
+| D · Edit panel (done 2026-12-05, PR `feat/edit-panel`)            | Instruction form, diff card with **Apply** and **Discard**, **Undo**, end-to-end tests with axe in light and dark mode                                                                                                                                                              |
 
 **The patch format.** A patch is a list of operations in the style of JSON Patch (RFC 6902), on the component tree. Only `add`, `remove` and `replace` are allowed. There is no `move`, `copy` or `test`, so a patch cannot reach outside its target by copying. A path is a JSON Pointer: `/children/2/props/variant`. Our own small code applies the patch (about 80 lines with tests), because a library has features that we forbid and the format is part of the product (decision `json-patch-subset`). `applyPatch` works on a copy and never changes its input. After a patch, `validateTree` must accept the new tree.
 
@@ -75,7 +75,7 @@ New events: `step.started` accepts `edit`; `patch.proposed` has the screen id, t
 
 ## Known limits (from the review of PR B)
 
-- A tree that Map ended with `fallback` has problems, and the server refuses to save an invalid tree. So after an edit, Undo back to that first tree gets a 400 from the save endpoint. PR D must show this in the page: the earlier tree is shown, but it is not saved, and the card says why.
+- A tree that Map ended with `fallback` has problems, and the server refuses to save an invalid tree. So after an edit, Undo back to that first tree gets a 400 from the save endpoint. In PR D, Undo then does not happen: the screen on show stays the tree that the server saved, and the page says why. This keeps the page and the server on one tree.
 - There is no sign-in and no rate limit. A screen id is the only gate, as for the other endpoints. Edit is the most expensive endpoint, so a limit comes with the deploy in week 6.
 - The summary comes from the model and can describe the patch wrongly. The diff card in PR D shows the lines of `describePatch`, and the summary only as a title.
 
