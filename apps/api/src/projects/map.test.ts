@@ -90,7 +90,10 @@ describe('POST /api/projects/:id/screens/:id/map', () => {
       seen.push(request);
       return call === 0 ? wrong('huge') : fakeMapReply();
     });
-    const ai: AiSetup = { provider, models: { analyze: 'fake-analyze', map: 'fake-map', edit: 'fake-edit' } };
+    const ai: AiSetup = {
+      provider,
+      models: { analyze: 'fake-analyze', map: 'fake-map', edit: 'fake-edit', links: 'fake-links' },
+    };
     await api.start({ ai });
     const ids = await api.upload();
     await api.approve(ids).expect(200);

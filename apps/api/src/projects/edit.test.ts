@@ -80,7 +80,7 @@ describe('POST /api/projects/:id/screens/:id/edit', () => {
       seen.push(request);
       return answer([{ op: 'add', path: `${BUTTON}/props/variant`, value: 'secondary' }]);
     });
-    const ai: AiSetup = { provider, models: { analyze: 'a', map: 'm', edit: 'e' } };
+    const ai: AiSetup = { provider, models: { analyze: 'a', map: 'm', edit: 'e', links: 'l' } };
     await api.start({ ai });
     const ids = await builtScreen();
     await api.edit(ids, ASK).expect(200);
@@ -106,7 +106,7 @@ describe('POST /api/projects/:id/screens/:id/edit', () => {
         ? answer([{ op: 'add', path: `${FIELD}/props/disabled`, value: true }])
         : answer([{ op: 'add', path: `${BUTTON}/props/variant`, value: 'secondary' }]);
     });
-    await api.start({ ai: { provider, models: { analyze: 'a', map: 'm', edit: 'e' } } });
+    await api.start({ ai: { provider, models: { analyze: 'a', map: 'm', edit: 'e', links: 'l' } } });
     const ids = await builtScreen();
     const events = eventsOf(await api.edit(ids, ASK).expect(200));
     expect(events.filter((event) => event.type === 'repair.attempt')).toHaveLength(1);
@@ -140,7 +140,7 @@ describe('POST /api/projects/:id/screens/:id/edit', () => {
         ? answer(bad)
         : answer([{ op: 'add', path: `${BUTTON}/props/variant`, value: 'ghost' }]);
     });
-    await api.start({ ai: { provider, models: { analyze: 'a', map: 'm', edit: 'e' } } });
+    await api.start({ ai: { provider, models: { analyze: 'a', map: 'm', edit: 'e', links: 'l' } } });
     const ids = await builtScreen();
     const events = eventsOf(await api.edit(ids, ASK).expect(200));
     expect(events.some((event) => event.type === 'patch.proposed')).toBe(true);

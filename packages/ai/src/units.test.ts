@@ -15,16 +15,20 @@ describe('selectProvider', () => {
       analyze: 'a',
       map: 'a',
       edit: 'a',
+      links: 'a',
     });
     expect(
       selectProvider({ AI_PROVIDER: 'fake', AI_MODEL_ANALYZE: 'a', AI_MODEL_MAP: 'b' }, script).models,
-    ).toEqual({ analyze: 'a', map: 'b', edit: 'b' });
+    ).toEqual({ analyze: 'a', map: 'b', edit: 'b', links: 'b' });
     expect(
       selectProvider(
         { AI_PROVIDER: 'fake', AI_MODEL_ANALYZE: 'a', AI_MODEL_MAP: 'b', AI_MODEL_EDIT: 'c' },
         script,
       ).models,
-    ).toEqual({ analyze: 'a', map: 'b', edit: 'c' });
+    ).toEqual({ analyze: 'a', map: 'b', edit: 'c', links: 'b' });
+    expect(
+      selectProvider({ AI_PROVIDER: 'fake', AI_MODEL_ANALYZE: 'a', AI_MODEL_LINKS: 'd' }, script).models,
+    ).toEqual({ analyze: 'a', map: 'a', edit: 'a', links: 'd' });
   });
 
   it('reads AI_FAKE_DELAY_MS for the fake provider, with a default and a check', () => {

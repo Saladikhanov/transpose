@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { aiCalls, projects, screens } from '@transpose/db';
+import { aiCalls, flowLinks, projects, screens } from '@transpose/db';
 import { eq, inArray } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types';
@@ -113,6 +113,24 @@ export function useApiTests() {
           });
         });
     },
+    links(projectId: string) {
+      return request(server())
+        .post(`/api/projects/${projectId}/links`)
+        .buffer(true)
+        .parse((response, done) => {
+          let text = '';
+          response.on('data', (chunk: Buffer) => (text += chunk.toString()));
+          response.on('end', () => {
+            done(null, text);
+          });
+        });
+    },
+    saveLinks(projectId: string, body: unknown) {
+      return request(server())
+        .put(`/api/projects/${projectId}/links`)
+        .send(body as object);
+    },
+    savedLinks: (projectId: string) => db.select().from(flowLinks).where(eq(flowLinks.projectId, projectId)),
     saveTree(ids: { projectId: string; screenId: string }, tree: unknown) {
       return request(server())
         .put(`/api/projects/${ids.projectId}/screens/${ids.screenId}/component-tree`)

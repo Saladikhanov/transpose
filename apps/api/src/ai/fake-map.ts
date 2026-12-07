@@ -1,5 +1,6 @@
 import type { FakeReply, FakeScript } from '@transpose/ai';
 import { fakeEditReply } from './fake-edit.ts';
+import { fakeLinksReply } from './fake-links.ts';
 import { fakeScreenScript } from './fake-screen.ts';
 
 /** The canned component tree the fake provider returns for Map. It builds the canned sign-in plan. */
@@ -55,9 +56,10 @@ export const fakeMapReply = (): FakeReply => ({
   ],
 });
 
-/** The script of the fake provider in the API: Map gets the canned tree, Edit a canned patch, every other step the canned screen. */
+/** The script of the fake provider in the API: Map gets the canned tree, Edit a canned patch, Links a canned link, every other step the canned screen. */
 export const fakeScript: FakeScript = (request) => {
   if (request.step === 'map') return fakeMapReply();
   if (request.step === 'edit') return fakeEditReply(request.prompt);
+  if (request.step === 'links') return fakeLinksReply(request.prompt);
   return fakeScreenScript();
 };

@@ -18,7 +18,7 @@ import {
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { semanticTreeSchema, toSse, type SemanticTree } from '@transpose/events';
-import { parsePointer, validateTree, valueAtPointer } from '@transpose/manifest';
+import { flowLinkSchema, parsePointer, validateTree, valueAtPointer } from '@transpose/manifest';
 import { MANIFEST } from '../ai/manifest.ts';
 import type { Response } from 'express';
 import { z } from 'zod';
@@ -26,6 +26,8 @@ import { AnalyzeService } from './analyze.service.ts';
 import type { EventDraft } from './event-draft.ts';
 import { detectImageType, MAX_SCREENSHOTS, MAX_UPLOAD_BYTES } from './image-type.ts';
 import { EditService } from './edit.service.ts';
+import { savedLinkIssues } from './links-check.ts';
+import { LinksService } from './links.service.ts';
 import { MapService } from './map.service.ts';
 import { ProjectsService } from './projects.service.ts';
 import { ZodBodyPipe } from './zod-body.pipe.ts';
@@ -34,6 +36,8 @@ const editBody = z.strictObject({
   path: z.string().max(500),
   instruction: z.string().trim().min(1).max(500),
 });
+
+const linksBody = z.strictObject({ links: z.array(flowLinkSchema).max(100) });
 
 const TOO_LARGE = 'The screenshot is larger than 5 MB.';
 const HEARTBEAT_MS = 15_000;
@@ -52,7 +56,7 @@ class UploadTooLargeFilter implements ExceptionFilter {
  */
 async function streamEvents(
   response: Response,
-  step: 'Analyze' | 'Map' | 'Edit',
+  step: 'Analyze' | 'Map' | 'Edit' | 'Links',
   screenId: string,
   events: (signal: AbortSignal) => AsyncGenerator<EventDraft>,
 ): Promise<void> {
@@ -101,6 +105,7 @@ export class ProjectsController {
     private readonly analyzer: AnalyzeService,
     private readonly mapper: MapService,
     private readonly editor: EditService,
+    private readonly linker: LinksService,
   ) {}
 
   /**
@@ -179,6 +184,36 @@ export class ProjectsController {
     await streamEvents(response, 'Edit', screenId, (signal) =>
       this.editor.edit(screenId, tree, body.path, body.instruction, signal),
     );
+  }
+
+  /**
+   * Streams proposed links for the built screens of a project as Server-Sent Events. Answers 409 when fewer than 2
+   * screens are built. The links are only a proposal: this request saves nothing. Closing the connection cancels the call.
+   */
+  @Post(':projectId/links')
+  async proposeLinks(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Res() response: Response,
+  ): Promise<void> {
+    const flow = await this.projects.getBuiltScreens(projectId);
+    await streamEvents(response, 'Links', projectId, (signal) => this.linker.propose(flow, signal));
+  }
+
+  /**
+   * Saves the links that the person confirmed, in place of the earlier ones. The server checks each link against the
+   * screens as they are now, and answers 400 with one line for each link that cannot be saved.
+   */
+  @Put(':projectId/links')
+  @HttpCode(200)
+  async saveLinks(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Body(new ZodBodyPipe(linksBody)) body: z.infer<typeof linksBody>,
+  ): Promise<{ saved: number }> {
+    const flow = await this.projects.getBuiltScreens(projectId);
+    const issues = savedLinkIssues(body.links, flow);
+    if (issues.length > 0) throw new BadRequestException({ message: 'Some links cannot be saved.', issues });
+    await this.projects.replaceLinks(projectId, body.links);
+    return { saved: body.links.length };
   }
 
   /**

@@ -53,7 +53,7 @@ describe('edit, more cases', () => {
         ? answer([{ op: 'replace', path: `${BUTTON}/props/variant`, value: 'primary' }])
         : answer([{ op: 'add', path: `${BUTTON}/props/variant`, value: 'huge' }]);
     });
-    await api.start({ ai: { provider, models: { analyze: 'a', map: 'm', edit: 'e' } } });
+    await api.start({ ai: { provider, models: { analyze: 'a', map: 'm', edit: 'e', links: 'l' } } });
     const ids = await builtScreen();
     await api.edit(ids, ASK).expect(200);
     expect(seen[1]?.prompt).toContain('changes nothing');
@@ -74,7 +74,7 @@ describe('edit, more cases', () => {
         ? { kind: 'object', partials: [], object }
         : answer([{ op: 'add', path: `${BUTTON}/props/variant`, value: 'ghost' }]);
     });
-    await api.start({ ai: { provider, models: { analyze: 'a', map: 'm', edit: 'e' } } });
+    await api.start({ ai: { provider, models: { analyze: 'a', map: 'm', edit: 'e', links: 'l' } } });
     const ids = await builtScreen();
     const events = eventsOf(await api.edit(ids, ASK).expect(200));
     expect(events.some((event) => event.type === 'patch.proposed')).toBe(true);
