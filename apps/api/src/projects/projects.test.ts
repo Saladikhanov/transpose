@@ -64,7 +64,8 @@ describe('POST /api/projects', () => {
     let upload = request(api.server()).post('/api/projects');
     for (let index = 0; index < 6; index += 1)
       upload = upload.attach('screenshot', PNG, `s${String(index)}.png`);
-    await upload.expect(400);
+    const response = await upload.expect(400);
+    expect(JSON.stringify(response.body)).toContain('Send 1 to 5 screenshots.');
     expect(await filesIn(config.UPLOAD_DIR)).toEqual(before);
   });
 
@@ -73,12 +74,13 @@ describe('POST /api/projects', () => {
     const config = app.get<Config>(CONFIG);
     const before = await filesIn(config.UPLOAD_DIR);
     const projectsBefore = await api.db.select().from(projects);
-    await request(api.server())
+    const response = await request(api.server())
       .post('/api/projects')
       .attach('screenshot', PNG, 'a.png')
       .attach('screenshot', Buffer.from('%PDF-1.7 content'), 'b.pdf')
       .attach('screenshot', PNG, 'c.png')
       .expect(400);
+    expect(JSON.stringify(response.body)).toContain('The file 2 (b.pdf) is not a PNG, JPEG or WebP image.');
     expect(await filesIn(config.UPLOAD_DIR)).toEqual(before);
     expect(await api.db.select().from(projects)).toHaveLength(projectsBefore.length);
   });

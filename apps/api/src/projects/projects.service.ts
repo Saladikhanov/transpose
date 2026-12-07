@@ -39,12 +39,16 @@ export class ProjectsService {
     files: readonly { readonly bytes: Uint8Array; readonly type: ImageType }[],
   ): Promise<{ projectId: string; screens: { screenId: string; position: number }[] }> {
     await mkdir(this.config.UPLOAD_DIR, { recursive: true });
-    const stored = files.map(({ type }) => ({ type, fileName: `${randomUUID()}.${type.extension}` }));
+    const stored = files.map(({ bytes, type }) => ({
+      bytes,
+      type,
+      fileName: `${randomUUID()}.${type.extension}`,
+    }));
     const written: string[] = [];
     try {
-      for (const [index, file] of stored.entries()) {
+      for (const file of stored) {
         const filePath = join(this.config.UPLOAD_DIR, file.fileName);
-        await writeFile(filePath, files[index]?.bytes ?? new Uint8Array());
+        await writeFile(filePath, file.bytes);
         written.push(filePath);
       }
       return await this.insertProjectWithScreens(stored);

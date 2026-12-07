@@ -110,8 +110,8 @@ export class ProjectsController {
   @Post()
   @UseFilters(UploadTooLargeFilter)
   @UseInterceptors(
-    FilesInterceptor('screenshot', MAX_SCREENSHOTS, {
-      limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_SCREENSHOTS },
+    FilesInterceptor('screenshot', MAX_SCREENSHOTS + 1, {
+      limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_SCREENSHOTS + 1 },
     }),
   )
   async create(
@@ -119,9 +119,15 @@ export class ProjectsController {
   ): Promise<{ projectId: string; screens: { screenId: string; position: number }[] }> {
     if (files === undefined || files.length === 0)
       throw new BadRequestException('Send the screenshots in the form field "screenshot".');
-    const checked = files.map((file) => {
+    if (files.length > MAX_SCREENSHOTS)
+      throw new BadRequestException(`Send 1 to ${String(MAX_SCREENSHOTS)} screenshots.`);
+    const checked = files.map((file, index) => {
       const type = detectImageType(file.buffer);
-      if (type === undefined) throw new BadRequestException('The file is not a PNG, JPEG or WebP image.');
+      if (type === undefined) {
+        throw new BadRequestException(
+          `The file ${String(index + 1)} (${file.originalname}) is not a PNG, JPEG or WebP image.`,
+        );
+      }
       return { bytes: file.buffer, type };
     });
     return this.projects.createWithScreens(checked);
