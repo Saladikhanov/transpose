@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -15,6 +16,9 @@ import { eventsOf, fakeAi, PNG } from './test-helpers.ts';
 
 const api = useApiTests();
 
+const filesIn = async (directory: string): Promise<string[]> =>
+  (await readdir(directory).catch(() => [])).sort();
+
 describe('POST /api/projects', () => {
   it('stores a PNG and returns the project and screen ids', async () => {
     const app = await api.start({ ai: fakeAi([fakeScreenScript()]) });
@@ -23,6 +27,62 @@ describe('POST /api/projects', () => {
     expect(row).toMatchObject({ projectId: ids.projectId, mimeType: 'image/png' });
     const config = app.get<Config>(CONFIG);
     expect(existsSync(join(config.UPLOAD_DIR, row?.filePath ?? 'missing'))).toBe(true);
+  });
+
+  it.each([1, 2, 5])('stores %i screenshots as one flow, in order, with positions from 0', async (count) => {
+    const app = await api.start({ ai: fakeAi([fakeScreenScript()]) });
+    const body = await api.uploadMany(count);
+    expect(body.screens.map((screen) => screen.position)).toEqual(Array.from({ length: count }, (_, i) => i));
+    const rows = await api.db.select().from(screens).where(eq(screens.projectId, body.projectId));
+    expect(rows).toHaveLength(count);
+    expect(new Set(rows.map((row) => row.expiresAt.getTime())).size).toBe(1);
+    const config = app.get<Config>(CONFIG);
+    for (const row of rows) expect(existsSync(join(config.UPLOAD_DIR, row.filePath))).toBe(true);
+  });
+
+  it('keeps the order of the files in the positions', async () => {
+    await api.start({ ai: fakeAi([fakeScreenScript()]) });
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
+    const response = await request(api.server())
+      .post('/api/projects')
+      .attach('screenshot', PNG, 'a.png')
+      .attach('screenshot', jpeg, 'b.jpg')
+      .expect(201);
+    const body = response.body as { projectId: string; screens: { screenId: string; position: number }[] };
+    const rows = await api.db.select().from(screens).where(eq(screens.projectId, body.projectId));
+    const byPosition = [...rows].sort((a, b) => a.position - b.position).map((row) => row.mimeType);
+    expect(byPosition).toEqual(['image/png', 'image/jpeg']);
+    expect(body.screens.map((screen) => screen.screenId)).toEqual(
+      [...rows].sort((a, b) => a.position - b.position).map((row) => row.id),
+    );
+  });
+
+  it('refuses 6 files with 400 and keeps nothing', async () => {
+    const app = await api.start({ ai: fakeAi([fakeScreenScript()]) });
+    const config = app.get<Config>(CONFIG);
+    const before = await filesIn(config.UPLOAD_DIR);
+    let upload = request(api.server()).post('/api/projects');
+    for (let index = 0; index < 6; index += 1)
+      upload = upload.attach('screenshot', PNG, `s${String(index)}.png`);
+    const response = await upload.expect(400);
+    expect(JSON.stringify(response.body)).toContain('Send 1 to 5 screenshots.');
+    expect(await filesIn(config.UPLOAD_DIR)).toEqual(before);
+  });
+
+  it('refuses the whole upload when one file is not an image, and keeps no row and no file', async () => {
+    const app = await api.start({ ai: fakeAi([fakeScreenScript()]) });
+    const config = app.get<Config>(CONFIG);
+    const before = await filesIn(config.UPLOAD_DIR);
+    const projectsBefore = await api.db.select().from(projects);
+    const response = await request(api.server())
+      .post('/api/projects')
+      .attach('screenshot', PNG, 'a.png')
+      .attach('screenshot', Buffer.from('%PDF-1.7 content'), 'b.pdf')
+      .attach('screenshot', PNG, 'c.png')
+      .expect(400);
+    expect(JSON.stringify(response.body)).toContain('The file 2 (b.pdf) is not a PNG, JPEG or WebP image.');
+    expect(await filesIn(config.UPLOAD_DIR)).toEqual(before);
+    expect(await api.db.select().from(projects)).toHaveLength(projectsBefore.length);
   });
 
   it.each([

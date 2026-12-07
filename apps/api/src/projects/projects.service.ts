@@ -30,36 +30,53 @@ export class ProjectsService {
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
-  /** Creates a project with one screen from an uploaded file that is already checked. */
-  async createWithScreen(
-    bytes: Uint8Array,
-    type: ImageType,
-  ): Promise<{ projectId: string; screenId: string }> {
+  /**
+   * Creates a project with one screen for each file, in the given order (`position` 0, 1, ...).
+   * The files are already checked. One transaction writes all rows, so the screens of a flow expire together.
+   * When anything fails, no row and no file stays.
+   */
+  async createWithScreens(
+    files: readonly { readonly bytes: Uint8Array; readonly type: ImageType }[],
+  ): Promise<{ projectId: string; screens: { screenId: string; position: number }[] }> {
     await mkdir(this.config.UPLOAD_DIR, { recursive: true });
-    const fileName = `${randomUUID()}.${type.extension}`;
-    const filePath = join(this.config.UPLOAD_DIR, fileName);
-    await writeFile(filePath, bytes);
+    const stored = files.map(({ bytes, type }) => ({
+      bytes,
+      type,
+      fileName: `${randomUUID()}.${type.extension}`,
+    }));
+    const written: string[] = [];
     try {
-      return await this.insertProjectWithScreen(fileName, type);
+      for (const file of stored) {
+        const filePath = join(this.config.UPLOAD_DIR, file.fileName);
+        await writeFile(filePath, file.bytes);
+        written.push(filePath);
+      }
+      return await this.insertProjectWithScreens(stored);
     } catch (error) {
-      await rm(filePath, { force: true });
+      await Promise.all(written.map((filePath) => rm(filePath, { force: true })));
       throw error;
     }
   }
 
-  private insertProjectWithScreen(
-    fileName: string,
-    type: ImageType,
-  ): Promise<{ projectId: string; screenId: string }> {
+  private insertProjectWithScreens(
+    stored: readonly { readonly type: ImageType; readonly fileName: string }[],
+  ): Promise<{ projectId: string; screens: { screenId: string; position: number }[] }> {
     return this.db.transaction(async (tx) => {
       const [project] = await tx.insert(projects).values({}).returning({ id: projects.id });
       if (project === undefined) throw new Error('The project was not created.');
-      const [screen] = await tx
+      const rows = await tx
         .insert(screens)
-        .values({ projectId: project.id, position: 0, filePath: fileName, mimeType: type.mimeType })
-        .returning({ id: screens.id });
-      if (screen === undefined) throw new Error('The screen was not created.');
-      return { projectId: project.id, screenId: screen.id };
+        .values(
+          stored.map((file, position) => ({
+            projectId: project.id,
+            position,
+            filePath: file.fileName,
+            mimeType: file.type.mimeType,
+          })),
+        )
+        .returning({ screenId: screens.id, position: screens.position });
+      if (rows.length !== stored.length) throw new Error('A screen was not created.');
+      return { projectId: project.id, screens: rows.sort((a, b) => a.position - b.position) };
     });
   }
 

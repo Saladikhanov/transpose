@@ -35,6 +35,10 @@ async function messageOf(response: Response): Promise<string> {
 }
 
 const screenIdsSchema = z.strictObject({ projectId: z.uuid(), screenId: z.uuid() });
+const uploadSchema = z.strictObject({
+  projectId: z.uuid(),
+  screens: z.array(z.strictObject({ screenId: z.uuid(), position: z.number().int() })).min(1),
+});
 
 /** Where the server keeps one screen. */
 export type ScreenIds = z.infer<typeof screenIdsSchema>;
@@ -45,9 +49,17 @@ export async function uploadScreenshot(file: File, signal: AbortSignal): Promise
   form.append('screenshot', file);
   const response = await fetch('/api/projects', { method: 'POST', body: form, signal });
   if (!response.ok) throw new ApiError(await messageOf(response), response.status);
-  const parsed = screenIdsSchema.safeParse(await response.json());
-  if (!parsed.success) throw new ApiError('The server answered in a way this page does not know. Try again.');
-  return parsed.data;
+  const parsed = uploadSchema.safeParse(await response.json());
+  const ids = parsed.success
+    ? screenIdsSchema.safeParse({
+        projectId: parsed.data.projectId,
+        screenId: parsed.data.screens[0]?.screenId,
+      })
+    : undefined;
+  if (ids?.success !== true) {
+    throw new ApiError('The server answered in a way this page does not know. Try again.');
+  }
+  return ids.data;
 }
 
 /** Starts the analysis of one screen. The response is an event stream. */
