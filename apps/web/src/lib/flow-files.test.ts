@@ -1,51 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addStaged, moveItem, removeItem } from './flow-files.ts';
-import { analyzeInOrder } from './flow-run.ts';
 
 const image = (name: string, type = 'image/png') => new File(['x'], name, { type });
-
-describe('analyzeInOrder', () => {
-  const run = (log: string[], over: Partial<Parameters<typeof analyzeInOrder>[0]> = {}) => ({
-    count: 3,
-    analyze: (index: number) => {
-      log.push(`start ${String(index)}`);
-      return Promise.resolve().then(() => {
-        log.push(`end ${String(index)}`);
-      });
-    },
-    skip: () => false,
-    isCurrent: () => true,
-    ...over,
-  });
-
-  it('analyzes screen 1, then screen 2, one at a time', async () => {
-    const log: string[] = [];
-    await analyzeInOrder(run(log));
-    expect(log).toEqual(['start 0', 'end 0', 'start 1', 'end 1', 'start 2', 'end 2']);
-  });
-
-  it('skips a screen that was stopped while it waited, and goes on with the next', async () => {
-    const log: string[] = [];
-    await analyzeInOrder(run(log, { skip: (index) => index === 1 }));
-    expect(log).toEqual(['start 0', 'end 0', 'start 2', 'end 2']);
-  });
-
-  it('stops when the flow was cleared', async () => {
-    const log: string[] = [];
-    let current = true;
-    await analyzeInOrder(
-      run(log, {
-        analyze: (index) => {
-          log.push(`start ${String(index)}`);
-          current = false;
-          return Promise.resolve();
-        },
-        isCurrent: () => current,
-      }),
-    );
-    expect(log).toEqual(['start 0']);
-  });
-});
 
 describe('the staging list', () => {
   it('adds files in order and keeps the order of the ones before', () => {

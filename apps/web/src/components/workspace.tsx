@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useBuild } from '../lib/use-build.ts';
 import { useFlow, type FlowScreen, type ScreenActions } from '../lib/use-flow.ts';
 import { ReviewView } from './review-view.tsx';
@@ -57,6 +57,7 @@ function ScreenPane({ screen, actions, strip, shown, onReset }: ScreenPaneProps)
 /** The whole flow on one page: choose and order the screenshots, live analysis of each, plan review, approval. */
 export function Workspace() {
   const flow = useFlow();
+  const [focusRequest, setFocusRequest] = useState(0);
   const hasWork = flow.screens.some((screen) => screen.phase !== 'approved');
 
   useEffect(() => {
@@ -83,9 +84,17 @@ export function Workspace() {
       />
     );
   }
-  const strip =
+  const stripFor = (shown: boolean) =>
     flow.screens.length > 1 ? (
-      <ScreenStrip screens={flow.screens} active={flow.active} onSelect={flow.select} />
+      <ScreenStrip
+        screens={flow.screens}
+        active={flow.active}
+        focusRequest={shown ? focusRequest : 0}
+        onSelect={(index) => {
+          setFocusRequest((count) => count + 1);
+          flow.select(index);
+        }}
+      />
     ) : undefined;
   return (
     <>
@@ -94,7 +103,7 @@ export function Workspace() {
           key={screen.ids.screenId}
           screen={screen}
           actions={flow.actionsFor(index)}
-          strip={strip}
+          strip={stripFor(index === flow.active)}
           shown={index === flow.active}
           onReset={flow.reset}
         />

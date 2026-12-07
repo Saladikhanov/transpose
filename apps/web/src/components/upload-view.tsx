@@ -12,6 +12,7 @@ import {
   Stack,
   Text,
 } from '@transpose/ds';
+import { useEffect, useRef } from 'react';
 import { MAX_SCREENSHOTS, type StagedFile } from '../lib/flow-files.ts';
 
 /** Props of {@link UploadView}. */
@@ -39,6 +40,27 @@ export function UploadView({
   onStart,
 }: UploadViewProps) {
   const full = staged.length >= MAX_SCREENSHOTS;
+  const list = useRef<HTMLDivElement>(null);
+  const focusNext = useRef<{ key: string | undefined; action: string } | undefined>(undefined);
+
+  useEffect(() => {
+    const wanted = focusNext.current;
+    focusNext.current = undefined;
+    if (wanted?.key === undefined) return;
+    const row = `[data-row="${wanted.key}"]`;
+    const enabled = (action: string) =>
+      list.current?.querySelector<HTMLButtonElement>(`${row}[data-action="${action}"]:not(:disabled)`);
+    (enabled(wanted.action) ?? enabled('down') ?? enabled('up') ?? enabled('remove'))?.focus();
+  }, [staged]);
+
+  const move = (index: number, direction: 'up' | 'down') => {
+    focusNext.current = { key: staged[index]?.key, action: direction };
+    onMove(index, direction);
+  };
+  const remove = (index: number) => {
+    focusNext.current = { key: (staged[index + 1] ?? staged[index - 1])?.key, action: 'remove' };
+    onRemove(index);
+  };
   return (
     <Centered width="md">
       <Stack gap="3">
@@ -78,47 +100,55 @@ export function UploadView({
           <Heading level={2} size="heading">
             {`Your flow, ${String(staged.length)} of ${String(MAX_SCREENSHOTS)} screens`}
           </Heading>
-          <Stack as="ul" gap="2">
-            {staged.map((item, index) => (
-              <li key={item.key}>
-                <Stack gap="1">
-                  <Text weight="medium" truncate>{`${String(index + 1)}. ${item.file.name}`}</Text>
-                  <Inline gap="1">
-                    <Button
-                      variant="ghost"
-                      disabled={uploading || index === 0}
-                      aria-label={`Move up: ${item.file.name}`}
-                      onClick={() => {
-                        onMove(index, 'up');
-                      }}
-                    >
-                      <Icon name="chevron-up" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      disabled={uploading || index === staged.length - 1}
-                      aria-label={`Move down: ${item.file.name}`}
-                      onClick={() => {
-                        onMove(index, 'down');
-                      }}
-                    >
-                      <Icon name="chevron-down" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      disabled={uploading}
-                      aria-label={`Remove: ${item.file.name}`}
-                      onClick={() => {
-                        onRemove(index);
-                      }}
-                    >
-                      <Icon name="x" />
-                    </Button>
-                  </Inline>
-                </Stack>
-              </li>
-            ))}
-          </Stack>
+          <div ref={list}>
+            <Stack as="ul" gap="2">
+              {staged.map((item, index) => (
+                <li key={item.key}>
+                  <Stack gap="1">
+                    <Text weight="medium" truncate>{`${String(index + 1)}. ${item.file.name}`}</Text>
+                    <Inline gap="1">
+                      <Button
+                        variant="ghost"
+                        disabled={uploading || index === 0}
+                        aria-label={`Move up: ${item.file.name}`}
+                        data-row={item.key}
+                        data-action="up"
+                        onClick={() => {
+                          move(index, 'up');
+                        }}
+                      >
+                        <Icon name="chevron-up" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        disabled={uploading || index === staged.length - 1}
+                        aria-label={`Move down: ${item.file.name}`}
+                        data-row={item.key}
+                        data-action="down"
+                        onClick={() => {
+                          move(index, 'down');
+                        }}
+                      >
+                        <Icon name="chevron-down" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        disabled={uploading}
+                        aria-label={`Remove: ${item.file.name}`}
+                        data-row={item.key}
+                        data-action="remove"
+                        onClick={() => {
+                          remove(index);
+                        }}
+                      >
+                        <Icon name="x" />
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </li>
+              ))}
+            </Stack>
+          </div>
           <Inline gap="3">
             <Button variant="primary" disabled={uploading} onClick={onStart}>
               Start

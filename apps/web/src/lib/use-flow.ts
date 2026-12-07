@@ -1,11 +1,11 @@
 import { semanticTreeSchema, type SemanticTree } from '@transpose/events';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { approvePlan, startAnalyze, uploadScreenshots, type ScreenIds } from './api.ts';
 import { isAbort, messageOf } from './errors.ts';
 import { addStaged, moveItem, removeItem, type StagedFile } from './flow-files.ts';
-import { analyzeInOrder } from './flow-run.ts';
 import { applyEvent, emptyProgress, type Progress } from './progress.ts';
 import { readEvents } from './read-events.ts';
+import { RunQueue } from './run-queue.ts';
 import { addElement, deleteElement, moveElement, updateElement, type ElementDraft } from './tree-edit.ts';
 
 /** Where one screen is. `queued` is waiting for the screens before it. */
@@ -59,7 +59,8 @@ export function useFlow() {
   const [screens, setScreens] = useState<FlowScreen[]>([]);
   const [active, setActive] = useState(0);
   const controllers = useRef(new Map<number, AbortController>());
-  const stopped = useRef(new Set<number>());
+  const screenIds = useRef<ScreenIds[]>([]);
+  const upload = useRef<AbortController | undefined>(undefined);
   const urls = useRef<string[]>([]);
   const generation = useRef(0);
 
@@ -69,23 +70,10 @@ export function useFlow() {
     );
   }, []);
 
-  const stopAll = useCallback(() => {
-    generation.current += 1;
-    for (const controller of controllers.current.values()) controller.abort();
-    controllers.current.clear();
-    stopped.current.clear();
-  }, []);
-
-  useEffect(
-    () => () => {
-      stopAll();
-      for (const url of urls.current) URL.revokeObjectURL(url);
-    },
-    [stopAll],
-  );
-
   const analyzeOne = useCallback(
-    async (index: number, ids: ScreenIds) => {
+    async (index: number) => {
+      const ids = screenIds.current[index];
+      if (ids === undefined) return;
       const controller = new AbortController();
       controllers.current.set(index, controller);
       patch(index, { phase: 'analyzing', progress: emptyProgress, tree: undefined, message: undefined });
@@ -111,14 +99,38 @@ export function useFlow() {
     [patch],
   );
 
+  const queue = useMemo(() => new RunQueue(analyzeOne), [analyzeOne]);
+
+  const stopAll = useCallback(() => {
+    generation.current += 1;
+    upload.current?.abort();
+    for (const controller of controllers.current.values()) controller.abort();
+    controllers.current.clear();
+    queue.clear();
+  }, [queue]);
+
+  useEffect(
+    () => () => {
+      stopAll();
+      for (const url of urls.current) URL.revokeObjectURL(url);
+    },
+    [stopAll],
+  );
+
   const start = useCallback(async () => {
     if (staged.length === 0 || uploading) return;
+    const run = generation.current;
+    const controller = new AbortController();
+    upload.current = controller;
     setUploading(true);
     setStageMessage(undefined);
     const settled = await Promise.allSettled(staged.map((item) => readScreenshot(item.file)));
     const shots = settled.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
-    if (shots.length !== staged.length) {
+    const discard = () => {
       for (const shot of shots) URL.revokeObjectURL(shot.url);
+    };
+    if (shots.length !== staged.length) {
+      discard();
       setStageMessage('The browser could not read one of the images. Remove it and try again.');
       setUploading(false);
       return;
@@ -126,10 +138,14 @@ export function useFlow() {
     try {
       const ids = await uploadScreenshots(
         staged.map((item) => item.file),
-        new AbortController().signal,
+        controller.signal,
       );
+      if (generation.current !== run) {
+        discard();
+        return;
+      }
+      screenIds.current = ids;
       urls.current.push(...shots.map((shot) => shot.url));
-      const run = generation.current;
       setScreens(
         shots.map((screenshot, index) => ({
           screenshot,
@@ -142,22 +158,20 @@ export function useFlow() {
       );
       setActive(0);
       setStaged([]);
-      void analyzeInOrder({
-        count: ids.length,
-        analyze: (index) => analyzeOne(index, ids[index] as ScreenIds),
-        skip: (index) => stopped.current.has(index),
-        isCurrent: () => generation.current === run,
+      ids.forEach((_, index) => {
+        queue.add(index);
       });
     } catch (error) {
-      for (const shot of shots) URL.revokeObjectURL(shot.url);
-      setStageMessage(messageOf(error));
+      discard();
+      if (!isAbort(error)) setStageMessage(messageOf(error));
     } finally {
       setUploading(false);
     }
-  }, [staged, uploading, analyzeOne]);
+  }, [staged, uploading, queue]);
 
   const reset = useCallback(() => {
     stopAll();
+    screenIds.current = [];
     for (const url of urls.current) URL.revokeObjectURL(url);
     urls.current = [];
     setScreens([]);
@@ -178,15 +192,12 @@ export function useFlow() {
     const screen = screens[index];
     return {
       cancel: () => {
-        if (screen?.phase === 'queued') {
-          stopped.current.add(index);
-          patch(index, { phase: 'stopped' });
-        } else controllers.current.get(index)?.abort();
+        if (screen?.phase === 'queued' && queue.remove(index)) patch(index, { phase: 'stopped' });
+        else controllers.current.get(index)?.abort();
       },
       retry: () => {
-        if (screen === undefined) return;
-        stopped.current.delete(index);
-        void analyzeOne(index, screen.ids);
+        patch(index, { phase: 'queued', message: undefined });
+        queue.add(index);
       },
       approve: () => {
         const parsed = semanticTreeSchema.safeParse(screen?.tree);
@@ -232,9 +243,11 @@ export function useFlow() {
       setStageMessage(result.message);
     },
     moveStaged: (index: number, direction: 'up' | 'down') => {
+      setStageMessage(undefined);
       setStaged((current) => moveItem(current, index, direction));
     },
     removeStaged: (index: number) => {
+      setStageMessage(undefined);
       setStaged((current) => removeItem(current, index));
     },
     start,

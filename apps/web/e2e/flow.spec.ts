@@ -35,13 +35,11 @@ test('the person orders and removes screenshots, then Start reads each screen in
   await expect(page.getByAltText('Screenshot: two.png')).toBeHidden();
   await expect(strip(page).getByRole('button')).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Approve plan' })).toBeVisible({ timeout: 15_000 });
-  await expect(
-    strip(page).getByRole('button', { name: /Screen 2.*Waiting|Screen 2.*Reading/ }),
-  ).toBeVisible();
+  await expect(strip(page).getByRole('button', { name: /Screen 2, (Waiting|Reading…)/ })).toBeVisible();
   await strip(page)
     .getByRole('button', { name: /Screen 2/ })
     .click();
-  await expect(strip(page).getByRole('button', { name: /Screen 2.*Ready to review/ })).toBeVisible({
+  await expect(strip(page).getByRole('button', { name: 'Screen 2, Ready to review' })).toBeVisible({
     timeout: 15_000,
   });
   await expect(page.getByRole('button', { name: 'Approve plan' })).toBeVisible();
@@ -53,14 +51,44 @@ test('a stopped screen does not stop the next one, and Try again reads it alone'
   await expect(page.getByText(/Found [1-9]\d* elements so far/)).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByText('Stopped. Nothing was saved.')).toBeVisible();
-  await expect(strip(page).getByRole('button', { name: /Screen 1.*Stopped/ })).toBeVisible();
-  await expect(strip(page).getByRole('button', { name: /Screen 2.*Ready to review/ })).toBeVisible({
+  await expect(strip(page).getByRole('button', { name: 'Screen 1, Stopped' })).toBeVisible();
+  await expect(strip(page).getByRole('button', { name: 'Screen 2, Ready to review' })).toBeVisible({
     timeout: 15_000,
   });
 
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('button', { name: 'Approve plan' })).toBeVisible({ timeout: 15_000 });
-  await expect(strip(page).getByRole('button', { name: /Screen 1.*Ready to review/ })).toBeVisible();
+  await expect(strip(page).getByRole('button', { name: 'Screen 1, Ready to review' })).toBeVisible();
+});
+
+test('Try again on a screen that was stopped while it waited reads it once, after the others', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/analyze')) requests.push(request.url());
+  });
+  await stageScreenshots(page, ['one.png', 'two.png', 'three.png']);
+  await page.getByRole('button', { name: 'Start' }).click();
+  await strip(page)
+    .getByRole('button', { name: /Screen 3/ })
+    .click();
+  await expect(strip(page).getByRole('button', { name: /Screen 3/ })).toBeFocused();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(strip(page).getByRole('button', { name: 'Screen 3, Stopped' })).toBeVisible();
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(strip(page).getByRole('button', { name: 'Screen 3, Ready to review' })).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(strip(page).getByRole('button', { name: 'Screen 1, Ready to review' })).toBeVisible();
+  await expect(strip(page).getByRole('button', { name: 'Screen 2, Ready to review' })).toBeVisible();
+  expect(requests).toHaveLength(3);
+});
+
+test('after Remove, the focus stays in the list', async ({ page }) => {
+  await stageScreenshots(page, ['one.png', 'two.png', 'three.png']);
+  await page.getByRole('button', { name: 'Remove: two.png' }).click();
+  await expect(page.getByRole('button', { name: 'Remove: three.png' })).toBeFocused();
 });
 
 test('a long file name and a narrow screen cause no sideways scroll', async ({ page }) => {
