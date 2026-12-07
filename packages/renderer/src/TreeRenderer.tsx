@@ -35,10 +35,12 @@ function renderList(nodes: readonly TreeNode[], path: string, context: Context):
 }
 
 /**
- * Renders a slot. A one-node slot renders the node without its own boundary, so a parent such as
+ * Renders a slot. An empty slot renders nothing, so the component sees the slot as not given. A one-node slot renders the node without its own boundary, so a parent such as
  * `Dialog.trigger` can pass props and a ref to it. The parent's boundary still catches its errors.
  */
 function renderSlot(nodes: readonly TreeNode[], path: string, context: Context): ReactNode {
+  // Why: an empty slot must be `undefined`, not `[]`. Dialog treats `trigger: []` as a trigger and Radix then fails to slot onto it.
+  if (nodes.length === 0) return undefined;
   const [only] = nodes;
   return nodes.length === 1 && only !== undefined
     ? renderNode(only, `${path}[0]`, context, false)
