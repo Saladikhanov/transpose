@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { useBuild } from '../lib/use-build.ts';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useBuilds, type BuildState } from '../lib/use-builds.ts';
 import { useFlow, type FlowScreen, type ScreenActions } from '../lib/use-flow.ts';
 import { ReviewView } from './review-view.tsx';
 import { ScreenStrip } from './screen-strip.tsx';
@@ -10,17 +10,21 @@ import { UploadView } from './upload-view.tsx';
 interface ScreenPaneProps {
   readonly screen: FlowScreen;
   readonly actions: ScreenActions;
+  readonly build: BuildState;
+  readonly buildLabel: string;
   readonly strip: ReactNode;
   readonly shown: boolean;
+  readonly onBuild: () => void;
+  readonly onBuildAgain: () => void;
+  readonly onCancelBuild: () => void;
   readonly onReset: () => void;
 }
 
 /**
- * One screen of the flow. Every screen stays mounted, and the ones that are not shown are hidden, so the Build state
- * and the preview of a screen stay when the person opens another one.
+ * One screen of the flow. Every screen stays mounted, and the ones that are not shown are hidden, so the preview
+ * of a screen stays when the person opens another one.
  */
-function ScreenPane({ screen, actions, strip, shown, onReset }: ScreenPaneProps) {
-  const build = useBuild(screen.ids);
+function ScreenPane({ screen, actions, build, buildLabel, strip, shown, ...handlers }: ScreenPaneProps) {
   return (
     <div hidden={!shown}>
       <ReviewView
@@ -37,13 +41,13 @@ function ScreenPane({ screen, actions, strip, shown, onReset }: ScreenPaneProps)
           phase: build.phase,
           progress: build.progress,
           message: build.message,
-          onBuild: () => void build.start(),
-          onCancel: build.cancel,
+          buildLabel,
+          run: build.run,
+          onBuild: handlers.onBuild,
+          onRetry: handlers.onBuildAgain,
+          onCancel: handlers.onCancelBuild,
         }}
-        onReset={() => {
-          build.reset();
-          onReset();
-        }}
+        onReset={handlers.onReset}
         onApprove={actions.approve}
         onSave={actions.save}
         onRemove={actions.remove}
@@ -54,11 +58,20 @@ function ScreenPane({ screen, actions, strip, shown, onReset }: ScreenPaneProps)
   );
 }
 
-/** The whole flow on one page: choose and order the screenshots, live analysis of each, plan review, approval. */
+function buildLabelFor(total: number, waiting: number): string {
+  if (total === 1) return 'Build screen';
+  return `Build ${String(waiting)} approved ${waiting === 1 ? 'screen' : 'screens'}`;
+}
+
+/** The whole flow on one page: choose and order the screenshots, live analysis of each, plan review, approval, Build. */
 export function Workspace() {
   const flow = useFlow();
+  const ids = useMemo(() => flow.screens.map((screen) => screen.ids), [flow.screens]);
+  const builds = useBuilds(ids);
   const [focusRequest, setFocusRequest] = useState(0);
-  const hasWork = flow.screens.some((screen) => screen.phase !== 'approved');
+  const hasWork =
+    flow.screens.some((screen) => screen.phase !== 'approved') ||
+    flow.screens.some((_, index) => ['queued', 'building'].includes(builds.stateOf(index).phase));
 
   useEffect(() => {
     if (!hasWork) return;
@@ -84,10 +97,19 @@ export function Workspace() {
       />
     );
   }
+  const toBuild = flow.screens.flatMap((screen, index) =>
+    screen.phase === 'approved' && builds.stateOf(index).phase === 'idle' ? [index] : [],
+  );
+  const buildLabel = buildLabelFor(flow.screens.length, toBuild.length);
+  const reset = () => {
+    builds.reset();
+    flow.reset();
+  };
   const stripFor = (shown: boolean) =>
     flow.screens.length > 1 ? (
       <ScreenStrip
         screens={flow.screens}
+        builds={flow.screens.map((_, index) => builds.stateOf(index).phase)}
         active={flow.active}
         focusRequest={shown ? focusRequest : 0}
         onSelect={(index) => {
@@ -103,9 +125,20 @@ export function Workspace() {
           key={screen.ids.screenId}
           screen={screen}
           actions={flow.actionsFor(index)}
+          build={builds.stateOf(index)}
+          buildLabel={buildLabel}
           strip={stripFor(index === flow.active)}
           shown={index === flow.active}
-          onReset={flow.reset}
+          onBuild={() => {
+            builds.buildAll(toBuild);
+          }}
+          onBuildAgain={() => {
+            builds.buildAgain(index);
+          }}
+          onCancelBuild={() => {
+            builds.cancel(index);
+          }}
+          onReset={reset}
         />
       ))}
     </>
