@@ -1,13 +1,24 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const screenshot = fileURLToPath(new URL('fixtures/sign-in.png', import.meta.url));
 
-/** Opens the app and chooses the fixture screenshot. */
+/** Opens the app, chooses the fixture screenshot and starts. */
 export async function chooseScreenshot(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByLabel('Screenshot').setInputFiles(screenshot);
+  await page.getByLabel('Screenshots').setInputFiles(screenshot);
+  await page.getByRole('button', { name: 'Start' }).click();
+}
+
+/** Opens the app and puts `names.length` copies of the fixture in the staging list, one for each name. It does not start. */
+export async function stageScreenshots(page: Page, names: string[]): Promise<void> {
+  await page.goto('/');
+  const buffer = readFileSync(screenshot);
+  await page
+    .getByLabel('Screenshots')
+    .setInputFiles(names.map((name) => ({ name, mimeType: 'image/png', buffer })));
 }
 
 /** Checks the page, and the frames in it, for WCAG 2.1 AA violations. */

@@ -2,10 +2,10 @@
 
 import { Badge, Button, Heading, Image, Inline, Spinner, Split, Stack, Text } from '@transpose/ds';
 import type { SemanticElement, SemanticTree } from '@transpose/events';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Progress } from '../lib/progress.ts';
 import type { ElementDraft } from '../lib/tree-edit.ts';
-import type { Phase, Screenshot } from '../lib/use-analysis.ts';
+import type { Phase, Screenshot } from '../lib/use-flow.ts';
 import dynamic from 'next/dynamic';
 import type { DialogTarget } from './element-dialog.tsx';
 import { BuildPanel, type BuildPanelProps } from './build-panel.tsx';
@@ -23,6 +23,7 @@ export interface ReviewViewProps {
   readonly tree: SemanticTree | undefined;
   readonly message: string | undefined;
   readonly build: BuildPanelProps;
+  readonly strip: ReactNode;
   readonly onCancel: () => void;
   readonly onRetry: () => void;
   readonly onReset: () => void;
@@ -36,7 +37,7 @@ export interface ReviewViewProps {
 function titleOf(phase: Phase, tree: SemanticTree | undefined): string {
   if (phase === 'approved') return 'Plan approved';
   if (tree !== undefined) return tree.screen.title;
-  return phase === 'uploading' ? 'Uploading the screenshot' : 'Reading the screenshot';
+  return phase === 'queued' ? 'Waiting for the earlier screens' : 'Reading the screenshot';
 }
 
 function countElements(progress: Progress): number {
@@ -47,7 +48,7 @@ function countElements(progress: Progress): number {
 export function ReviewView(props: ReviewViewProps) {
   const { phase, screenshot, progress, tree, message } = props;
   const [target, setTarget] = useState<DialogTarget | undefined>();
-  const busy = phase === 'uploading' || phase === 'analyzing';
+  const busy = phase === 'queued' || phase === 'analyzing';
   const canEdit = phase === 'review' && tree !== undefined;
 
   return (
@@ -63,6 +64,7 @@ export function ReviewView(props: ReviewViewProps) {
         />
       }
     >
+      {props.strip}
       <Stack gap="2">
         <Heading level={1} size="title">
           {titleOf(phase, tree)}
@@ -79,7 +81,10 @@ export function ReviewView(props: ReviewViewProps) {
       <div aria-live="polite">
         {busy && (
           <Text tone="muted">
-            {progress.note ?? (phase === 'uploading' ? 'Uploading…' : 'Reading the screenshot…')}
+            {progress.note ??
+              (phase === 'queued'
+                ? 'This screen is read after the one before it.'
+                : 'Reading the screenshot…')}
           </Text>
         )}
         {phase === 'review' && <Text tone="muted">Plan ready. Review it, then approve it.</Text>}
@@ -91,7 +96,7 @@ export function ReviewView(props: ReviewViewProps) {
 
       {busy && (
         <Inline gap="3" justify="between">
-          <Spinner label={phase === 'uploading' ? 'Uploading' : 'Reading'} />
+          <Spinner label={phase === 'queued' ? 'Waiting' : 'Reading'} />
           <Button onClick={props.onCancel}>Cancel</Button>
         </Inline>
       )}
@@ -107,7 +112,7 @@ export function ReviewView(props: ReviewViewProps) {
                 <Button variant="primary" onClick={props.onRetry}>
                   Try again
                 </Button>
-                <Button onClick={props.onReset}>Choose another screenshot</Button>
+                <Button onClick={props.onReset}>Start over</Button>
               </Inline>
             )}
           </Stack>
@@ -138,7 +143,7 @@ export function ReviewView(props: ReviewViewProps) {
           <Button variant="primary" onClick={props.onApprove}>
             Approve plan
           </Button>
-          <Button onClick={props.onReset}>Choose another screenshot</Button>
+          <Button onClick={props.onReset}>Start over</Button>
         </Inline>
       )}
       {phase === 'saving' && (
