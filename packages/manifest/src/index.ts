@@ -17,6 +17,13 @@ export {
   type ComponentLookup,
 } from './lookup.ts';
 export { nodePathToPointer, pointerToNodePath } from './node-path.ts';
+export {
+  clickableNodes,
+  flowLinkSchema,
+  linkIsValid,
+  type ClickableNode,
+  type FlowLink,
+} from './flow-links.ts';
 export { outlineOf, textOf, type OutlineItem } from './outline.ts';
 export { describePatch, type PatchLine } from './patch-describe.ts';
 export {

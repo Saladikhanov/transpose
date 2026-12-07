@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -38,6 +39,29 @@ export const screens = pgTable('screens', {
     .notNull()
     .default(sql`now() + interval '24 hours'`),
 });
+
+/**
+ * A link of a flow: a control of one screen leads to another screen.
+ * The control is a JSON Pointer into the component tree of `fromScreenId`. A link is not part of the tree (decision `flow-links-live-outside-the-tree`).
+ */
+export const flowLinks = pgTable(
+  'flow_links',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    fromScreenId: uuid('from_screen_id')
+      .notNull()
+      .references(() => screens.id, { onDelete: 'cascade' }),
+    fromPointer: text('from_pointer').notNull(),
+    toScreenId: uuid('to_screen_id')
+      .notNull()
+      .references(() => screens.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [unique().on(table.fromScreenId, table.fromPointer)],
+);
 
 /** One row per model call (rule ai-layer 6). */
 export const aiCalls = pgTable('ai_calls', {

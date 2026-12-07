@@ -34,3 +34,5 @@ One term, one meaning. Use these terms in code, docs and prompts.
 | **Outline**          | The list of the component nodes of a tree with their paths. The keyboard way to select an element                                    |
 | **Diff card**        | The card that shows each change of a patch as before and after, with **Apply** and **Discard**. Nothing changes before **Apply**     |
 | **Undo**             | The step that puts back the tree from before the last applied patch                                                                  |
+| **Link**             | A control of one screen that leads to another screen of the flow. It is a row in `flow_links`, not a part of the component tree      |
+| **Flow map**         | The page that shows the screens of a flow in order, with each link. The person changes, removes or confirms the links                |

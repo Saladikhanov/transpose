@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createDatabase } from './client.ts';
-import { aiCalls, projects, screens } from './schema.ts';
+import { aiCalls, flowLinks, projects, screens } from './schema.ts';
 
 const url = process.env.DATABASE_URL;
 if (url === undefined || url === '')
@@ -31,6 +31,34 @@ describe('database schema', () => {
       screen === undefined ? 0 : (screen.expiresAt.getTime() - screen.createdAt.getTime()) / 3_600_000;
     expect(hours).toBeCloseTo(24, 3);
     await db.delete(projects).where(eq(projects.id, project.id));
+  });
+
+  it('stores a link between two screens, refuses a second link from the same control, and deletes links with the project', async () => {
+    const [project] = await db.insert(projects).values({}).returning();
+    if (project === undefined) throw new Error('No project.');
+    const rows = await db
+      .insert(screens)
+      .values(
+        [0, 1].map((position) => ({
+          projectId: project.id,
+          position,
+          filePath: 'x.png',
+          mimeType: 'image/png',
+        })),
+      )
+      .returning();
+    const [first, second] = rows;
+    if (first === undefined || second === undefined) throw new Error('No screens.');
+    const link = {
+      projectId: project.id,
+      fromScreenId: first.id,
+      fromPointer: '/children/0',
+      toScreenId: second.id,
+    };
+    await db.insert(flowLinks).values(link);
+    await expect(db.insert(flowLinks).values(link)).rejects.toThrow();
+    await db.delete(projects).where(eq(projects.id, project.id));
+    expect(await db.select().from(flowLinks).where(eq(flowLinks.projectId, project.id))).toEqual([]);
   });
 
   it('stores an ai_calls row with its status', async () => {

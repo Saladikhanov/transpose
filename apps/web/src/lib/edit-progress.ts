@@ -57,6 +57,7 @@ export function applyEditEvent(progress: EditProgress, event: StreamEvent): Edit
     case 'map.partial':
     case 'map.done':
     case 'usage':
+    case 'links.proposed':
       return progress;
   }
 }
