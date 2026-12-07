@@ -7,6 +7,7 @@ const MAX_REASON_CHARS = 200;
 /** One built screen of a flow, in the order of the flow. */
 export interface FlowScreen {
   readonly id: string;
+  readonly position: number;
   readonly tree: unknown;
 }
 
@@ -42,13 +43,13 @@ type Check =
  */
 export function describeScreens(screens: readonly FlowScreen[]): string {
   return screens
-    .map(({ tree }, index) => {
+    .map(({ tree, position }) => {
       const heading = outlineOf(tree).find((item) => item.component === 'Heading')?.text;
       const controls = clickableNodes(tree).map(
-        (node) => `- ${node.path}: ${node.component} "${node.text ?? ''}"`,
+        (node) => `- ${node.path}: ${node.component} ${JSON.stringify(node.text ?? '')}`,
       );
       return [
-        `Screen ${String(index + 1)}. First heading: ${heading === undefined ? 'none' : `"${heading}"`}`,
+        `Screen ${String(position + 1)}. First heading: ${heading === undefined ? 'none' : JSON.stringify(heading)}`,
         controls.length > 0 ? `Controls:\n${controls.join('\n')}` : 'Controls: none',
       ].join('\n');
     })
@@ -69,18 +70,21 @@ export function checkLinks(object: unknown, screens: readonly FlowScreen[]): Che
       lines: answer.error.issues.map((issue) => `${issue.path.join('/') || 'answer'}: ${issue.message}`),
     };
   }
-  const controls = screens.map((screen) => new Set(clickableNodes(screen.tree).map((node) => node.path)));
+  const byNumber = new Map(screens.map((screen) => [screen.position + 1, screen]));
+  const controls = new Map(
+    screens.map((screen) => [screen.id, new Set(clickableNodes(screen.tree).map((node) => node.path))]),
+  );
   const used = new Set<string>();
   const links: ProposedLink[] = [];
   for (const link of answer.data.links) {
-    const from = screens[link.from - 1];
-    const to = screens[link.to - 1];
+    const from = byNumber.get(link.from);
+    const to = byNumber.get(link.to);
     const key = `${String(link.from)} ${link.pointer}`;
     const usable =
       from !== undefined &&
       to !== undefined &&
       from.id !== to.id &&
-      controls[link.from - 1]?.has(link.pointer) === true &&
+      controls.get(from.id)?.has(link.pointer) === true &&
       !used.has(key);
     if (!usable) continue;
     used.add(key);

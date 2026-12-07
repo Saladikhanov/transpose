@@ -57,7 +57,7 @@ class UploadTooLargeFilter implements ExceptionFilter {
 async function streamEvents(
   response: Response,
   step: 'Analyze' | 'Map' | 'Edit' | 'Links',
-  screenId: string,
+  subjectId: string,
   events: (signal: AbortSignal) => AsyncGenerator<EventDraft>,
 ): Promise<void> {
   const cancel = new AbortController();
@@ -80,7 +80,7 @@ async function streamEvents(
       id += 1;
     }
   } catch (error) {
-    console.error(`${step} stream failed for screen ${screenId}.`, error);
+    console.error(`${step} stream failed for ${subjectId}.`, error);
     if (!response.writableEnded) {
       response.write(
         toSse({
@@ -146,7 +146,9 @@ export class ProjectsController {
     @Res() response: Response,
   ): Promise<void> {
     const screen = await this.projects.getScreen(projectId, screenId);
-    await streamEvents(response, 'Analyze', screenId, (signal) => this.analyzer.analyze(screen, signal));
+    await streamEvents(response, 'Analyze', `screen ${screenId}`, (signal) =>
+      this.analyzer.analyze(screen, signal),
+    );
   }
 
   /**
@@ -160,7 +162,9 @@ export class ProjectsController {
     @Res() response: Response,
   ): Promise<void> {
     const plan = await this.projects.getApprovedPlan(projectId, screenId);
-    await streamEvents(response, 'Map', screenId, (signal) => this.mapper.map(screenId, plan, signal));
+    await streamEvents(response, 'Map', `screen ${screenId}`, (signal) =>
+      this.mapper.map(screenId, plan, signal),
+    );
   }
 
   /**
@@ -181,7 +185,7 @@ export class ProjectsController {
     if (typeof node !== 'object' || node === null || !('component' in node)) {
       throw new BadRequestException('The selected element is not in the screen.');
     }
-    await streamEvents(response, 'Edit', screenId, (signal) =>
+    await streamEvents(response, 'Edit', `screen ${screenId}`, (signal) =>
       this.editor.edit(screenId, tree, body.path, body.instruction, signal),
     );
   }
@@ -196,7 +200,9 @@ export class ProjectsController {
     @Res() response: Response,
   ): Promise<void> {
     const flow = await this.projects.getBuiltScreens(projectId);
-    await streamEvents(response, 'Links', projectId, (signal) => this.linker.propose(flow, signal));
+    await streamEvents(response, 'Links', `project ${projectId}`, (signal) =>
+      this.linker.propose(flow, signal),
+    );
   }
 
   /**

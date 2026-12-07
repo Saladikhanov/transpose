@@ -16,6 +16,12 @@ const GONE = 'Screen not found. Screens are deleted 24 hours after upload.';
 const isMissingFile = (error: unknown) =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT';
 
+/** True for a Postgres foreign key error, also when the driver wraps it: a screen was deleted while the links were saved. */
+const isForeignKeyError = (error: unknown): boolean =>
+  typeof error === 'object' &&
+  error !== null &&
+  (('code' in error && error.code === '23503') || ('cause' in error && isForeignKeyError(error.cause)));
+
 /** One uploaded screenshot, as the analyze step needs it. */
 export interface StoredScreen {
   readonly id: string;
@@ -152,7 +158,7 @@ export class ProjectsService {
       .limit(1);
     if (any === undefined) throw new NotFoundException(GONE);
     const rows = await this.db
-      .select({ id: screens.id, tree: screens.componentTree })
+      .select({ id: screens.id, position: screens.position, tree: screens.componentTree })
       .from(screens)
       .where(and(eq(screens.projectId, projectId), isNotNull(screens.componentTree)))
       .orderBy(asc(screens.position));
@@ -162,18 +168,23 @@ export class ProjectsService {
 
   /** Replaces the links of a project with the ones that the person confirmed. The caller has checked them. */
   async replaceLinks(projectId: string, links: readonly FlowLink[]): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      await tx.delete(flowLinks).where(eq(flowLinks.projectId, projectId));
-      if (links.length === 0) return;
-      await tx.insert(flowLinks).values(
-        links.map((link) => ({
-          projectId,
-          fromScreenId: link.fromScreenId,
-          fromPointer: link.pointer,
-          toScreenId: link.toScreenId,
-        })),
-      );
-    });
+    await this.db
+      .transaction(async (tx) => {
+        await tx.delete(flowLinks).where(eq(flowLinks.projectId, projectId));
+        if (links.length === 0) return;
+        await tx.insert(flowLinks).values(
+          links.map((link) => ({
+            projectId,
+            fromScreenId: link.fromScreenId,
+            fromPointer: link.pointer,
+            toScreenId: link.toScreenId,
+          })),
+        );
+      })
+      .catch((error: unknown) => {
+        if (isForeignKeyError(error)) throw new NotFoundException(GONE);
+        throw error;
+      });
   }
 
   /** Saves the component tree from Map. It can be invalid when Map ended with `fallback`. */
