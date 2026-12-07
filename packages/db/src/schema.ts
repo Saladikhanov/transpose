@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  foreignKey,
+  index,
   integer,
   jsonb,
   numeric,
@@ -22,26 +24,30 @@ export const projects = pgTable('projects', {
 });
 
 /** One screenshot in a project: the semantic tree from Analyze, the tree the person approved, and the component tree from Map. */
-export const screens = pgTable('screens', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  projectId: uuid('project_id')
-    .notNull()
-    .references(() => projects.id, { onDelete: 'cascade' }),
-  position: integer('position').notNull(),
-  filePath: text('file_path').notNull(),
-  mimeType: text('mime_type').notNull(),
-  semanticTree: jsonb('semantic_tree'),
-  approvedTree: jsonb('approved_tree'),
-  approvedAt: timestamp('approved_at', { withTimezone: true }),
-  componentTree: jsonb('component_tree'),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  expiresAt: timestamp('expires_at', { withTimezone: true })
-    .notNull()
-    .default(sql`now() + interval '24 hours'`),
-});
+export const screens = pgTable(
+  'screens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    filePath: text('file_path').notNull(),
+    mimeType: text('mime_type').notNull(),
+    semanticTree: jsonb('semantic_tree'),
+    approvedTree: jsonb('approved_tree'),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    componentTree: jsonb('component_tree'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true })
+      .notNull()
+      .default(sql`now() + interval '24 hours'`),
+  },
+  (table) => [unique().on(table.id, table.projectId)],
+);
 
 /**
- * A link of a flow: a control of one screen leads to another screen.
+ * A link of a flow: a control of one screen leads to another screen. Both screens must belong to the project (a composite foreign key).
  * The control is a JSON Pointer into the component tree of `fromScreenId`. A link is not part of the tree (decision `flow-links-live-outside-the-tree`).
  */
 export const flowLinks = pgTable(
@@ -51,16 +57,23 @@ export const flowLinks = pgTable(
     projectId: uuid('project_id')
       .notNull()
       .references(() => projects.id, { onDelete: 'cascade' }),
-    fromScreenId: uuid('from_screen_id')
-      .notNull()
-      .references(() => screens.id, { onDelete: 'cascade' }),
+    fromScreenId: uuid('from_screen_id').notNull(),
     fromPointer: text('from_pointer').notNull(),
-    toScreenId: uuid('to_screen_id')
-      .notNull()
-      .references(() => screens.id, { onDelete: 'cascade' }),
+    toScreenId: uuid('to_screen_id').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [unique().on(table.fromScreenId, table.fromPointer)],
+  (table) => [
+    unique().on(table.fromScreenId, table.fromPointer),
+    index().on(table.projectId),
+    foreignKey({
+      columns: [table.fromScreenId, table.projectId],
+      foreignColumns: [screens.id, screens.projectId],
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.toScreenId, table.projectId],
+      foreignColumns: [screens.id, screens.projectId],
+    }).onDelete('cascade'),
+  ],
 );
 
 /** One row per model call (rule ai-layer 6). */

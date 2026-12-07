@@ -11,6 +11,7 @@ export default tseslint.config(
       '**/.turbo/**',
       '**/storybook-static/**',
       '**/.next/**',
+      '**/test-results/**',
       '**/next-env.d.ts',
     ],
   },

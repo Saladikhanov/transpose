@@ -11,7 +11,7 @@ export type ClickableNode = Pick<OutlineItem, 'path' | 'component' | 'text'>;
 /** A link as the web app and the API hold it: the control (a JSON Pointer) and the screen it leads to. */
 export const flowLinkSchema = z.strictObject({
   fromScreenId: z.uuid(),
-  pointer: z.string(),
+  pointer: z.string().startsWith('/').max(500),
   toScreenId: z.uuid(),
 });
 

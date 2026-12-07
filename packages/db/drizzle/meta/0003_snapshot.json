@@ -1,5 +1,5 @@
 {
-  "id": "cfe756f5-db6c-47fd-9909-9b14a334b16f",
+  "id": "a52a895f-ae3a-4447-92d1-47812704ed19",
   "prevId": "41526316-04a1-4b5a-8247-e99d63dacf93",
   "version": "7",
   "dialect": "postgresql",
@@ -191,7 +191,23 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "flow_links_project_id_index": {
+          "name": "flow_links_project_id_index",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "flow_links_project_id_projects_id_fk": {
           "name": "flow_links_project_id_projects_id_fk",
@@ -202,21 +218,21 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "flow_links_from_screen_id_screens_id_fk": {
-          "name": "flow_links_from_screen_id_screens_id_fk",
+        "flow_links_from_screen_id_project_id_screens_id_project_id_fk": {
+          "name": "flow_links_from_screen_id_project_id_screens_id_project_id_fk",
           "tableFrom": "flow_links",
           "tableTo": "screens",
-          "columnsFrom": ["from_screen_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": ["from_screen_id", "project_id"],
+          "columnsTo": ["id", "project_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "flow_links_to_screen_id_screens_id_fk": {
-          "name": "flow_links_to_screen_id_screens_id_fk",
+        "flow_links_to_screen_id_project_id_screens_id_project_id_fk": {
+          "name": "flow_links_to_screen_id_project_id_screens_id_project_id_fk",
           "tableFrom": "flow_links",
           "tableTo": "screens",
-          "columnsFrom": ["to_screen_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": ["to_screen_id", "project_id"],
+          "columnsTo": ["id", "project_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -347,7 +363,13 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "screens_id_project_id_unique": {
+          "name": "screens_id_project_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "project_id"]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

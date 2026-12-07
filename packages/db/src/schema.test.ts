@@ -33,7 +33,7 @@ describe('database schema', () => {
     await db.delete(projects).where(eq(projects.id, project.id));
   });
 
-  it('stores a link between two screens, refuses a second link from the same control, and deletes links with the project', async () => {
+  it('stores a link between two screens, refuses a second link from the same control, and refuses a screen of another project, and deletes links with the project', async () => {
     const [project] = await db.insert(projects).values({}).returning();
     if (project === undefined) throw new Error('No project.');
     const rows = await db
@@ -57,6 +57,12 @@ describe('database schema', () => {
     };
     await db.insert(flowLinks).values(link);
     await expect(db.insert(flowLinks).values(link)).rejects.toThrow();
+    const [other] = await db.insert(projects).values({}).returning();
+    if (other === undefined) throw new Error('No project.');
+    await expect(
+      db.insert(flowLinks).values({ ...link, projectId: other.id, fromPointer: '/other' }),
+    ).rejects.toThrow();
+    await db.delete(projects).where(eq(projects.id, other.id));
     await db.delete(projects).where(eq(projects.id, project.id));
     expect(await db.select().from(flowLinks).where(eq(flowLinks.projectId, project.id))).toEqual([]);
   });

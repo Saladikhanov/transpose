@@ -61,5 +61,7 @@ describe('flowLinkSchema', () => {
     expect(flowLinkSchema.safeParse({ ...ids }).success).toBe(false);
     expect(flowLinkSchema.safeParse({ ...ids, pointer: BUTTON, toScreenId: 'x' }).success).toBe(false);
     expect(flowLinkSchema.safeParse({ ...ids, pointer: BUTTON, extra: 1 }).success).toBe(false);
+    expect(flowLinkSchema.safeParse({ ...ids, pointer: '' }).success).toBe(false);
+    expect(flowLinkSchema.safeParse({ ...ids, pointer: `/${'a'.repeat(500)}` }).success).toBe(false);
   });
 });

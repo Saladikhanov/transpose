@@ -80,7 +80,7 @@ export const streamEventSchema = z.discriminatedUnion('type', [
       .array(
         z.strictObject({
           fromScreenId: z.uuid(),
-          pointer: z.string(),
+          pointer: z.string().startsWith('/').max(500),
           toScreenId: z.uuid(),
           reason: z.string().max(200),
         }),
