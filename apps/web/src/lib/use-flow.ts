@@ -76,13 +76,16 @@ export function useFlow() {
       if (ids === undefined) return;
       const controller = new AbortController();
       controllers.current.set(index, controller);
+      const isCurrent = () => controllers.current.get(index) === controller;
       patch(index, { phase: 'analyzing', progress: emptyProgress, tree: undefined, message: undefined });
       let current = emptyProgress;
       try {
         for await (const event of readEvents(await startAnalyze(ids, controller.signal))) {
+          if (!isCurrent()) return;
           current = applyEvent(current, event);
           patch(index, { progress: current });
         }
+        if (!isCurrent()) return;
         if (current.tree !== undefined) patch(index, { tree: current.tree, phase: 'review' });
         else
           patch(index, {
@@ -90,10 +93,11 @@ export function useFlow() {
             phase: 'failed',
           });
       } catch (error) {
+        if (!isCurrent()) return;
         if (isAbort(error)) patch(index, { phase: 'stopped' });
         else patch(index, { message: messageOf(error), phase: 'failed' });
       } finally {
-        if (controllers.current.get(index) === controller) controllers.current.delete(index);
+        if (isCurrent()) controllers.current.delete(index);
       }
     },
     [patch],
