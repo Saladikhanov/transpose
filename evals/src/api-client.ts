@@ -3,6 +3,10 @@ import { SseParser, type SemanticTree, type StreamEvent } from '@transpose/event
 import { z } from 'zod';
 
 const idsSchema = z.strictObject({ projectId: z.uuid(), screenId: z.uuid() });
+const uploadSchema = z.object({
+  projectId: z.uuid(),
+  screens: z.array(z.object({ screenId: z.uuid() })).min(1),
+});
 
 /** Where the API keeps one screen. */
 export type ScreenIds = z.infer<typeof idsSchema>;
@@ -21,7 +25,9 @@ export class EvalApi {
     form.append('screenshot', new File([readFileSync(imagePath)], 'screenshot.png', { type: 'image/png' }));
     const response = await fetch(`${this.baseUrl}/projects`, { method: 'POST', body: form });
     if (!response.ok) throw new Error(`Upload failed with status ${String(response.status)}.`);
-    return idsSchema.parse(await response.json());
+    const body = uploadSchema.parse(await response.json());
+    const [first] = body.screens;
+    return idsSchema.parse({ projectId: body.projectId, screenId: first?.screenId });
   }
 
   /** Saves the plan that Map starts from. */

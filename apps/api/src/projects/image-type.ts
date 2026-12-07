@@ -4,6 +4,9 @@ export type ImageType = {
   readonly extension: 'png' | 'jpg' | 'webp';
 };
 
+/** The most screenshots in one upload: one flow (spec 000, section 4). */
+export const MAX_SCREENSHOTS = 5;
+
 /** The largest upload: 5 MB. */
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 

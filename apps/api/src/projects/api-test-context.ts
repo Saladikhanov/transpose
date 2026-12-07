@@ -52,11 +52,22 @@ export function useApiTests() {
       return app;
     },
     async upload(): Promise<{ projectId: string; screenId: string }> {
-      const response = await request(server())
-        .post('/api/projects')
-        .attach('screenshot', PNG, 'screen.png')
-        .expect(201);
-      const body = response.body as { projectId: string; screenId: string };
+      const body = await this.uploadMany(1);
+      const [first] = body.screens;
+      if (first === undefined) throw new Error('The upload gave no screen.');
+      return { projectId: body.projectId, screenId: first.screenId };
+    },
+    async uploadMany(
+      count: number,
+    ): Promise<{ projectId: string; screens: { screenId: string; position: number }[] }> {
+      let upload = request(server()).post('/api/projects');
+      for (let index = 0; index < count; index += 1)
+        upload = upload.attach('screenshot', PNG, `screen-${String(index)}.png`);
+      const response = await upload.expect(201);
+      const body = response.body as {
+        projectId: string;
+        screens: { screenId: string; position: number }[];
+      };
       created.push(body.projectId);
       return body;
     },

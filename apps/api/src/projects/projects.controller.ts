@@ -10,13 +10,13 @@ import {
   Post,
   Put,
   Res,
-  UploadedFile,
+  UploadedFiles,
   UseFilters,
   UseInterceptors,
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { semanticTreeSchema, toSse, type SemanticTree } from '@transpose/events';
 import { parsePointer, validateTree, valueAtPointer } from '@transpose/manifest';
 import { MANIFEST } from '../ai/manifest.ts';
@@ -24,7 +24,7 @@ import type { Response } from 'express';
 import { z } from 'zod';
 import { AnalyzeService } from './analyze.service.ts';
 import type { EventDraft } from './event-draft.ts';
-import { detectImageType, MAX_UPLOAD_BYTES } from './image-type.ts';
+import { detectImageType, MAX_SCREENSHOTS, MAX_UPLOAD_BYTES } from './image-type.ts';
 import { EditService } from './edit.service.ts';
 import { MapService } from './map.service.ts';
 import { ProjectsService } from './projects.service.ts';
@@ -103,18 +103,28 @@ export class ProjectsController {
     private readonly editor: EditService,
   ) {}
 
-  /** Uploads one screenshot (form field `screenshot`) and creates a project with one screen. */
+  /**
+   * Uploads 1 to 5 screenshots (form field `screenshot`, once for each file, in the order of the flow) and creates a project with one screen for each.
+   * Answers 400, and keeps nothing, when a file is not an image or the request has no file or more than 5.
+   */
   @Post()
   @UseFilters(UploadTooLargeFilter)
-  @UseInterceptors(FileInterceptor('screenshot', { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 } }))
+  @UseInterceptors(
+    FilesInterceptor('screenshot', MAX_SCREENSHOTS, {
+      limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_SCREENSHOTS },
+    }),
+  )
   async create(
-    @UploadedFile() file: Express.Multer.File | undefined,
-  ): Promise<{ projectId: string; screenId: string }> {
-    if (file === undefined)
-      throw new BadRequestException('Send the screenshot in the form field "screenshot".');
-    const type = detectImageType(file.buffer);
-    if (type === undefined) throw new BadRequestException('The file is not a PNG, JPEG or WebP image.');
-    return this.projects.createWithScreen(file.buffer, type);
+    @UploadedFiles() files: Express.Multer.File[] | undefined,
+  ): Promise<{ projectId: string; screens: { screenId: string; position: number }[] }> {
+    if (files === undefined || files.length === 0)
+      throw new BadRequestException('Send the screenshots in the form field "screenshot".');
+    const checked = files.map((file) => {
+      const type = detectImageType(file.buffer);
+      if (type === undefined) throw new BadRequestException('The file is not a PNG, JPEG or WebP image.');
+      return { bytes: file.buffer, type };
+    });
+    return this.projects.createWithScreens(checked);
   }
 
   /** Streams the analysis of one screen as Server-Sent Events. Closing the connection cancels the model call. */
