@@ -12,9 +12,9 @@ export async function chooseScreenshot(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Start' }).click();
 }
 
-/** Opens the app and puts `names.length` copies of the fixture in the staging list, one for each name. It does not start. */
-export async function stageScreenshots(page: Page, names: string[]): Promise<void> {
-  await page.goto('/');
+/** Opens the app (unless `reload` is false) and puts `names.length` copies of the fixture in the staging list, one for each name. It does not start. */
+export async function stageScreenshots(page: Page, names: string[], reload = true): Promise<void> {
+  if (reload) await page.goto('/');
   const buffer = readFileSync(screenshot);
   await page
     .getByLabel('Screenshots')

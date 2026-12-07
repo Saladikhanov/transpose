@@ -43,6 +43,7 @@ export function useBuilds(ids: readonly ScreenIds[]) {
       if (target === undefined) return;
       const controller = new AbortController();
       controllers.current.set(index, controller);
+      const isCurrent = () => controllers.current.get(index) === controller;
       let current = emptyMapProgress;
       setStates((all) => ({
         ...all,
@@ -55,9 +56,11 @@ export function useBuilds(ids: readonly ScreenIds[]) {
       }));
       try {
         for await (const event of readEvents(await startMap(target, controller.signal))) {
+          if (!isCurrent()) return;
           current = applyMapEvent(current, event);
           patch(index, { progress: current });
         }
+        if (!isCurrent()) return;
         if (current.final) patch(index, { phase: 'built' });
         else
           patch(index, {
@@ -65,6 +68,7 @@ export function useBuilds(ids: readonly ScreenIds[]) {
             phase: 'failed',
           });
       } catch (error) {
+        if (!isCurrent()) return;
         if (isAbort(error)) patch(index, { phase: 'stopped' });
         else patch(index, { message: messageOf(error), phase: 'failed' });
       } finally {

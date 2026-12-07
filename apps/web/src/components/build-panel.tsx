@@ -62,7 +62,7 @@ export function BuildPanel({
             <Button variant="primary" onClick={onBuild}>
               {buildLabel}
             </Button>
-            <Text tone="muted">The model builds your approved plans with Acme DS components.</Text>
+            <Text tone="muted">The model builds each approved plan with Acme DS components.</Text>
           </Inline>
         )}
 
