@@ -2,17 +2,25 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { projects, screens, type Database } from '@transpose/db';
+import { flowLinks, projects, screens, type Database } from '@transpose/db';
 import { semanticTreeSchema, type SemanticTree } from '@transpose/events';
-import { and, eq, lt } from 'drizzle-orm';
+import type { FlowLink } from '@transpose/manifest';
+import { and, asc, eq, isNotNull, lt } from 'drizzle-orm';
 import { CONFIG, type Config } from '../config.ts';
 import { DATABASE } from '../database.module.ts';
 import type { ImageType } from './image-type.ts';
+import type { FlowScreen } from './links-check.ts';
 
 const GONE = 'Screen not found. Screens are deleted 24 hours after upload.';
 
 const isMissingFile = (error: unknown) =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT';
+
+/** True for a Postgres foreign key error, also when the driver wraps it: a screen was deleted while the links were saved. */
+const isForeignKeyError = (error: unknown): boolean =>
+  typeof error === 'object' &&
+  error !== null &&
+  (('code' in error && error.code === '23503') || ('cause' in error && isForeignKeyError(error.cause)));
 
 /** One uploaded screenshot, as the analyze step needs it. */
 export interface StoredScreen {
@@ -136,6 +144,47 @@ export class ProjectsService {
     if (row === undefined) throw new NotFoundException(GONE);
     if (row.componentTree === null) throw new ConflictException('Build the screen before you change it.');
     return row.componentTree;
+  }
+
+  /**
+   * Reads the screens of a project that Map has built, in the order of the flow.
+   * Throws 404 when the project has no screen, and 409 when fewer than 2 screens are built, because a link needs 2.
+   */
+  async getBuiltScreens(projectId: string): Promise<FlowScreen[]> {
+    const [any] = await this.db
+      .select({ id: screens.id })
+      .from(screens)
+      .where(eq(screens.projectId, projectId))
+      .limit(1);
+    if (any === undefined) throw new NotFoundException(GONE);
+    const rows = await this.db
+      .select({ id: screens.id, position: screens.position, tree: screens.componentTree })
+      .from(screens)
+      .where(and(eq(screens.projectId, projectId), isNotNull(screens.componentTree)))
+      .orderBy(asc(screens.position));
+    if (rows.length < 2) throw new ConflictException('Build at least 2 screens before you ask for links.');
+    return rows;
+  }
+
+  /** Replaces the links of a project with the ones that the person confirmed. The caller has checked them. */
+  async replaceLinks(projectId: string, links: readonly FlowLink[]): Promise<void> {
+    await this.db
+      .transaction(async (tx) => {
+        await tx.delete(flowLinks).where(eq(flowLinks.projectId, projectId));
+        if (links.length === 0) return;
+        await tx.insert(flowLinks).values(
+          links.map((link) => ({
+            projectId,
+            fromScreenId: link.fromScreenId,
+            fromPointer: link.pointer,
+            toScreenId: link.toScreenId,
+          })),
+        );
+      })
+      .catch((error: unknown) => {
+        if (isForeignKeyError(error)) throw new NotFoundException(GONE);
+        throw error;
+      });
   }
 
   /** Saves the component tree from Map. It can be invalid when Map ended with `fallback`. */

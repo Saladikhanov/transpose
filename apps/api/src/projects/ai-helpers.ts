@@ -27,16 +27,21 @@ export function previousAnswer(object: unknown, maxChars: number): string {
 export const versionOf = (...prompts: Prompt[]) =>
   prompts.map((prompt) => `${prompt.name}@${prompt.version}`).join(',');
 
-const STEP_NAMES = { analyze: 'Analyze', map: 'Map', edit: 'Edit' } as const;
+const STEP_NAMES = { analyze: 'Analyze', map: 'Map', edit: 'Edit', links: 'Links' } as const;
 
 /** Says what went wrong in words for the person. Every error shows Retry (plan 004, Behaviour 3). */
-export function errorMessage(error: unknown, screenId: string, step: 'analyze' | 'map' | 'edit'): string {
+export function errorMessage(
+  error: unknown,
+  screenId: string,
+  step: 'analyze' | 'map' | 'edit' | 'links',
+): string {
   if (error instanceof AiCallError) {
     if (error.status === 'timeout') return 'The model did not answer in time. Try again.';
     if (error.retryable) return 'The model is busy. Try again in a minute.';
     if (step === 'analyze') return 'The model could not read this screenshot. Try again.';
-    return step === 'map'
-      ? 'The model could not build this screen. Try again.'
+    if (step === 'map') return 'The model could not build this screen. Try again.';
+    return step === 'links'
+      ? 'The model could not propose links. Try again.'
       : 'The model could not make this change. Try again.';
   }
   console.error(`${STEP_NAMES[step]} failed for screen ${screenId}.`, error);

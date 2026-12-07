@@ -9,6 +9,7 @@ const envSchema = z.discriminatedUnion('AI_PROVIDER', [
     AI_MODEL_ANALYZE: z.string().min(1).default('fake-analyze'),
     AI_MODEL_MAP: z.string().min(1).optional(),
     AI_MODEL_EDIT: z.string().min(1).optional(),
+    AI_MODEL_LINKS: z.string().min(1).optional(),
     AI_FAKE_DELAY_MS: z.coerce.number().int().min(0).default(150),
   }),
   z.object({
@@ -16,6 +17,7 @@ const envSchema = z.discriminatedUnion('AI_PROVIDER', [
     AI_MODEL_ANALYZE: z.string().min(1).default('gemini-3.8-flash'),
     AI_MODEL_MAP: z.string().min(1).optional(),
     AI_MODEL_EDIT: z.string().min(1).optional(),
+    AI_MODEL_LINKS: z.string().min(1).optional(),
     GEMINI_API_KEY: z
       .string({ error: 'GEMINI_API_KEY is required when AI_PROVIDER=google.' })
       .min(1, 'GEMINI_API_KEY is required when AI_PROVIDER=google.'),
@@ -25,7 +27,12 @@ const envSchema = z.discriminatedUnion('AI_PROVIDER', [
 /** The provider and the model for each step. */
 export interface AiSetup {
   readonly provider: AiProvider;
-  readonly models: { readonly analyze: string; readonly map: string; readonly edit: string };
+  readonly models: {
+    readonly analyze: string;
+    readonly map: string;
+    readonly edit: string;
+    readonly links: string;
+  };
 }
 
 /**
@@ -55,6 +62,7 @@ export function selectProvider(
       analyze: config.AI_MODEL_ANALYZE,
       map: mapModel,
       edit: config.AI_MODEL_EDIT ?? mapModel,
+      links: config.AI_MODEL_LINKS ?? mapModel,
     },
   };
 }
