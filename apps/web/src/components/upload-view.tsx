@@ -1,39 +1,132 @@
 'use client';
 
-import { Centered, FileInput, FormField, Heading, Icon, Inline, Stack, Text } from '@transpose/ds';
+import {
+  Button,
+  Centered,
+  FileInput,
+  FormField,
+  Heading,
+  Icon,
+  Inline,
+  Spinner,
+  Stack,
+  Text,
+} from '@transpose/ds';
+import { MAX_SCREENSHOTS, type StagedFile } from '../lib/flow-files.ts';
 
 /** Props of {@link UploadView}. */
 export interface UploadViewProps {
-  readonly error: string | undefined;
-  readonly onChoose: (file: File) => void;
+  readonly staged: readonly StagedFile[];
+  readonly message: string | undefined;
+  readonly uploading: boolean;
+  readonly onAdd: (files: File[]) => void;
+  readonly onMove: (index: number, direction: 'up' | 'down') => void;
+  readonly onRemove: (index: number) => void;
+  readonly onStart: () => void;
 }
 
-/** The first page: one task, choose a screenshot. The analysis starts as soon as a file is chosen. */
-export function UploadView({ error, onChoose }: UploadViewProps) {
+/**
+ * The first page: choose 1 to 5 screenshots of one flow, put them in order, then Start.
+ * Nothing is sent before Start, so the person can still change the order or remove a screenshot.
+ */
+export function UploadView({
+  staged,
+  message,
+  uploading,
+  onAdd,
+  onMove,
+  onRemove,
+  onStart,
+}: UploadViewProps) {
+  const full = staged.length >= MAX_SCREENSHOTS;
   return (
     <Centered width="md">
       <Stack gap="3">
         <Heading level={1} size="title">
-          Rebuild a screen in your design system
+          Rebuild a flow in your design system
         </Heading>
         <Text tone="muted">
-          Choose a screenshot. Transpose reads it, shows you a plan, and builds the screen only after you
-          approve.
+          Choose 1 to 5 screenshots of one flow, in order. Transpose reads each one, shows you a plan, and
+          builds a screen only after you approve it.
         </Text>
       </Stack>
-      <FormField
-        label="Screenshot"
-        hint="PNG, JPEG or WebP, up to 5 MB."
-        {...(error === undefined ? {} : { error })}
-      >
-        <FileInput
-          accept="image/png,image/jpeg,image/webp"
-          onChange={(event) => {
-            const chosen = event.target.files?.[0];
-            if (chosen !== undefined) onChoose(chosen);
-          }}
-        />
-      </FormField>
+      {!full && (
+        <FormField
+          label="Screenshots"
+          hint="PNG, JPEG or WebP, up to 5 MB each. You can choose more than one."
+          {...(message === undefined ? {} : { error: message })}
+        >
+          <FileInput
+            multiple
+            accept="image/png,image/jpeg,image/webp"
+            disabled={uploading}
+            onChange={(event) => {
+              const chosen = Array.from(event.target.files ?? []);
+              event.target.value = '';
+              if (chosen.length > 0) onAdd(chosen);
+            }}
+          />
+        </FormField>
+      )}
+      {full && message !== undefined && (
+        <div role="alert">
+          <Text tone="danger">{message}</Text>
+        </div>
+      )}
+      {staged.length > 0 && (
+        <Stack gap="3">
+          <Heading level={2} size="heading">
+            {`Your flow, ${String(staged.length)} of ${String(MAX_SCREENSHOTS)} screens`}
+          </Heading>
+          <Stack as="ul" gap="2">
+            {staged.map((item, index) => (
+              <li key={item.key}>
+                <Stack gap="1">
+                  <Text weight="medium" truncate>{`${String(index + 1)}. ${item.file.name}`}</Text>
+                  <Inline gap="1">
+                    <Button
+                      variant="ghost"
+                      disabled={uploading || index === 0}
+                      aria-label={`Move up: ${item.file.name}`}
+                      onClick={() => {
+                        onMove(index, 'up');
+                      }}
+                    >
+                      <Icon name="chevron-up" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      disabled={uploading || index === staged.length - 1}
+                      aria-label={`Move down: ${item.file.name}`}
+                      onClick={() => {
+                        onMove(index, 'down');
+                      }}
+                    >
+                      <Icon name="chevron-down" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      disabled={uploading}
+                      aria-label={`Remove: ${item.file.name}`}
+                      onClick={() => {
+                        onRemove(index);
+                      }}
+                    >
+                      <Icon name="x" />
+                    </Button>
+                  </Inline>
+                </Stack>
+              </li>
+            ))}
+          </Stack>
+          <Inline gap="3">
+            <Button variant="primary" disabled={uploading} onClick={onStart}>
+              Start
+            </Button>
+            {uploading && <Spinner label="Uploading" />}
+          </Inline>
+        </Stack>
+      )}
       <Inline gap="2">
         <Icon name="lock" size="sm" tone="muted" />
         <Text size="caption" tone="muted">

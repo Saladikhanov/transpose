@@ -34,32 +34,30 @@ async function messageOf(response: Response): Promise<string> {
   return `The server answered with status ${String(response.status)}.`;
 }
 
-const screenIdsSchema = z.strictObject({ projectId: z.uuid(), screenId: z.uuid() });
 const uploadSchema = z.strictObject({
   projectId: z.uuid(),
   screens: z.array(z.strictObject({ screenId: z.uuid(), position: z.number().int() })).min(1),
 });
 
 /** Where the server keeps one screen. */
-export type ScreenIds = z.infer<typeof screenIdsSchema>;
+export interface ScreenIds {
+  readonly projectId: string;
+  readonly screenId: string;
+}
 
-/** Uploads one screenshot and returns the ids of the new project and screen. */
-export async function uploadScreenshot(file: File, signal: AbortSignal): Promise<ScreenIds> {
+/** Uploads the screenshots of a flow, in order. Returns the ids of each screen, in the same order. */
+export async function uploadScreenshots(files: readonly File[], signal: AbortSignal): Promise<ScreenIds[]> {
   const form = new FormData();
-  form.append('screenshot', file);
+  for (const file of files) form.append('screenshot', file);
   const response = await fetch('/api/projects', { method: 'POST', body: form, signal });
   if (!response.ok) throw new ApiError(await messageOf(response), response.status);
   const parsed = uploadSchema.safeParse(await response.json());
-  const ids = parsed.success
-    ? screenIdsSchema.safeParse({
-        projectId: parsed.data.projectId,
-        screenId: parsed.data.screens[0]?.screenId,
-      })
-    : undefined;
-  if (ids?.success !== true) {
+  if (!parsed.success || parsed.data.screens.length !== files.length) {
     throw new ApiError('The server answered in a way this page does not know. Try again.');
   }
-  return ids.data;
+  return [...parsed.data.screens]
+    .sort((a, b) => a.position - b.position)
+    .map((screen) => ({ projectId: parsed.data.projectId, screenId: screen.screenId }));
 }
 
 /** Starts the analysis of one screen. The response is an event stream. */

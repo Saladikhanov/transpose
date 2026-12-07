@@ -8,7 +8,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test('the upload page has no accessibility violations', async ({ page }) => {
       await page.goto('/');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        'Rebuild a screen in your design system',
+        'Rebuild a flow in your design system',
       );
       await expectNoAxeViolations(page);
     });
@@ -78,7 +78,7 @@ test('Cancel stops the stream, and Try again finishes it', async ({ page }) => {
 
 test('a file that is not an image is refused before it is sent', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Screenshot').setInputFiles({
+  await page.getByLabel('Screenshots').setInputFiles({
     name: 'notes.txt',
     mimeType: 'text/plain',
     buffer: Buffer.from('not an image'),
