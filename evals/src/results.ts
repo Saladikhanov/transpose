@@ -1,74 +1,20 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { z } from 'zod';
+import { resultsSchema, type Results } from './results-schema.ts';
+
+export { resultsSchema } from './results-schema.ts';
+export type {
+  AnalyzeResult,
+  JudgeResult,
+  MapResult,
+  QualityResult,
+  Results,
+  ScreenResult,
+} from './results-schema.ts';
 
 /** The folder with the committed results files. */
 export const RESULTS_DIR = fileURLToPath(new URL('../results', import.meta.url));
-
-const nullableNumber = z.number().nullable();
-const usageFields = {
-  inputTokens: nullableNumber,
-  outputTokens: nullableNumber,
-  costUsd: nullableNumber,
-  modelMs: z.number(),
-  repairs: z.number().int(),
-  retries: z.number().int(),
-  /** How many times the step ran until it ended, over all runs. A step that got "busy" and ran again has more than 1. */
-  attempts: z.number().int().min(1),
-};
-const elementNote = z.strictObject({ kind: z.string(), text: z.string() });
-
-const analyzeResultSchema = z.discriminatedUnion('status', [
-  z.strictObject({
-    status: z.literal('ok'),
-    ...usageFields,
-    expected: z.number().int(),
-    found: z.number().int(),
-    matched: z.number().int(),
-    recall: z.number(),
-    precision: z.number(),
-    missed: z.array(elementNote),
-    extra: z.array(elementNote),
-  }),
-  z.strictObject({ status: z.literal('error'), ...usageFields, message: z.string() }),
-]);
-
-const mapResultSchema = z.discriminatedUnion('status', [
-  z.strictObject({
-    status: z.literal('ok'),
-    ...usageFields,
-    valid: z.boolean(),
-    errorCount: z.number().int(),
-    errors: z.array(z.string()),
-    fallback: z.boolean(),
-  }),
-  z.strictObject({ status: z.literal('error'), ...usageFields, message: z.string() }),
-]);
-
-const screenResultSchema = z.strictObject({
-  id: z.string().min(1),
-  sourceHash: z.string().length(64),
-  labelHash: z.string().length(64),
-  analyze: analyzeResultSchema,
-  map: mapResultSchema,
-});
-
-/** One run of the eval: what ran, and the result for each screen. Numbers for the whole run come from {@link summarize}. */
-export const resultsSchema = z.strictObject({
-  version: z.literal(1),
-  date: z.iso.date(),
-  provider: z.string().min(1),
-  models: z.strictObject({ analyze: z.string().min(1), map: z.string().min(1) }),
-  prompts: z.record(z.string(), z.strictObject({ version: z.string(), hash: z.string().length(64) })),
-  manifestHash: z.string().length(64),
-  screens: z.array(screenResultSchema),
-});
-
-export type Results = z.infer<typeof resultsSchema>;
-export type ScreenResult = z.infer<typeof screenResultSchema>;
-export type AnalyzeResult = z.infer<typeof analyzeResultSchema>;
-export type MapResult = z.infer<typeof mapResultSchema>;
 
 /** The numbers for one run. A step that ended with an error counts as 0 recall, 0 precision, and not valid. */
 export interface Summary {
@@ -89,6 +35,15 @@ export interface Summary {
   readonly costUsd: number | null;
   readonly analyzeMeanModelMs: number;
   readonly mapMeanModelMs: number;
+  /** The mean of the judge scores (1 to 5) of the screens that were judged. Null when no screen was judged. */
+  readonly judgeMean: number | null;
+  readonly judgeScreens: number;
+  readonly judgeErrors: number;
+  /** The sum, over the rendered screens, of the axe rules with impact serious or critical. */
+  readonly seriousViolations: number;
+  readonly renderedScreens: number;
+  readonly screensWithSmallTargets: number;
+  readonly smallTargets: number;
 }
 
 const mean = (values: readonly number[]): number =>
@@ -99,7 +54,12 @@ const sum = (values: readonly number[]): number => values.reduce((total, value) 
 export function summarize(results: Results): Summary {
   const { screens } = results;
   const steps = screens.flatMap((screen) => [screen.analyze, screen.map]);
-  const costs = steps.map((step) => step.costUsd).filter((cost): cost is number => cost !== null);
+  const judged = screens.flatMap((screen) => (screen.judge.status === 'ok' ? [screen.judge] : []));
+  const rendered = screens.flatMap((screen) => (screen.quality.status === 'ok' ? [screen.quality] : []));
+  const judgeCosts = judged.map((judge) => judge.costUsd);
+  const costs = [...steps.map((step) => step.costUsd), ...judgeCosts].filter(
+    (cost): cost is number => cost !== null,
+  );
   return {
     screens: screens.length,
     analyzeRecall: mean(screens.map((s) => (s.analyze.status === 'ok' ? s.analyze.recall : 0))),
@@ -111,17 +71,29 @@ export function summarize(results: Results): Summary {
     mapErrors: screens.filter((s) => s.map.status === 'error').length,
     analyzeMeanRepairs: mean(screens.map((s) => s.analyze.repairs)),
     mapMeanRepairs: mean(screens.map((s) => s.map.repairs)),
-    inputTokens: sum(steps.map((step) => step.inputTokens ?? 0)),
-    outputTokens: sum(steps.map((step) => step.outputTokens ?? 0)),
+    inputTokens: sum([...steps, ...judged].map((step) => step.inputTokens ?? 0)),
+    outputTokens: sum([...steps, ...judged].map((step) => step.outputTokens ?? 0)),
     costUsd: costs.length === 0 ? null : sum(costs),
     analyzeMeanModelMs: mean(screens.map((s) => s.analyze.modelMs)),
     mapMeanModelMs: mean(screens.map((s) => s.map.modelMs)),
+    judgeMean: judged.length === 0 ? null : mean(judged.map((judge) => judge.mean)),
+    judgeScreens: judged.length,
+    judgeErrors: screens.filter((s) => s.judge.status === 'error').length,
+    seriousViolations: sum(rendered.map((quality) => quality.seriousViolations)),
+    renderedScreens: rendered.length,
+    screensWithSmallTargets: rendered.filter((quality) => quality.smallTargets > 0).length,
+    smallTargets: sum(rendered.map((quality) => quality.smallTargets)),
   };
 }
 
 /** Reads and checks one results file. */
 export function readResults(path: string): Results {
-  return resultsSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+  const data: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  const version = typeof data === 'object' && data !== null && 'version' in data ? data.version : undefined;
+  if (version !== 2) {
+    throw new Error(`The results file ${path} has an old format. Run the eval again with --fresh.`);
+  }
+  return resultsSchema.parse(data);
 }
 
 /** Writes a results file with the screens in the order of their ids. */

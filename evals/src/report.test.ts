@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderReport } from './report.ts';
-import { analyzeOk, mapOk, results, screen, failedStep } from './result-fixtures.ts';
+import { analyzeOk, judgeOk, mapOk, results, screen, failedStep } from './result-fixtures.ts';
 import type { Thresholds } from './thresholds.ts';
 
 const thresholds: Thresholds = {
@@ -44,7 +44,13 @@ describe('renderReport', () => {
   it('shows no price when no call has one', () => {
     const noPrice = { ...mapOk(true), costUsd: null };
     const text = renderReport(
-      results([screen('a', { analyze: { ...analyzeOk(1, 1), costUsd: null }, map: noPrice })]),
+      results([
+        screen('a', {
+          analyze: { ...analyzeOk(1, 1), costUsd: null },
+          map: noPrice,
+          judge: { ...judgeOk, costUsd: null },
+        }),
+      ]),
       thresholds,
     );
     expect(text).toContain('| Cost | no price |');
