@@ -63,7 +63,21 @@ describe('SSE', () => {
       summary: 'Make the button secondary.',
       patch: [{ op: 'replace', path: '/children/0/props/variant', value: 'secondary' }],
     },
-    { id: 10, type: 'done' },
+    { id: 10, type: 'step.started', step: 'links' },
+    {
+      id: 11,
+      type: 'links.proposed',
+      links: [
+        {
+          fromScreenId: screenId,
+          pointer: '/children/0',
+          toScreenId: screenId,
+          reason: 'The button opens the next step.',
+        },
+      ],
+      dropped: 1,
+    },
+    { id: 12, type: 'done' },
   ];
 
   it('reads back every event it writes', () => {
@@ -88,7 +102,7 @@ describe('SSE', () => {
     expect(parsed?.ok).toBe(false);
   });
 
-  it('rejects a Map event with no tree, an unknown tool, an unknown step, a long tool input, an empty patch and a long summary', () => {
+  it('rejects a Map event with no tree, an unknown tool, an unknown step, a long tool input, an empty patch, a long summary, a link with a bad screen id or an empty pointer and a negative count of dropped links', () => {
     const messages = [
       `data: {"id":0,"type":"map.done","screenId":"${screenId}","fallback":false}\n\n`,
       `data: {"id":1,"type":"tool.called","name":"deleteEverything","input":"x"}\n\n`,
@@ -96,9 +110,22 @@ describe('SSE', () => {
       `data: ${JSON.stringify({ id: 3, type: 'tool.called', name: 'searchComponents', input: 'x'.repeat(201) })}\n\n`,
       `data: ${JSON.stringify({ id: 4, type: 'patch.proposed', screenId, summary: 'x', patch: [] })}\n\n`,
       `data: ${JSON.stringify({ id: 5, type: 'patch.proposed', screenId, summary: 'x'.repeat(301), patch: [{ op: 'remove', path: '/a' }] })}\n\n`,
+      `data: ${JSON.stringify({ id: 6, type: 'links.proposed', links: [{ fromScreenId: 'x', pointer: '', toScreenId: screenId, reason: 'r' }], dropped: 0 })}\n\n`,
+      `data: ${JSON.stringify({ id: 7, type: 'links.proposed', links: [], dropped: -1 })}\n\n`,
+      `data: ${JSON.stringify({ id: 8, type: 'links.proposed', links: [{ fromScreenId: screenId, pointer: '', toScreenId: screenId, reason: 'r' }], dropped: 0 })}\n\n`,
     ];
     const parsed = messages.flatMap((message) => new SseParser().push(message));
-    expect(parsed.map((item) => item.ok)).toEqual([false, false, false, false, false, false]);
+    expect(parsed.map((item) => item.ok)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 
   it('skips comments and retry lines', () => {
